@@ -65,6 +65,12 @@ tr:hover td{background:var(--hover)}
 .prose{max-width:860px;font-size:14.5px}.prose h3{margin:18px 0 6px}.prose li{margin:4px 0}
 .prose code{background:var(--hover);padding:1px 5px;border-radius:4px;font-size:13px}
 .small{font-size:12.5px;color:var(--muted)}
+.concl{font-size:13.5px;color:var(--ink);margin-top:8px;line-height:1.6}.concl b{font-weight:620}
+.how{color:var(--ink2);font-size:12.5px;margin-bottom:6px}
+.summary{font-size:15px;line-height:1.75;max-width:980px}
+.finds{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:10px}
+.find{border-left:3px solid var(--s1);padding:2px 0 2px 10px;font-size:13.5px;line-height:1.65}.find b{display:block;font-size:14px;margin-bottom:2px}
+.chart.heat{height:440px}
 footer{max-width:1240px;margin:0 auto;padding:12px 16px 32px;color:var(--muted);font-size:12.5px}
 @media (max-width:600px){.chart{height:280px}.tile .v{font-size:22px}}
 </style>
@@ -80,6 +86,7 @@ footer{max-width:1240px;margin:0 auto;padding:12px 16px 32px;color:var(--muted);
   <button data-tab="viz">可视化</button>
   <button data-tab="compare">三组对比</button>
   <button data-tab="passive">被动基金（基金层）</button>
+  <button data-tab="hf">高频资金流</button>
   <button data-tab="method">口径与说明</button>
 </nav>
 <main>
@@ -164,6 +171,43 @@ footer{max-width:1240px;margin:0 auto;padding:12px 16px 32px;color:var(--muted);
     <div class="card"><h3>基金层换仓强度</h3><div class="note">等权基金（QQEW、QQQE）每季再平衡，天然高于市值加权基金。</div><div class="chart" id="c_pf_turn"></div></div>
   </div>
   <div class="row"><div class="card"><h3>基金层明细</h3><div class="filters"><label>基金</label><select id="pf_sel"></select></div><div class="tw"><table id="t_pf"></table></div><div class="small" style="margin-top:6px">新增/剔除列出该季进入或退出该基金持仓的成分股代码（最多 12 个）。</div></div></div>
+</section>
+
+<section class="tab" id="tab-hf">
+  <div class="card"><h3>季节性换仓对纳指的影响：一句话回答</h3><div class="summary" id="hf_summary"></div><div class="finds" id="hf_finds"></div></div>
+  <div class="row"><div class="card"><h3>日历月规律：行情与五类资金放在一起看</h3>
+    <div class="how">怎么看：每一行单独比较，蓝色表示这个月高于该行的全年平均，红色表示低于。格子里是该月的历史平均值，带 * 的表示 t &gt; 2（这个月份的规律比较稳）。鼠标停在格子上可看样本数。</div>
+    <div class="chart heat" id="c_hf_season"></div><div class="concl" id="k_season"></div></div></div>
+  <div class="row">
+    <div class="card"><h3>主动 vs 被动：美国股票型共同基金与股票 ETF 的月度资金流</h3>
+      <div class="how">怎么看：ICI 统计，单位亿美元。共同基金以主动管理为主，股票 ETF 以被动指数为主。柱在零线上方是净流入。</div>
+      <div class="chart" id="c_hf_ici"></div><div class="concl" id="k_ici"></div></div>
+    <div class="card"><h3>被动纳指基金每月净申购，与纳指当月涨跌</h3>
+      <div class="how">怎么看：上图是 QQQ、QQQM 等 10 只纳指100基金每月申购减赎回（亿美元），来自 N-PORT；下图是纳指当月涨跌。两图上下对齐同一个月。</div>
+      <div class="chart tall" id="c_hf_passive"></div><div class="concl" id="k_passive"></div></div>
+  </div>
+  <div class="row">
+    <div class="card"><h3>谁先动：资金流与纳指涨跌在不同时间差上的相关</h3>
+      <div class="how">怎么看：每一行是一类资金。“同期”是同一个月（周、日）里资金流和涨跌的相关；“行情早 1 期”是先看到涨跌、下一期的资金流；“资金早 1 期”是本期资金流和下一期涨跌。蓝色为正相关，红色为负相关，带 * 的超过 2 倍标准误。</div>
+      <div class="chart" id="c_hf_lag"></div><div class="concl" id="k_lag"></div></div>
+    <div class="card"><h3>杠杆/反向 ETF：纳指涨跌一周后资金怎么走</h3>
+      <div class="how">怎么看：每个点是 2015 年以来的一周。横轴是纳指当周涨跌，纵轴是 TQQQ、QLD、SQQQ、QID、PSQ 合计净申赎，按对纳指的敞口折算（反向 ETF 的申购算作看空）。</div>
+      <div class="chart" id="c_hf_lev"></div><div class="concl" id="k_lev"></div></div>
+  </div>
+  <div class="row"><div class="card"><h3>期货持仓：资产管理人与杠杆基金的纳指净多头（占总持仓）</h3>
+    <div class="how">怎么看：CFTC 每周公布的纳指100期货持仓，按 E-mini 合约折算。资产管理人主要是养老金、共同基金、保险；杠杆基金主要是对冲基金和商品投资顾问。灰色背景区分五个市场阶段。</div>
+    <div class="chart" id="c_hf_cftc"></div><div class="concl" id="k_cftc"></div></div></div>
+  <div class="row"><div class="card"><h3>调仓日前后 5 个交易日：成分股成交额比平时高多少</h3>
+    <div class="how">怎么看：0 是事件当天。成交额与事件前 6–25 个交易日的中位数相比。灰色虚线是普通月度期权到期日，用来对照“期权到期”本身带来的放量。</div>
+    <div class="chart" id="c_hf_event"></div>
+    <div class="how" style="margin-top:10px">下表：括号里是 t 值，|t| &lt; 2 视为与平时没有差别。“前 5 日 / 后 5 日”是纳指累计涨跌，与所有交易日的 5 日平均比较。成分股成交额从 2019 年开始有数据。</div>
+    <div class="tw"><table id="t_hf_event"></table></div><div class="concl" id="k_events"></div></div></div>
+  <div class="row"><div class="card"><h3>不同阶段对比</h3><div class="how">怎么看：每行一个市场阶段。期货净多为阶段内平均；杠杆 ETF 为阶段内累计净申赎（按敞口，亿美元）；被动纳指基金为月均净申购（2019 年 10 月起）。</div>
+      <div class="tw"><table id="t_hf_phase"></table></div><div class="concl" id="k_phases"></div></div></div>
+  <div class="row"><div class="card"><h3>换仓力度与纳指波动</h3><div class="how">怎么看：每周资金流的绝对值，与当周、下一周纳指已实现波动，以及下一周 VXN 变化的相关系数。</div>
+      <div class="tw"><table id="t_hf_vol"></table></div><div class="concl" id="k_vol"></div></div></div>
+  <div class="row"><div class="card"><h3>数据覆盖</h3><div class="tw"><table id="t_hf_cov"></table></div>
+    <div class="small" style="margin-top:6px">清洗规则见“口径与说明”。ICI 只公开最近约 33 个月的月度和最近 8 周的周度数据，本站每周自动抓取并逐周累积，周度样本会越来越长。</div></div></div>
 </section>
 
 <section class="tab" id="tab-method">
@@ -347,14 +391,106 @@ function method(){const m=D.meta;document.getElementById("method").innerHTML=`
 <li>样本只有约 20 个季度，季节性与相关性结论都是<b>方向性</b>的；每新增一季会自动重算。</li>
 <li>进一步去噪的方向（待做）：① 用 N-PORT 把“主动/被动”判到基金层而不是机构层；② 剔除做市商的对冲头寸（期权行与多空配对）；③ 用机构层面持仓的横截面标准化（z 分）替代简单合计，降低头部几家的主导；④ 把 13F 的 45 天滞后与 ETF 日度申赎、期货持仓（CFTC）拼成更高频的“资金方向”指标。</li>
 </ul>
+<h3>高频资金流（“高频资金流”页签）</h3>
+<ul>
+<li><b>CFTC 金融期货持仓（TFF）</b>：纳指100期货每周二持仓、周五公布。按 E-mini 合约折算：E-mini + 微型/10 + 全尺寸×5（CFTC 自己的“合并”行单位前后变过，不直接用）。净多头 = 多头 − 空头（不含价差头寸）。月度和周度变化除以过去 52 周平均总持仓，避免合约到期后总持仓下降造成假的“季末加仓”。换月周（3/6/9/12 月第三个周五前 10 天）的周变化剔除。</li>
+<li><b>杠杆/反向 ETF</b>：ProShares 官网每日 NAV、份额、规模。净申赎 = 规模<sub>t</sub> − 规模<sub>t−1</sub> × (1 + 当日 NAV 涨跌)，乘以杠杆倍数折成对纳指的敞口（反向 ETF 为负）。2012 年前规模太小不用；单日净申赎超过规模 25% 视为数据错误置空；早期反向 ETF 合股后份额列未同步，规模以官方数字为准。</li>
+<li><b>ICI 基金流量</b>：ICI 每周三公布，官网只保留最近约 33 个月的月度和最近 8 周的周度数据，本站每周抓取并在 <code>data/processed/hf/hf_ici.csv</code> 里逐周累积。ETF 流量 = 合计 − 共同基金。极端值（如 2025 年 7 月、2026 年 10 月 14 日当周共同基金“流出”3500–5000 亿美元）是份额类别转换、转出统计范围等重分类，标记后不参与分析。</li>
+<li><b>N-PORT 月度申赎</b>：基金季报里有三个月各自的申购、再投资、赎回。用“季末净资产 ≈ 上季末净资产 × (1+三个月收益) + 三个月净流量”核对，偏差超过 10% 时：去掉某一个月后偏差小于 5%，就把那个月置空（如 QQQ 2026 年 7 月申报的 995 亿美元净申购）；否则整季标记不用。</li>
+<li><b>事件</b>：纳指100季度调仓日 = 3/6/9 月第三个周五，12 月为年度重构；季末最后交易日；罗素年度重构日作为干扰项单列；普通月度期权到期日作为对照组。成交额异常 = 当日成交额 ÷ 事件前第 6–25 个交易日中位数 − 1。</li>
+<li><b>显著性</b>：日历月表里的 t 值检验“这个月和全年平均有没有差别”；相关系数超过 2/√样本数 记为显著。检验次数多时，个别 t &gt; 2 可能是偶然，结论只采用多个数据源方向一致的部分。</li>
+<li>所有剔除和标记都记在 <code>rotation.sqlite</code> 的 <code>hf_clean_log</code> 表（也导出为 <code>data/processed/hf/hf_clean_log.csv</code>）。</li>
+</ul>
 <p class="small">代码与数据：仓库内 <code>scripts/run_all.py</code> 一键刷新；<code>data/processed/rotation.sqlite</code> 为本地库；网页数据为 <code>docs/data/*.json</code>。</p>`;}
+
+// ---------------- 高频资金流
+const HF_COLOR={passive_nport:"--s1",ici_etf:"--s3",ici_mf:"--s2",cftc_am:"--s7",cftc_lev:"--s6",lev_etf:"--s4"};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function hfFmt(v,unit){if(v==null)return "–";if(unit==="yi")return (v>=0?"+":"")+Math.round(v);if(unit==="pp")return (v>=0?"+":"")+(v*100).toFixed(1);return (v>=0&&unit!=="vol"?"+":"")+(v*100).toFixed(1)+"%";}
+function hfTab(){const H=D.hf;if(!H)return;const wide=window.innerWidth>700;
+  document.getElementById("hf_summary").textContent=H.summary;
+  document.getElementById("hf_finds").innerHTML=H.findings.map(f=>`<div class="find"><b>${esc(f.title)}</b>${esc(f.text)}</div>`).join("");
+  Object.entries(H.cards).forEach(([k,v])=>{const el=document.getElementById("k_"+k);if(el)el.innerHTML="<b>结论：</b>"+esc(v);});
+  // 1 日历月热力
+  {const rows=H.season.rows,months=H.season.months;const data=[];
+   rows.forEach((r,ri)=>{const v=r.values.filter(x=>x!=null);const m=v.reduce((a,b)=>a+b,0)/v.length;const sd=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/Math.max(1,v.length-1))||1;
+     r.values.forEach((x,ci)=>{if(x==null)return;const z=(x-m)/sd;data.push({value:[ci,rows.length-1-ri,+z.toFixed(2)],raw:x,t:r.t[ci],n:r.n[ci],unit:r.key==="ndx_vol"?"vol":r.unit,name:r.name,range:r.start+" 至 "+r.end});});});
+   const o=base();o.legend={show:false};o.grid={left:8,right:12,top:8,bottom:48,containLabel:true};
+   o.xAxis={type:"category",data:months,axisLine:{show:false},axisTick:{show:false},axisLabel:{color:css("--ink2")},splitArea:{show:false}};
+   o.yAxis={type:"category",data:rows.map(r=>r.name).reverse(),axisLine:{show:false},axisTick:{show:false},axisLabel:{color:css("--ink2"),fontSize:wide?12:10,width:wide?250:120,overflow:"break"}};
+   o.visualMap={min:-2,max:2,calculable:false,orient:"horizontal",left:"center",bottom:0,itemHeight:180,itemWidth:12,text:["高于该行平均","低于该行平均"],textStyle:{color:css("--ink2"),fontSize:11},inRange:{color:[css("--neg"),css("--mid"),css("--pos")]},dimension:2};
+   o.tooltip={trigger:"item",backgroundColor:css("--surface"),borderColor:css("--axis"),textStyle:{color:css("--ink")},formatter:p=>{const d=p.data;return `<b>${d.name}</b><br>${months[d.value[0]]}平均：<b>${hfFmt(d.raw,d.unit)}${d.unit==="pp"?" 个百分点":d.unit==="yi"?" 亿美元":""}</b><br>t 值：${d.t==null?"样本不足":d.t.toFixed(1)}　样本：${d.n} 年<br><span style="color:${css("--muted")}">${d.range}</span>`;}};
+   o.series=[{type:"heatmap",data,label:{show:wide,color:css("--ink"),fontSize:11,formatter:p=>hfFmt(p.data.raw,p.data.unit)+(p.data.t!=null&&Math.abs(p.data.t)>=2?"*":"")},itemStyle:{borderColor:css("--surface"),borderWidth:2}}];
+   render("c_hf_season",o);}
+  // 2 ICI 月度
+  {const I=H.ici_monthly;const flag=new Set(I.flagged);const o=base();o.xAxis.data=I.dates;o.yAxis.axisLabel.formatter=v=>v;o.yAxis.name="亿美元";o.yAxis.nameTextStyle={color:css("--muted"),fontSize:11};
+   o.tooltip.formatter=p=>p[0].axisValueLabel+"<br>"+p.map(x=>`${x.marker} ${x.seriesName}：<b>${x.value==null?"–":x.value.toLocaleString("zh-CN")} 亿美元</b>${flag.has(x.axisValueLabel)&&x.seriesName.includes("共同")?"（统计重分类，非真实赎回）":""}`).join("<br>");
+   const FLOOR=-1500;
+   const bar=(name,arr,c)=>({name,type:"bar",barMaxWidth:12,barGap:"15%",data:arr.map((v,i)=>{const fl=flag.has(I.dates[i])&&name.includes("共同");
+     return {value:v,itemStyle:{color:fl?css("--axis"):c,borderRadius:(v||0)>=0?[4,4,0,0]:[0,0,4,4]},label:fl?{show:true,position:"insideBottom",color:css("--ink2"),fontSize:10,formatter:()=>`实际 ${Math.round(v)}，重分类`}:{show:false}};}),itemStyle:{color:c}});
+   o.series=[bar("美国股票共同基金（≈主动）",I.mf,css("--s2")),bar("美国股票 ETF（≈被动）",I.etf,css("--s1"))];
+   if(Math.min(...I.mf.filter(v=>v!=null))<FLOOR)o.yAxis.min=FLOOR;
+   render("c_hf_ici",o);}
+  // 3 被动纳指基金月度
+  {const P=H.passive_monthly;const o=base();o.legend={show:false};
+   o.grid=[{left:56,right:16,top:34,height:"40%"},{left:56,right:16,top:"64%",height:"26%"}];o.axisPointer={link:[{xAxisIndex:"all"}]};
+   o.xAxis=[Object.assign({},base().xAxis,{data:P.dates,gridIndex:0,axisLabel:{show:false}}),Object.assign({},base().xAxis,{data:P.dates,gridIndex:1})];
+   o.yAxis=[{type:"value",gridIndex:0,name:"净申购（亿美元）",nameTextStyle:{color:css("--muted"),fontSize:11,align:"left"},splitLine:{lineStyle:{color:css("--grid")}},axisLabel:{color:css("--muted"),fontSize:11}},Object.assign({type:"value",gridIndex:1,name:"纳指当月涨跌",nameTextStyle:{color:css("--muted"),fontSize:11,align:"left"}},pctAxis(0))];
+   o.tooltip.formatter=p=>{const i=p[0].dataIndex;return `${P.dates[i]}<br>净申购：<b>${P.flow_yi[i]==null?"–":P.flow_yi[i].toLocaleString("zh-CN")} 亿美元</b>（占规模 ${fmtPct(P.pct[i],2)}）<br>纳指当月：<b>${fmtPct(P.ndx_ret[i],1)}</b>`;};
+   o.series=[{name:"净申购",type:"bar",xAxisIndex:0,yAxisIndex:0,barMaxWidth:10,data:P.flow_yi.map(v=>({value:v,itemStyle:{color:css("--s1"),borderRadius:(v||0)>=0?[3,3,0,0]:[0,0,3,3]}}))},
+     {name:"纳指当月涨跌",type:"bar",xAxisIndex:1,yAxisIndex:1,barMaxWidth:10,data:P.ndx_ret.map(v=>({value:v,itemStyle:{color:(v||0)>=0?css("--pos"):css("--neg"),borderRadius:(v||0)>=0?[3,3,0,0]:[0,0,3,3]}}))}];
+   render("c_hf_passive",o);}
+  // 4 领先滞后热力
+  {const L=H.leadlag;const ser=L.series;const data=[];ser.forEach((s,ri)=>s.rows.forEach((r,ci)=>{if(r.r!=null)data.push({value:[ci,ser.length-1-ri,r.r],n:r.n,sig:r.sig,name:s.name});}));
+   const o=base();o.legend={show:false};o.grid={left:8,right:12,top:8,bottom:48,containLabel:true};
+   o.xAxis={type:"category",data:L.labels.map(x=>x.replace(/ (\d) 期$/," $1 期").replace(/^(行情早|资金早) /,"$1"+"\n")),axisLine:{show:false},axisTick:{show:false},axisLabel:{color:css("--ink2"),fontSize:wide?12:10,interval:0,lineHeight:15}};o.grid.bottom=62;
+   o.yAxis={type:"category",data:ser.map(s=>s.name).reverse(),axisLine:{show:false},axisTick:{show:false},axisLabel:{color:css("--ink2"),fontSize:wide?12:10}};
+   o.visualMap={min:-0.6,max:0.6,calculable:false,orient:"horizontal",left:"center",bottom:0,itemHeight:180,itemWidth:12,text:["正相关","负相关"],textStyle:{color:css("--ink2"),fontSize:11},inRange:{color:[css("--neg"),css("--mid"),css("--pos")]},dimension:2};
+   o.tooltip={trigger:"item",backgroundColor:css("--surface"),borderColor:css("--axis"),textStyle:{color:css("--ink")},formatter:p=>`<b>${p.data.name}</b><br>${L.labels[p.data.value[0]]}：相关 <b>${p.data.value[2].toFixed(2)}</b><br>样本 ${p.data.n}${p.data.sig?"，超过 2 倍标准误":""}`};
+   o.series=[{type:"heatmap",data,label:{show:true,color:css("--ink"),fontSize:11,formatter:p=>p.data.value[2].toFixed(2)+(p.data.sig?"*":"")},itemStyle:{borderColor:css("--surface"),borderWidth:2}}];
+   render("c_hf_lag",o);}
+  // 5 杠杆 ETF 散点
+  {const S=H.lev_scatter;const o=base();o.legend={show:false};o.grid={left:56,right:20,top:40,bottom:46};
+   o.xAxis={type:"value",name:"纳指当周涨跌",nameLocation:"middle",nameGap:28,nameTextStyle:{color:css("--muted")},splitLine:{lineStyle:{color:css("--grid")}},axisLabel:{color:css("--muted"),fontSize:11,formatter:v=>(v*100).toFixed(0)+"%"}};
+   o.yAxis={type:"value",name:"净申赎（占纳指敞口）",nameTextStyle:{color:css("--muted"),fontSize:11,align:"left"},splitLine:{lineStyle:{color:css("--grid")}},axisLabel:{color:css("--muted"),fontSize:11,formatter:v=>(v*100).toFixed(0)+"%"}};
+   o.tooltip={trigger:"item",backgroundColor:css("--surface"),borderColor:css("--axis"),textStyle:{color:css("--ink")},formatter:p=>`${p.data[2]} 当周<br>纳指 <b>${fmtPct(p.data[0],1)}</b><br>杠杆 ETF 净申赎 <b>${fmtPct(p.data[1],1)}</b>`};
+   const xs=S.pts.map(p=>p[0]);const x0=Math.min(...xs),x1=Math.max(...xs);const my=S.pts.reduce((a,p)=>a+p[1],0)/S.pts.length,mx=xs.reduce((a,b)=>a+b,0)/xs.length;
+   o.series=[{type:"scatter",symbolSize:8,data:S.pts,itemStyle:{color:css("--s4"),opacity:.7,borderColor:css("--surface"),borderWidth:1}},
+     {type:"line",silent:true,symbol:"none",data:[[x0,my+S.slope*(x0-mx)],[x1,my+S.slope*(x1-mx)]],lineStyle:{color:css("--ink2"),width:2,type:"dashed"},tooltip:{show:false}}];
+   render("c_hf_lev",o);}
+  // 6 期货持仓
+  {const C=H.cftc;const o=base();o.xAxis.data=C.dates;o.yAxis=Object.assign(o.yAxis,pctAxis(0));o.grid.right=92;o.tooltip.formatter=p=>pctTip(p,1);
+   const ln=(name,arr,c)=>({name,type:"line",data:arr,symbol:"none",lineStyle:{width:2,color:c},itemStyle:{color:c},endLabel:{show:true,formatter:name,color:css("--ink2"),fontSize:11,distance:6},labelLayout:{moveOverlap:"shiftY"}});
+   o.series=[ln("资产管理人",C.am,css("--s7")),ln("杠杆基金",C.lev,css("--s6"))];
+   const idx=d=>{let i=C.dates.findIndex(x=>x>=d);return i<0?C.dates.length-1:i;};
+   o.series[0].markArea={silent:true,data:C.phases.map(([n,s,e],i)=>[{name:n.split(" ").slice(1).join(" "),xAxis:C.dates[idx(s)],itemStyle:{color:i%2?"rgba(0,0,0,0)":css("--hover")},label:{color:css("--muted"),fontSize:10,position:"insideTop"}},{xAxis:C.dates[Math.min(idx(e==="2099-12-31"?"9999":e),C.dates.length-1)]}])};
+   o.series[0].markLine={silent:true,symbol:"none",lineStyle:{color:css("--axis"),width:1},data:[{yAxis:0}],label:{show:false}};
+   o.grid.top=56;o.legend.top=4;
+   render("c_hf_cftc",o);}
+  // 7 事件研究曲线 + 表
+  {const E=H.events;const o=base();o.xAxis.data=E.k.map(k=>k===0?"当天":(k>0?"+":"")+k);o.yAxis=Object.assign(o.yAxis,pctAxis(0));o.tooltip.formatter=p=>pctTip(p,0);
+   const spec=[["annual_recon","12 月年度重构","--s7","solid"],["rebalance_q","季度调仓日","--s1","solid"],["quarter_end","季末最后一天","--s2","solid"],["opex_monthly","普通期权到期（对照）","--muted","dashed"]];
+   o.series=spec.map(([k,n,c,ls])=>({name:n,type:"line",data:E.curves[k].av_cons,symbol:"circle",symbolSize:ls==="dashed"?6:8,lineStyle:{width:2,color:css(c),type:ls},itemStyle:{color:css(c),borderColor:css("--surface"),borderWidth:2}}));o.grid.right=24;
+   o.series[0].markLine={silent:true,symbol:"none",lineStyle:{color:css("--axis"),width:1},data:[{yAxis:0}],label:{show:false}};
+   render("c_hf_event",o);
+   const tv=(v,t,d=1)=>v==null?"–":`${(v*100).toFixed(d)}%${t==null?"":`（${t.toFixed(1)}）`}`;
+   const rows=E.table.map(r=>({name:r.name,n:`${r.n}（${r.n_cons}）`,cons:tv(r.av_cons0,r.av_cons0_t,0),qqq:tv(r.av_qqq0,r.av_qqq0_t,0),ret0:tv(r.ret0,r.ret0_t,2),pre:tv(r.pre5,r.pre5_t),post:tv(r.post5,r.post5_t),vxn:r.dvxn0==null?"–":`${r.dvxn0.toFixed(2)}（${r.dvxn0_t.toFixed(1)}）`}));
+   rows.push({name:"所有交易日平均",n:"–",cons:tv(E.allday.av_cons,null,0),qqq:tv(E.allday.av_qqq,null,0),ret0:tv(E.allday.ret1,null,2),pre:tv(E.allday.ret5,null),post:tv(E.allday.ret5,null),vxn:"–"});
+   table("t_hf_event",[["事件","name","l"],["次数（含成交额）","n","l"],["当天成分股成交额","cons","l"],["当天 QQQ 成交额","qqq","l"],["当天纳指","ret0","l"],["前 5 日纳指","pre","l"],["后 5 日纳指","post","l"],["当天 VXN 变化","vxn","l"]],rows);}
+  // 8 阶段、波动、覆盖
+  {const mn=m=>m?m+" 月":"–";const rows=H.phases.map(r=>Object.assign({},r,{best:mn(r.best_m),worst:mn(r.worst_m),lev_etf_flow:r.lev_etf_flow_yi==null?null:r.lev_etf_flow_yi*1e8}));
+   table("t_hf_phase",[["阶段","phase","l"],["纳指年化收益","ret_ann","p"],["年化波动","vol_ann","p"],["VXN 均值","vxn","n"],["资产管理人期货净多","am","p"],["杠杆基金期货净多","lev","p"],["杠杆 ETF 累计净申赎（亿美元）","lev_etf_flow","yi"],["被动纳指基金月均净申购","passive_month","p"],["最强月份","best","l"],["最弱月份","worst","l"]],rows);
+   table("t_hf_vol",[["资金流","name","l"],["当周波动","rv_now","r"],["下一周波动","rv_next","r"],["下一周 VXN 变化","dvxn_next","r"],["周数","n","n"]],H.vol_link);
+   table("t_hf_cov",[["数据","src","l"],["频率","freq","l"],["时间范围","range","l"],["样本","n","l"]],H.coverage);}
+}
 
 async function load(){const names=["meta","group_metrics","seasonality","index_quarters","correlations","stock_detail","managers_top","passive_funds"];
   const res=await Promise.all(names.map(n=>fetch(`data/${n}.json?v=${Date.now()}`).then(r=>r.json())));
   D.meta=res[0];D.gm=res[1];D.seas=res[2];D.ix=res[3];D.corr=res[4];D.sd=res[5];D.mg=res[6];D.pf=res[7];
   D.periods=D.meta.periods;D.q={};D.periods.forEach(p=>D.q[p]=p.slice(0,4)+"Q"+Math.ceil(+p.slice(5,7)/3));
+  try{D.hf=await fetch(`data/hf.json?v=${Date.now()}`).then(r=>r.json());}catch(e){D.hf=null;}
   drawAll();}
-function drawAll(){tiles();lineChart("c_weight","ndx_weight","全部",0,TYPES,false);lineChart("c_flow","flow_pct","全部",1,TYPES,true,["quant_mm"]);movers("c_movers","active");movers("c_movers_p","passive");detailTab();vizTab();tierCharts();ndxCharts();passiveCharts();method();
+function drawAll(){tiles();lineChart("c_weight","ndx_weight","全部",0,TYPES,false);lineChart("c_flow","flow_pct","全部",1,TYPES,true,["quant_mm"]);movers("c_movers","active");movers("c_movers_p","passive");detailTab();vizTab();tierCharts();ndxCharts();passiveCharts();hfTab();method();
   Object.values(charts).forEach(c=>c.resize());}
 document.getElementById("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on",s.id==="tab-"+b.dataset.tab));Object.values(charts).forEach(c=>c.resize());location.hash=b.dataset.tab;});
 document.getElementById("v_tier").addEventListener("change",vizTab);
