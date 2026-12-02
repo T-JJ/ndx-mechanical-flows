@@ -1,0 +1,10 @@
+# 原始大文件不进仓库（SEC 数据包每个 60–100MB，可随时重下）
+data/raw/13f/*.zip
+data/raw/13f/*.part
+data/raw/market/stock_close_daily.csv
+data/processed/13f/_process.log
+data/raw/13f/_download.log
+data/processed/_top_managers_*.csv
+data/processed/rotation.sqlite
+__pycache__/
+*.pyc

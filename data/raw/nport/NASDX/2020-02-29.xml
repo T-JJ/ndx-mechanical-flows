@@ -1,0 +1,3165 @@
+<?xml version="1.0" encoding="UTF-8"?><edgarSubmission xmlns="http://www.sec.gov/edgar/nport" xmlns:com="http://www.sec.gov/edgar/common" xmlns:ncom="http://www.sec.gov/edgar/nportcommon" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.sec.gov/edgar/nport eis_NPORT_Filer.xsd">
+	<headerData>
+		<submissionType>NPORT-P</submissionType>
+		<isConfidential>false</isConfidential>
+		<filerInfo>
+
+			<filer>
+				<issuerCredentials>
+					<cik>0000778206</cik>
+					<ccc>XXXXXXXX</ccc>
+				</issuerCredentials>
+			</filer>
+
+			<seriesClassInfo>
+				<seriesId>S000016026</seriesId>
+				<classId>C000044037</classId>
+				<classId>C000044038</classId>
+			</seriesClassInfo>
+
+
+		</filerInfo>
+	</headerData>
+	<formData>
+		<genInfo>
+			<regName>SHELTON FUNDS</regName>
+			<regFileNumber>811-04417</regFileNumber>
+			<regCik>0000778206</regCik>
+			<regLei>254900S73SCF59AAL583</regLei>
+			<regStreet1>1875 Lawrence Street, Suite 300</regStreet1>
+			<regCity>Denver</regCity>
+			<regStateConditional regCountry="US" regState="US-CO"/>
+			<regZipOrPostalCode>80202-1805</regZipOrPostalCode>
+			<regPhone>800-955-9888</regPhone>
+			<seriesName>Nasdaq-100 Index Fund</seriesName>
+			<seriesId>S000016026</seriesId>
+			<seriesLei>2549005MCC0WV388D103</seriesLei>
+			<repPdEnd>2020-08-31</repPdEnd>
+			<repPdDate>2020-02-29</repPdDate>
+			<isFinalFiling>N</isFinalFiling>
+		</genInfo>
+		<fundInfo>
+			<totAssets>673192931.74</totAssets>
+			<totLiabs>498750.56</totLiabs>
+			<netAssets>672694181.18</netAssets>
+			<assetsAttrMiscSec>0</assetsAttrMiscSec>
+			<assetsInvested>0</assetsInvested>
+			<amtPayOneYrBanksBorr>0</amtPayOneYrBanksBorr>
+			<amtPayOneYrCtrldComp>0</amtPayOneYrCtrldComp>
+			<amtPayOneYrOthAffil>0</amtPayOneYrOthAffil>
+			<amtPayOneYrOther>0</amtPayOneYrOther>
+			<amtPayAftOneYrBanksBorr>0</amtPayAftOneYrBanksBorr>
+			<amtPayAftOneYrCtrldComp>0</amtPayAftOneYrCtrldComp>
+			<amtPayAftOneYrOthAffil>0</amtPayAftOneYrOthAffil>
+			<amtPayAftOneYrOther>0</amtPayAftOneYrOther>
+			<delayDeliv>0</delayDeliv>
+			<standByCommit>0</standByCommit>
+			<liquidPref>0</liquidPref>
+			<cshNotRptdInCorD>157283.14</cshNotRptdInCorD>
+			<isNonCashCollateral>N</isNonCashCollateral>
+			<returnInfo>
+				<monthlyTotReturns>
+					<monthlyTotReturn classId="C000044037" rtn1="-5.83" rtn2="3" rtn3="4.05"/>
+					<monthlyTotReturn classId="C000044038" rtn1="-5.79" rtn2="3.06" rtn3="4.05"/>
+				</monthlyTotReturns>
+				<monthlyReturnCats>
+					<equityContracts>
+						<mon1 netRealizedGain="-194161.8" netUnrealizedAppr="36190.75"/>
+						<mon2 netRealizedGain="331618.4" netUnrealizedAppr="-76439.8"/>
+						<mon3 netRealizedGain="106180.44" netUnrealizedAppr="16714.6"/>
+						<futureCategory>
+							<instrMon1 netRealizedGain="-194161.8" netUnrealizedAppr="36190.75"/>
+							<instrMon2 netRealizedGain="331618.4" netUnrealizedAppr="-76439.8"/>
+							<instrMon3 netRealizedGain="106180.44" netUnrealizedAppr="16714.6"/>
+						</futureCategory>
+					</equityContracts>
+				</monthlyReturnCats>
+				<othMon1 netRealizedGain="120163.51" netUnrealizedAppr="-42414642.34"/>
+				<othMon2 netRealizedGain="5494663.46" netUnrealizedAppr="15789377.72"/>
+				<othMon3 netRealizedGain="10478.1099999994" netUnrealizedAppr="26806350.01"/>
+			</returnInfo>
+			<mon1Flow redemption="23873515.09" reinvestment="0" sales="19580831.23"/>
+			<mon2Flow redemption="18116542.23" reinvestment="858324.7" sales="17487448.39"/>
+			<mon3Flow redemption="13697197.62" reinvestment="41213629.97" sales="14985467.64"/>
+		</fundInfo>
+		<invstOrSecs>
+			<invstOrSec>
+				<name>ACTIVISION BLIZZARD INC</name>
+				<lei>549300TPQQDBP9GNOF40</lei>
+				<title>ACTIVISION BLIZZARD INC COM</title>
+				<cusip>00507V109</cusip>
+				<identifiers>
+					<isin value="US00507V1098"/>
+					<ticker value="ATVI"/>
+					<other otherDesc="SEDOL Number" value="2575818"/>
+				</identifiers>
+				<balance>60676</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>3527095.88</valUSD>
+				<pctVal>0.5243238278</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Adobe Inc</name>
+				<lei>FU4LY2G4933NH2E1CP29</lei>
+				<title>Adobe Inc COM</title>
+				<cusip>00724F101</cusip>
+				<identifiers>
+					<isin value="US00724F1012"/>
+					<ticker value="ADBE"/>
+					<other otherDesc="SEDOL Number" value="2008154"/>
+				</identifiers>
+				<balance>38232</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>13194627.84</valUSD>
+				<pctVal>1.9614600823</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Advanced Micro Devices, Inc.</name>
+				<lei>R2I72C950HOYXII45366</lei>
+				<title>Advanced Micro Devices, Inc. COM</title>
+				<cusip>007903107</cusip>
+				<identifiers>
+					<isin value="US0079031078"/>
+					<ticker value="AMD"/>
+					<other otherDesc="SEDOL Number" value="2007849"/>
+				</identifiers>
+				<balance>87953</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>4000102.44</valUSD>
+				<pctVal>0.5946390725</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Alexion Pharmaceuticals, Inc.</name>
+				<lei>M1YXUUZR0EIMU8T0EM75</lei>
+				<title>Alexion Pharmaceuticals, Inc. COM</title>
+				<cusip>015351109</cusip>
+				<identifiers>
+					<isin value="US0153511094"/>
+					<ticker value="ALXN"/>
+					<other otherDesc="SEDOL Number" value="2036070"/>
+				</identifiers>
+				<balance>16860</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1585345.8</valUSD>
+				<pctVal>0.2356711035</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Align Technology I</name>
+				<lei>549300N5YSE0U3LCP840</lei>
+				<title>Align Technology I COM</title>
+				<cusip>016255101</cusip>
+				<identifiers>
+					<isin value="US0162551016"/>
+					<ticker value="ALGN"/>
+					<other otherDesc="SEDOL Number" value="2679204"/>
+				</identifiers>
+				<balance>6224</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1359010.4</valUSD>
+				<pctVal>0.2020249971</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Alphabet Inc.</name>
+				<lei>5493006MHB84DD0ZWV18</lei>
+				<title>Alphabet Inc. CAP STK CL C</title>
+				<cusip>02079K107</cusip>
+				<identifiers>
+					<isin value="US02079K1079"/>
+					<ticker value="GOOG"/>
+					<other otherDesc="SEDOL Number" value="BYY88Y7"/>
+				</identifiers>
+				<balance>21141</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>28314775.53</valUSD>
+				<pctVal>4.2091601685</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Alphabet Inc.</name>
+				<lei>5493006MHB84DD0ZWV18</lei>
+				<title>Alphabet Inc. CAP STK CL A</title>
+				<cusip>02079K305</cusip>
+				<identifiers>
+					<isin value="US02079K3059"/>
+					<ticker value="GOOGL"/>
+					<other otherDesc="SEDOL Number" value="BYVY8G0"/>
+				</identifiers>
+				<balance>21155</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>28331833.75</valUSD>
+				<pctVal>4.2116959746</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Amazon.com, Inc.</name>
+				<lei>ZXTILKJKG63JELOEG630</lei>
+				<title>Amazon.com, Inc. COM</title>
+				<cusip>023135106</cusip>
+				<identifiers>
+					<isin value="US0231351067"/>
+					<ticker value="AMZN"/>
+					<other otherDesc="SEDOL Number" value="2000019"/>
+				</identifiers>
+				<balance>30510</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>57473212.5</valUSD>
+				<pctVal>8.5437356392</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>American Airlines Group Inc</name>
+				<lei>N/A</lei>
+				<title>American Airlines Group Inc COM</title>
+				<cusip>02376R102</cusip>
+				<identifiers>
+					<isin value="US02376R1023"/>
+					<ticker value="AAL"/>
+					<other otherDesc="SEDOL Number" value="BCV7KT2"/>
+				</identifiers>
+				<balance>33528</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>638708.4</valUSD>
+				<pctVal>0.094947811</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Amgen Inc.</name>
+				<lei>62QBXGPJ34PQ72Z12S66</lei>
+				<title>Amgen Inc. COM</title>
+				<cusip>031162100</cusip>
+				<identifiers>
+					<isin value="US0311621009"/>
+					<ticker value="AMGN"/>
+					<other otherDesc="SEDOL Number" value="2023607"/>
+				</identifiers>
+				<balance>46928</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>9372929.44</valUSD>
+				<pctVal>1.3933418338</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Analog Devices Inc.</name>
+				<lei>GYVOE5EZ4GDAVTU4CQ61</lei>
+				<title>Analog Devices Inc. COM</title>
+				<cusip>032654105</cusip>
+				<identifiers>
+					<isin value="US0326541051"/>
+					<ticker value="ADI"/>
+					<other otherDesc="SEDOL Number" value="2032067"/>
+				</identifiers>
+				<balance>29088</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>3172046.4</valUSD>
+				<pctVal>0.4715436061</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Ansys Inc</name>
+				<lei>549300VJV8H15Z5FJ571</lei>
+				<title>Ansys Inc COM</title>
+				<cusip>03662Q105</cusip>
+				<identifiers>
+					<isin value="US03662Q1058"/>
+					<ticker value="ANSS"/>
+					<other otherDesc="SEDOL Number" value="2045623"/>
+				</identifiers>
+				<balance>6649</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1610321.31</valUSD>
+				<pctVal>0.2393838619</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Apple Inc.</name>
+				<lei>HWUPKR0MPOU8FGXBT394</lei>
+				<title>Apple Inc. COM</title>
+				<cusip>037833100</cusip>
+				<identifiers>
+					<isin value="US0378331005"/>
+					<ticker value="AAPL"/>
+					<other otherDesc="SEDOL Number" value="2046251"/>
+				</identifiers>
+				<balance>273430</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>74744824.8</valUSD>
+				<pctVal>11.1112637646</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Applied Materials Inc.</name>
+				<lei>41BNNE1AFPNAZELZ6K07</lei>
+				<title>Applied Materials Inc. COM</title>
+				<cusip>038222105</cusip>
+				<identifiers>
+					<isin value="US0382221051"/>
+					<ticker value="AMAT"/>
+					<other otherDesc="SEDOL Number" value="2046552"/>
+				</identifiers>
+				<balance>72957</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>4240260.84</valUSD>
+				<pctVal>0.6303400503</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>ASML Holding N.V.</name>
+				<lei>724500Y6DUVHQD6OXN27</lei>
+				<title>ASML Holding N.V. EUR0.09 NY REGISTRY SHS 2012</title>
+				<cusip>N07059210</cusip>
+				<identifiers>
+					<isin value="USN070592100"/>
+					<ticker value="ASML"/>
+					<other otherDesc="SEDOL Number" value="B908F01"/>
+				</identifiers>
+				<balance>5849</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1618476.79</valUSD>
+				<pctVal>0.2405962227</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>NL</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Autodesk Inc</name>
+				<lei>FRKKVKAIQEF3FCSTPG55</lei>
+				<title>Autodesk Inc COM</title>
+				<cusip>052769106</cusip>
+				<identifiers>
+					<isin value="US0527691069"/>
+					<ticker value="ADSK"/>
+					<other otherDesc="SEDOL Number" value="2065159"/>
+				</identifiers>
+				<balance>17342</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>3310240.96</valUSD>
+				<pctVal>0.4920870512</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Automatic Data Processing, Inc.</name>
+				<lei>HGBOLILQXWER4SAL2I23</lei>
+				<title>Automatic Data Processing, Inc. COM</title>
+				<cusip>053015103</cusip>
+				<identifiers>
+					<isin value="US0530151036"/>
+					<ticker value="ADP"/>
+					<other otherDesc="SEDOL Number" value="2065308"/>
+				</identifiers>
+				<balance>34174</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>5288084.76</valUSD>
+				<pctVal>0.7861053221</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Baidu, Inc.</name>
+				<lei>254900AL64IANZYI1E02</lei>
+				<title>Baidu, Inc. SPON ADS EACH REP 0.1 ORD SHS</title>
+				<cusip>056752108</cusip>
+				<identifiers>
+					<isin value="US0567521085"/>
+					<ticker value="BIDU"/>
+					<other otherDesc="SEDOL Number" value="B0FXT17"/>
+				</identifiers>
+				<balance>21836</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>2619883.28</valUSD>
+				<pctVal>0.3894612668</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>KY</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Biogen Inc</name>
+				<lei>W8J5WZB5IY3K0NDQT671</lei>
+				<title>Biogen Inc COM</title>
+				<cusip>09062X103</cusip>
+				<identifiers>
+					<isin value="US09062X1037"/>
+					<ticker value="BIIB"/>
+					<other otherDesc="SEDOL Number" value="2455965"/>
+				</identifiers>
+				<balance>14251</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>4394865.89</valUSD>
+				<pctVal>0.6533230126</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Biomarin Pharmaceutical Inc.</name>
+				<lei>NSLL8ITTRR0J5HEMR848</lei>
+				<title>Biomarin Pharmaceutical Inc. COM</title>
+				<cusip>09061G101</cusip>
+				<identifiers>
+					<isin value="US09061G1013"/>
+					<ticker value="BMRN"/>
+					<other otherDesc="SEDOL Number" value="2437071"/>
+				</identifiers>
+				<balance>13409</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1211771.33</valUSD>
+				<pctVal>0.1801370316</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Booking Holdings Inc</name>
+				<lei>FXM8FAOHMYDIPD38UZ17</lei>
+				<title>Booking Holdings Inc COM</title>
+				<cusip>09857L108</cusip>
+				<identifiers>
+					<isin value="US09857L1089"/>
+					<ticker value="BKNG"/>
+					<other otherDesc="SEDOL Number" value="BDRXDB4"/>
+				</identifiers>
+				<balance>3305</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>5604156.3</valUSD>
+				<pctVal>0.8330912407</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Broadcom Corp</name>
+				<lei>549300WV6GIDOZJTV909</lei>
+				<title>Broadcom Corp COM</title>
+				<cusip>11135F101</cusip>
+				<identifiers>
+					<isin value="US11135F1012"/>
+					<ticker value="AVGO"/>
+					<other otherDesc="SEDOL Number" value="BDZ78H9"/>
+				</identifiers>
+				<balance>31328</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>8540639.36</valUSD>
+				<pctVal>1.2696169521</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Cadence Design Systems, Inc.</name>
+				<lei>GCT7RXJOGLXPV0NXZY22</lei>
+				<title>Cadence Design Systems, Inc. COM</title>
+				<cusip>127387108</cusip>
+				<identifiers>
+					<isin value="US1273871087"/>
+					<ticker value="CDNS"/>
+					<other otherDesc="SEDOL Number" value="2302232"/>
+				</identifiers>
+				<balance>22160</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1465662.4</valUSD>
+				<pctVal>0.2178794527</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>CDW Corp</name>
+				<lei>N/A</lei>
+				<title>CDW Corp COM</title>
+				<cusip>12514G108</cusip>
+				<identifiers>
+					<isin value="US12514G1085"/>
+					<ticker value="CDW"/>
+					<other otherDesc="SEDOL Number" value="BBM5MD6"/>
+				</identifiers>
+				<balance>11347</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1296054.34</valUSD>
+				<pctVal>0.1926662035</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Cerner Corp</name>
+				<lei>549300L4UJ40IEVVI304</lei>
+				<title>Cerner Corp COM</title>
+				<cusip>156782104</cusip>
+				<identifiers>
+					<isin value="US1567821046"/>
+					<ticker value="CERN"/>
+					<other otherDesc="SEDOL Number" value="2185284"/>
+				</identifiers>
+				<balance>24807</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1718380.89</valUSD>
+				<pctVal>0.2554475627</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Charter Communications, Inc.</name>
+				<lei>0J0XRGZE3PBRFEZ7MV65</lei>
+				<title>Charter Communications, Inc. CL A</title>
+				<cusip>16119P108</cusip>
+				<identifiers>
+					<isin value="US16119P1084"/>
+					<ticker value="CHTR"/>
+					<other otherDesc="SEDOL Number" value="BZ6VT82"/>
+				</identifiers>
+				<balance>16963</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>8365642.71</valUSD>
+				<pctVal>1.2436026569</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Check Point Sftwre</name>
+				<lei>2549003ZVBH73EPNS513</lei>
+				<title>Check Point Sftwre ORD ILS0.01</title>
+				<cusip>M22465104</cusip>
+				<identifiers>
+					<isin value="IL0010824113"/>
+					<ticker value="CHKP"/>
+					<other otherDesc="SEDOL Number" value="2181334"/>
+				</identifiers>
+				<balance>12023</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1247987.4</valUSD>
+				<pctVal>0.1855207663</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>IL</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Cintas Corporation</name>
+				<lei>N/A</lei>
+				<title>Cintas Corporation COM</title>
+				<cusip>172908105</cusip>
+				<identifiers>
+					<isin value="US1729081059"/>
+					<ticker value="CTAS"/>
+					<other otherDesc="SEDOL Number" value="2197137"/>
+				</identifiers>
+				<balance>8174</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>2180332.76</valUSD>
+				<pctVal>0.3241194619</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Cisco Systems, Inc.</name>
+				<lei>8E6NF1YAL0WT6CWXXV93</lei>
+				<title>Cisco Systems, Inc. COM</title>
+				<cusip>17275R102</cusip>
+				<identifiers>
+					<isin value="US17275R1023"/>
+					<ticker value="CSCO"/>
+					<other otherDesc="SEDOL Number" value="2198163"/>
+				</identifiers>
+				<balance>333012</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>13297169.16</valUSD>
+				<pctVal>1.9767034608</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Citrix Systems Inc.</name>
+				<lei>HCTKJGUQOPZ5NBK7NP58</lei>
+				<title>Citrix Systems Inc. COM</title>
+				<cusip>177376100</cusip>
+				<identifiers>
+					<isin value="US1773761002"/>
+					<ticker value="CTXS"/>
+					<other otherDesc="SEDOL Number" value="2182553"/>
+				</identifiers>
+				<balance>9706</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1003503.34</valUSD>
+				<pctVal>0.1491767534</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>CME GLOBEX</name>
+				<lei>N/A</lei>
+				<title>E-mini Nasdaq-100 Futures,Mar-2020,ETH</title>
+				<cusip>N/A</cusip>
+				<identifiers>
+					<ticker value="NQH20"/>
+				</identifiers>
+				<balance>13</balance>
+				<units>NC</units>
+				<curCd>USD</curCd>
+				<valUSD>0</valUSD>
+				<pctVal>0</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>DE</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>N/A</fairValLevel>
+				<derivativeInfo>
+					<futrDeriv derivCat="FUT">
+						<counterparties>
+							<counterpartyName>N/A</counterpartyName>
+							<counterpartyLei>N/A</counterpartyLei>
+						</counterparties>
+						<payOffProf>Long</payOffProf>
+						<descRefInstrmnt>
+							<indexBasketInfo>
+								<indexName>Nasdaq 100</indexName>
+								<indexIdentifier>NDX</indexIdentifier>
+							</indexBasketInfo>
+						</descRefInstrmnt>
+						<expDate>2020-03-20</expDate>
+						<notionalAmt>2198040</notionalAmt>
+						<curCd>USD</curCd>
+						<unrealizedAppr>12583.75</unrealizedAppr>
+					</futrDeriv>
+				</derivativeInfo>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Cognizant Technolo</name>
+				<lei>5493006IEVQEFQO40L83</lei>
+				<title>Cognizant Technolo CL A</title>
+				<cusip>192446102</cusip>
+				<identifiers>
+					<isin value="US1924461023"/>
+					<ticker value="CTSH"/>
+					<other otherDesc="SEDOL Number" value="2257019"/>
+				</identifiers>
+				<balance>43246</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>2634978.78</valUSD>
+				<pctVal>0.3917053029</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Comcast Corporation</name>
+				<lei>51M0QTTNCGUN7KFCFZ59</lei>
+				<title>Comcast Corporation CL A</title>
+				<cusip>20030N101</cusip>
+				<identifiers>
+					<isin value="US20030N1019"/>
+					<ticker value="CMCSA"/>
+					<other otherDesc="SEDOL Number" value="2044545"/>
+				</identifiers>
+				<balance>356368</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>14407958.24</valUSD>
+				<pctVal>2.141828879</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Copart Inc</name>
+				<lei>549300KVYX3JWMYEHU61</lei>
+				<title>Copart Inc COM</title>
+				<cusip>217204106</cusip>
+				<identifiers>
+					<isin value="US2172041061"/>
+					<ticker value="CPRT"/>
+					<other otherDesc="SEDOL Number" value="2208073"/>
+				</identifiers>
+				<balance>18359</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1550968.32</valUSD>
+				<pctVal>0.2305606862</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Costar Group Inc</name>
+				<lei>N/A</lei>
+				<title>Costar Group Inc COM</title>
+				<cusip>22160N109</cusip>
+				<identifiers>
+					<isin value="US22160N1090"/>
+					<ticker value="CSGP"/>
+					<other otherDesc="SEDOL Number" value="2262864"/>
+				</identifiers>
+				<balance>2893</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1931337.87</valUSD>
+				<pctVal>0.2871048872</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Costco Wholesale Corporation</name>
+				<lei>29DX7H14B9S6O3FD6V18</lei>
+				<title>Costco Wholesale Corporation COM</title>
+				<cusip>22160K105</cusip>
+				<identifiers>
+					<isin value="US22160K1051"/>
+					<ticker value="COST"/>
+					<other otherDesc="SEDOL Number" value="2701271"/>
+				</identifiers>
+				<balance>34891</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>9809255.74</valUSD>
+				<pctVal>1.4582043393</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>CSX Corporation</name>
+				<lei>549300JVQR4N1MMP3Q88</lei>
+				<title>CSX Corporation COM</title>
+				<cusip>126408103</cusip>
+				<identifiers>
+					<isin value="US1264081035"/>
+					<ticker value="CSX"/>
+					<other otherDesc="SEDOL Number" value="2160753"/>
+				</identifiers>
+				<balance>61788</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>4352964.6</valUSD>
+				<pctVal>0.6470941361</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Dollar Tree Inc</name>
+				<lei>549300PMSTQITB1WHR43</lei>
+				<title>Dollar Tree Inc COM</title>
+				<cusip>256746108</cusip>
+				<identifiers>
+					<isin value="US2567461080"/>
+					<ticker value="DLTR"/>
+					<other otherDesc="SEDOL Number" value="2272476"/>
+				</identifiers>
+				<balance>17922</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1488063.66</valUSD>
+				<pctVal>0.2212095335</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>eBay Inc.</name>
+				<lei>OML71K8X303XQONU6T67</lei>
+				<title>eBay Inc. COM</title>
+				<cusip>278642103</cusip>
+				<identifiers>
+					<isin value="US2786421030"/>
+					<ticker value="EBAY"/>
+					<other otherDesc="SEDOL Number" value="2293819"/>
+				</identifiers>
+				<balance>62431</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>2162609.84</valUSD>
+				<pctVal>0.3214848442</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Electronic Arts Inc.</name>
+				<lei>549300O7A67PUEYKDL45</lei>
+				<title>Electronic Arts Inc. COM</title>
+				<cusip>285512109</cusip>
+				<identifiers>
+					<isin value="US2855121099"/>
+					<ticker value="EA"/>
+					<other otherDesc="SEDOL Number" value="2310194"/>
+				</identifiers>
+				<balance>23060</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>2337592.2</valUSD>
+				<pctVal>0.347497015</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Exelon Corporation</name>
+				<lei>3SOUA6IRML7435B56G12</lei>
+				<title>Exelon Corporation COM</title>
+				<cusip>30161N101</cusip>
+				<identifiers>
+					<isin value="US30161N1019"/>
+					<ticker value="EXC"/>
+					<other otherDesc="SEDOL Number" value="2670519"/>
+				</identifiers>
+				<balance>76776</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>3309813.36</valUSD>
+				<pctVal>0.4920234859</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>EXPEDIA GROUP INC</name>
+				<lei>CI7MUJI4USF3V0NJ1H64</lei>
+				<title>EXPEDIA GROUP INC COM NEW</title>
+				<cusip>30212P303</cusip>
+				<identifiers>
+					<isin value="US30212P3038"/>
+					<ticker value="EXPE"/>
+					<other otherDesc="SEDOL Number" value="B748CK2"/>
+				</identifiers>
+				<balance>10488</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1034326.56</valUSD>
+				<pctVal>0.1537588088</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Facebook, Inc.</name>
+				<lei>BQ4BKCS1HXDV9HN80Z93</lei>
+				<title>Facebook, Inc. CL A</title>
+				<cusip>30303M102</cusip>
+				<identifiers>
+					<isin value="US30303M1027"/>
+					<ticker value="FB"/>
+					<other otherDesc="SEDOL Number" value="B7TL820"/>
+				</identifiers>
+				<balance>148089</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>28502689.83</valUSD>
+				<pctVal>4.2370947494</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Fastenal</name>
+				<lei>529900PP0C7H2HHPSJ32</lei>
+				<title>Fastenal COM</title>
+				<cusip>311900104</cusip>
+				<identifiers>
+					<isin value="US3119001044"/>
+					<ticker value="FAST"/>
+					<other otherDesc="SEDOL Number" value="2332262"/>
+				</identifiers>
+				<balance>45296</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1550029.12</valUSD>
+				<pctVal>0.2304210685</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>FiServ Inc.</name>
+				<lei>GI7UBEJLXYLGR2C7GV83</lei>
+				<title>FiServ Inc. COM</title>
+				<cusip>337738108</cusip>
+				<identifiers>
+					<isin value="US3377381088"/>
+					<ticker value="FISV"/>
+					<other otherDesc="SEDOL Number" value="2342034"/>
+				</identifiers>
+				<balance>53697</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>5872303.92</valUSD>
+				<pctVal>0.8729529828</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Fox Corporation</name>
+				<lei>549300DDU6FDRBIELS05</lei>
+				<title>Fox Corporation CL A COM</title>
+				<cusip>35137L105</cusip>
+				<identifiers>
+					<isin value="US35137L1052"/>
+					<ticker value="FOXA"/>
+					<other otherDesc="SEDOL Number" value="BJJMGL2"/>
+				</identifiers>
+				<balance>27999</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>860689.26</valUSD>
+				<pctVal>0.1279465891</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Fox Corporation</name>
+				<lei>549300DDU6FDRBIELS05</lei>
+				<title>Fox Corporation CL B COM</title>
+				<cusip>35137L204</cusip>
+				<identifiers>
+					<isin value="US35137L2043"/>
+					<ticker value="FOX"/>
+					<other otherDesc="SEDOL Number" value="BJJMGY5"/>
+				</identifiers>
+				<balance>19554</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>595419.3</valUSD>
+				<pctVal>0.0885126283</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Gilead Sciences, Inc.</name>
+				<lei>549300WTZWR07K8MNV44</lei>
+				<title>Gilead Sciences, Inc. COM</title>
+				<cusip>375558103</cusip>
+				<identifiers>
+					<isin value="US3755581036"/>
+					<ticker value="GILD"/>
+					<other otherDesc="SEDOL Number" value="2369174"/>
+				</identifiers>
+				<balance>99920</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>6930451.2</valUSD>
+				<pctVal>1.0302528837</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Idexx Laboratories</name>
+				<lei>OGMTXK0LUU1HKV2P0J84</lei>
+				<title>Idexx Laboratories COM</title>
+				<cusip>45168D104</cusip>
+				<identifiers>
+					<isin value="US45168D1046"/>
+					<ticker value="IDXX"/>
+					<other otherDesc="SEDOL Number" value="2459202"/>
+				</identifiers>
+				<balance>6775</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1724305.25</valUSD>
+				<pctVal>0.2563282541</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Illumina Inc</name>
+				<lei>SQ95QG8SR5Q56LSNF682</lei>
+				<title>Illumina Inc COM</title>
+				<cusip>452327109</cusip>
+				<identifiers>
+					<isin value="US4523271090"/>
+					<ticker value="ILMN"/>
+					<other otherDesc="SEDOL Number" value="2613990"/>
+				</identifiers>
+				<balance>11609</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>3084163.03</valUSD>
+				<pctVal>0.4584792193</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Incyte Corporation.</name>
+				<lei>549300Z4WN6JVZ3T4680</lei>
+				<title>Incyte Corporation. COM</title>
+				<cusip>45337C102</cusip>
+				<identifiers>
+					<isin value="US45337C1027"/>
+					<ticker value="INCY"/>
+					<other otherDesc="SEDOL Number" value="2471950"/>
+				</identifiers>
+				<balance>17011</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1282799.51</valUSD>
+				<pctVal>0.190695794</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Intel Corporation</name>
+				<lei>KNX4USFCNGPY45LOCE31</lei>
+				<title>Intel Corporation COM</title>
+				<cusip>458140100</cusip>
+				<identifiers>
+					<isin value="US4581401001"/>
+					<ticker value="INTC"/>
+					<other otherDesc="SEDOL Number" value="2463247"/>
+				</identifiers>
+				<balance>341469</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>18958358.88</valUSD>
+				<pctVal>2.8182730593</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Intuit Inc</name>
+				<lei>VI90HBPH7XSFMB9E4M29</lei>
+				<title>Intuit Inc COM</title>
+				<cusip>461202103</cusip>
+				<identifiers>
+					<isin value="US4612021034"/>
+					<ticker value="INTU"/>
+					<other otherDesc="SEDOL Number" value="2459020"/>
+				</identifiers>
+				<balance>20558</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>5465344.3</valUSD>
+				<pctVal>0.8124560094</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Intuitive Surgical</name>
+				<lei>54930052SRG011710797</lei>
+				<title>Intuitive Surgical COM NEW</title>
+				<cusip>46120E602</cusip>
+				<identifiers>
+					<isin value="US46120E6023"/>
+					<ticker value="ISRG"/>
+					<other otherDesc="SEDOL Number" value="2871301"/>
+				</identifiers>
+				<balance>9127</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>4873452.92</valUSD>
+				<pctVal>0.7244678275</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>JD.com Inc</name>
+				<lei>549300HVTWB0GJZ16V92</lei>
+				<title>JD.com Inc SPON ADS EACH REPR 2 ORD SHS CLASS A</title>
+				<cusip>47215P106</cusip>
+				<identifiers>
+					<isin value="US47215P1066"/>
+					<ticker value="JD"/>
+					<other otherDesc="SEDOL Number" value="BMM27D9"/>
+				</identifiers>
+				<balance>73207</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>2819201.57</valUSD>
+				<pctVal>0.4190911188</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>KY</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>KLA Corporation</name>
+				<lei>549300H0BF5JCG96TJ81</lei>
+				<title>KLA Corporation COM NEW</title>
+				<cusip>482480100</cusip>
+				<identifiers>
+					<isin value="US4824801009"/>
+					<ticker value="KLAC"/>
+					<other otherDesc="SEDOL Number" value="2480138"/>
+				</identifiers>
+				<balance>12462</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1915534.02</valUSD>
+				<pctVal>0.2847555507</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Lam Research Corporation</name>
+				<lei>549300I4GMO6D34U1T02</lei>
+				<title>Lam Research Corporation COM</title>
+				<cusip>512807108</cusip>
+				<identifiers>
+					<isin value="US5128071082"/>
+					<ticker value="LRCX"/>
+					<other otherDesc="SEDOL Number" value="2502247"/>
+				</identifiers>
+				<balance>11458</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>3362120.94</valUSD>
+				<pctVal>0.4997993195</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Liberty Global Plc</name>
+				<lei>549300BSGXG3QLIQYT84</lei>
+				<title>Liberty Global Plc USD0.01 A</title>
+				<cusip>G5480U104</cusip>
+				<identifiers>
+					<isin value="GB00B8W67662"/>
+					<ticker value="LBTYA"/>
+					<other otherDesc="SEDOL Number" value="B8W6766"/>
+				</identifiers>
+				<balance>13520</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>263910.4</valUSD>
+				<pctVal>0.0392318541</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>GB</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Liberty Global Plc</name>
+				<lei>549300BSGXG3QLIQYT84</lei>
+				<title>Liberty Global Plc COM USD0.01 'C'</title>
+				<cusip>G5480U120</cusip>
+				<identifiers>
+					<isin value="GB00B8W67B19"/>
+					<ticker value="LBTYK"/>
+					<other otherDesc="SEDOL Number" value="B8W67B1"/>
+				</identifiers>
+				<balance>32683</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>607576.97</valUSD>
+				<pctVal>0.0903199384</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>GB</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Lululemon Athletic</name>
+				<lei>549300D9GZ4BMLDW5T40</lei>
+				<title>Lululemon Athletic COM</title>
+				<cusip>550021109</cusip>
+				<identifiers>
+					<isin value="US5500211090"/>
+					<ticker value="LULU"/>
+					<other otherDesc="SEDOL Number" value="B23FN39"/>
+				</identifiers>
+				<balance>9725</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>2114312.25</valUSD>
+				<pctVal>0.3143051195</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Marriott International, Inc.</name>
+				<lei>225YDZ14ZO8E1TXUSU86</lei>
+				<title>Marriott International, Inc. CL A</title>
+				<cusip>571903202</cusip>
+				<identifiers>
+					<isin value="US5719032022"/>
+					<ticker value="MAR"/>
+					<other otherDesc="SEDOL Number" value="2210614"/>
+				</identifiers>
+				<balance>25821</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>3201804</valUSD>
+				<pctVal>0.4759672507</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Maxim Integrated Products, Inc.</name>
+				<lei>SO0H5YEO14Y4PVKQH532</lei>
+				<title>Maxim Integrated Products, Inc. COM</title>
+				<cusip>57772K101</cusip>
+				<identifiers>
+					<isin value="US57772K1016"/>
+					<ticker value="MXIM"/>
+					<other otherDesc="SEDOL Number" value="2573760"/>
+				</identifiers>
+				<balance>20485</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1139375.7</valUSD>
+				<pctVal>0.1693749897</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Mercadolibre Inc</name>
+				<lei>549300DKPDN9M5S8GB14</lei>
+				<title>Mercadolibre Inc COM</title>
+				<cusip>58733R102</cusip>
+				<identifiers>
+					<isin value="US58733R1023"/>
+					<ticker value="MELI"/>
+					<other otherDesc="SEDOL Number" value="B23X1H3"/>
+				</identifiers>
+				<balance>3926</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>2418533.78</valUSD>
+				<pctVal>0.3595294634</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Microchip Technology Incorporated</name>
+				<lei>5493007PTFULNYZJ1R12</lei>
+				<title>Microchip Technology Incorporated COM</title>
+				<cusip>595017104</cusip>
+				<identifiers>
+					<isin value="US5950171042"/>
+					<ticker value="MCHP"/>
+					<other otherDesc="SEDOL Number" value="2592174"/>
+				</identifiers>
+				<balance>18874</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1712060.54</valUSD>
+				<pctVal>0.254508005</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Micron Technology Inc.</name>
+				<lei>B3DXGBC8GAIYWI2Z0172</lei>
+				<title>Micron Technology Inc. COM</title>
+				<cusip>595112103</cusip>
+				<identifiers>
+					<isin value="US5951121038"/>
+					<ticker value="MU"/>
+					<other otherDesc="SEDOL Number" value="2588184"/>
+				</identifiers>
+				<balance>87434</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>4595531.04</valUSD>
+				<pctVal>0.6831530833</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Microsoft Corporation</name>
+				<lei>INR2EJN1ERAN0W5ZP974</lei>
+				<title>Microsoft Corporation COM</title>
+				<cusip>594918104</cusip>
+				<identifiers>
+					<isin value="US5949181045"/>
+					<ticker value="MSFT"/>
+					<other otherDesc="SEDOL Number" value="2588173"/>
+				</identifiers>
+				<balance>469462</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>76057538.62</valUSD>
+				<pctVal>11.3064064991</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Mondelez International, Inc.</name>
+				<lei>549300DV9GIB88LZ5P30</lei>
+				<title>Mondelez International, Inc. CL A</title>
+				<cusip>609207105</cusip>
+				<identifiers>
+					<isin value="US6092071058"/>
+					<ticker value="MDLZ"/>
+					<other otherDesc="SEDOL Number" value="B8CKK03"/>
+				</identifiers>
+				<balance>113716</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>6004204.8</valUSD>
+				<pctVal>0.8925608349</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Monster Beverage Corp</name>
+				<lei>52990090AP0E7HCB6F33</lei>
+				<title>Monster Beverage Corp COM</title>
+				<cusip>61174X109</cusip>
+				<identifiers>
+					<isin value="US61174X1090"/>
+					<ticker value="MNST"/>
+					<other otherDesc="SEDOL Number" value="BZ07BW4"/>
+				</identifiers>
+				<balance>42465</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>2650240.65</valUSD>
+				<pctVal>0.3939740709</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>NetApp Inc.</name>
+				<lei>QTX3D84DZDD5JYOCYH15</lei>
+				<title>NetApp Inc. COM</title>
+				<cusip>64110D104</cusip>
+				<identifiers>
+					<isin value="US64110D1046"/>
+					<ticker value="NTAP"/>
+					<other otherDesc="SEDOL Number" value="2630643"/>
+				</identifiers>
+				<balance>17721</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>827925.12</valUSD>
+				<pctVal>0.1230760044</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Netease Inc</name>
+				<lei>N/A</lei>
+				<title>Netease Inc ADS EACH REPR 25 COM STK USD0.0001</title>
+				<cusip>64110W102</cusip>
+				<identifiers>
+					<isin value="US64110W1027"/>
+					<ticker value="NTES"/>
+					<other otherDesc="SEDOL Number" value="2606440"/>
+				</identifiers>
+				<balance>5762</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1836407.02</valUSD>
+				<pctVal>0.2729928504</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>KY</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Netflix, Inc.</name>
+				<lei>549300Y7VHGU0I7CE873</lei>
+				<title>Netflix, Inc. COM</title>
+				<cusip>64110L106</cusip>
+				<identifiers>
+					<isin value="US64110L1061"/>
+					<ticker value="NFLX"/>
+					<other otherDesc="SEDOL Number" value="2857817"/>
+				</identifiers>
+				<balance>34612</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>12772866.36</valUSD>
+				<pctVal>1.8987627242</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Nvidia Corp</name>
+				<lei>549300S4KLFTLO7GSQ80</lei>
+				<title>Nvidia Corp COM</title>
+				<cusip>67066G104</cusip>
+				<identifiers>
+					<isin value="US67066G1040"/>
+					<ticker value="NVDA"/>
+					<other otherDesc="SEDOL Number" value="2379504"/>
+				</identifiers>
+				<balance>48335</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>13053833.45</valUSD>
+				<pctVal>1.940530157</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>NXP Semiconductors NV</name>
+				<lei>724500M9BY5293JDF951</lei>
+				<title>NXP Semiconductors NV EUR0.20</title>
+				<cusip>N6596X109</cusip>
+				<identifiers>
+					<isin value="NL0009538784"/>
+					<ticker value="NXPI"/>
+					<other otherDesc="SEDOL Number" value="B505PN7"/>
+				</identifiers>
+				<balance>22076</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>2509820.44</valUSD>
+				<pctVal>0.3730997696</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>NL</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>OReilly Automotive, Inc.</name>
+				<lei>549300K2RLMQL149Q332</lei>
+				<title>OReilly Automotive, Inc. COM</title>
+				<cusip>67103H107</cusip>
+				<identifiers>
+					<isin value="US67103H1077"/>
+					<ticker value="ORLY"/>
+					<other otherDesc="SEDOL Number" value="B65LWX6"/>
+				</identifiers>
+				<balance>5975</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>2203102</valUSD>
+				<pctVal>0.3275042451</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Paccar Inc</name>
+				<lei>KDTEY8BWE486IKZ3CC07</lei>
+				<title>Paccar Inc COM</title>
+				<cusip>693718108</cusip>
+				<identifiers>
+					<isin value="US6937181088"/>
+					<ticker value="PCAR"/>
+					<other otherDesc="SEDOL Number" value="2665861"/>
+				</identifiers>
+				<balance>27316</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1827440.4</valUSD>
+				<pctVal>0.2716599089</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Paychex Inc</name>
+				<lei>529900K900DW6SUBM174</lei>
+				<title>Paychex Inc COM</title>
+				<cusip>704326107</cusip>
+				<identifiers>
+					<isin value="US7043261079"/>
+					<ticker value="PAYX"/>
+					<other otherDesc="SEDOL Number" value="2674458"/>
+				</identifiers>
+				<balance>28270</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>2190359.6</valUSD>
+				<pctVal>0.3256100114</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Paypal Holdings Incorporation</name>
+				<lei>5493005X2GO78EFZ3E94</lei>
+				<title>Paypal Holdings Incorporation COM</title>
+				<cusip>70450Y103</cusip>
+				<identifiers>
+					<isin value="US70450Y1038"/>
+					<ticker value="PYPL"/>
+					<other otherDesc="SEDOL Number" value="BYW36M8"/>
+				</identifiers>
+				<balance>92736</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>10014560.64</valUSD>
+				<pctVal>1.4887241365</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Pepsico Inc</name>
+				<lei>FJSUNZKFNQ5YPJ5OT455</lei>
+				<title>Pepsico Inc COM</title>
+				<cusip>713448108</cusip>
+				<identifiers>
+					<isin value="US7134481081"/>
+					<ticker value="PEP"/>
+					<other otherDesc="SEDOL Number" value="2681511"/>
+				</identifiers>
+				<balance>109461</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>14452135.83</valUSD>
+				<pctVal>2.1483961411</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>QUALCOMM Incorporated</name>
+				<lei>H1J8DDZKZP6H7RWC0H53</lei>
+				<title>QUALCOMM Incorporated COM</title>
+				<cusip>747525103</cusip>
+				<identifiers>
+					<isin value="US7475251036"/>
+					<ticker value="QCOM"/>
+					<other otherDesc="SEDOL Number" value="2714923"/>
+				</identifiers>
+				<balance>90534</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>7088812.2</valUSD>
+				<pctVal>1.0537941903</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Regeneron Pharmaceuticals, Inc.</name>
+				<lei>549300RCBFWIRX3HYQ56</lei>
+				<title>Regeneron Pharmaceuticals, Inc. COM</title>
+				<cusip>75886F107</cusip>
+				<identifiers>
+					<isin value="US75886F1075"/>
+					<ticker value="REGN"/>
+					<other otherDesc="SEDOL Number" value="2730190"/>
+				</identifiers>
+				<balance>8525</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>3789959.25</valUSD>
+				<pctVal>0.5634000347</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Ross Stores Inc</name>
+				<lei>549300ENZFLPGRDFZQ60</lei>
+				<title>Ross Stores Inc COM</title>
+				<cusip>778296103</cusip>
+				<identifiers>
+					<isin value="US7782961038"/>
+					<ticker value="ROST"/>
+					<other otherDesc="SEDOL Number" value="2746711"/>
+				</identifiers>
+				<balance>28569</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>3107735.82</valUSD>
+				<pctVal>0.461983455</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Seattle Genetics I</name>
+				<lei>N/A</lei>
+				<title>Seattle Genetics I COM</title>
+				<cusip>812578102</cusip>
+				<identifiers>
+					<isin value="US8125781026"/>
+					<ticker value="SGEN"/>
+					<other otherDesc="SEDOL Number" value="2738127"/>
+				</identifiers>
+				<balance>13535</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1541095.1</valUSD>
+				<pctVal>0.2290929732</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Sirius XM Holdings Inc</name>
+				<lei>54930055RWDMVXAGZK98</lei>
+				<title>Sirius XM Holdings Inc COM</title>
+				<cusip>82968B103</cusip>
+				<identifiers>
+					<isin value="US82968B1035"/>
+					<ticker value="SIRI"/>
+					<other otherDesc="SEDOL Number" value="BGLDK10"/>
+				</identifiers>
+				<balance>349382</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>2215081.88</valUSD>
+				<pctVal>0.3292851257</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Skyworks Solutions, Inc.</name>
+				<lei>549300WZ3ORQ2BVKBD96</lei>
+				<title>Skyworks Solutions, Inc. COM</title>
+				<cusip>83088M102</cusip>
+				<identifiers>
+					<isin value="US83088M1027"/>
+					<ticker value="SWKS"/>
+					<other otherDesc="SEDOL Number" value="2961053"/>
+				</identifiers>
+				<balance>13456</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1348022.08</valUSD>
+				<pctVal>0.2003915178</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Splunk Inc</name>
+				<lei>549300XGDSGBP6UEI867</lei>
+				<title>Splunk Inc COM</title>
+				<cusip>848637104</cusip>
+				<identifiers>
+					<isin value="US8486371045"/>
+					<ticker value="SPLK"/>
+					<other otherDesc="SEDOL Number" value="B424494"/>
+				</identifiers>
+				<balance>11953</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1761035.49</valUSD>
+				<pctVal>0.2617884232</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Starbucks Corporation</name>
+				<lei>OQSJ1DU9TAOC51A47K68</lei>
+				<title>Starbucks Corporation COM</title>
+				<cusip>855244109</cusip>
+				<identifiers>
+					<isin value="US8552441094"/>
+					<ticker value="SBUX"/>
+					<other otherDesc="SEDOL Number" value="2842255"/>
+				</identifiers>
+				<balance>93274</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>7315479.82</valUSD>
+				<pctVal>1.0874896832</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Synopsys Inc</name>
+				<lei>QG7T915N9S0NY5UKNE63</lei>
+				<title>Synopsys Inc COM</title>
+				<cusip>871607107</cusip>
+				<identifiers>
+					<isin value="US8716071076"/>
+					<ticker value="SNPS"/>
+					<other otherDesc="SEDOL Number" value="2867719"/>
+				</identifiers>
+				<balance>11869</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1637091.17</valUSD>
+				<pctVal>0.2433633612</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>T-Mobile US, Inc.</name>
+				<lei>549300QHIJYOHPACPG31</lei>
+				<title>T-Mobile US, Inc. COM</title>
+				<cusip>872590104</cusip>
+				<identifiers>
+					<isin value="US8725901040"/>
+					<ticker value="TMUS"/>
+					<other otherDesc="SEDOL Number" value="B94Q9V0"/>
+				</identifiers>
+				<balance>67572</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>6092291.52</valUSD>
+				<pctVal>0.9056554509</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Take-Two Interactive Software Inc.</name>
+				<lei>BOMSTHHJK882EWYX3334</lei>
+				<title>Take-Two Interactive Software Inc. COM</title>
+				<cusip>874054109</cusip>
+				<identifiers>
+					<isin value="US8740541094"/>
+					<ticker value="TTWO"/>
+					<other otherDesc="SEDOL Number" value="2122117"/>
+				</identifiers>
+				<balance>8520</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>915729.6</valUSD>
+				<pctVal>0.1361286638</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Tesla Inc</name>
+				<lei>54930043XZGB27CTOV49</lei>
+				<title>Tesla Inc COM</title>
+				<cusip>88160R101</cusip>
+				<identifiers>
+					<isin value="US88160R1014"/>
+					<ticker value="TSLA"/>
+					<other otherDesc="SEDOL Number" value="B616C79"/>
+				</identifiers>
+				<balance>14235</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>9508837.65</valUSD>
+				<pctVal>1.4135453994</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Texas Instruments Incorporated</name>
+				<lei>WDJNR2L6D8RWOEB8T652</lei>
+				<title>Texas Instruments Incorporated COM</title>
+				<cusip>882508104</cusip>
+				<identifiers>
+					<isin value="US8825081040"/>
+					<ticker value="TXN"/>
+					<other otherDesc="SEDOL Number" value="2885409"/>
+				</identifiers>
+				<balance>73827</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>8426613.78</valUSD>
+				<pctVal>1.2526663699</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>The Kraft Heinz Company</name>
+				<lei>N/A</lei>
+				<title>The Kraft Heinz Company COM</title>
+				<cusip>500754106</cusip>
+				<identifiers>
+					<isin value="US5007541064"/>
+					<ticker value="KHC"/>
+					<other otherDesc="SEDOL Number" value="BYRY499"/>
+				</identifiers>
+				<balance>96446</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>2388967.42</valUSD>
+				<pctVal>0.3551342478</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Trip Com Grp Ltd</name>
+				<lei>2549004RMYDSRQL4KW41</lei>
+				<title>Trip Com Grp Ltd SPON ADS EACH REP 0.125 ORD SHS</title>
+				<cusip>89677Q107</cusip>
+				<identifiers>
+					<isin value="US89677Q1076"/>
+					<ticker value="TCOM"/>
+					<other otherDesc="SEDOL Number" value="BK1K3N2"/>
+				</identifiers>
+				<balance>41304</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1227141.84</valUSD>
+				<pctVal>0.1824219496</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>KY</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Ulta Beauty Inc</name>
+				<lei>529900CIV6HN8M28YM82</lei>
+				<title>Ulta Beauty Inc COM</title>
+				<cusip>90384S303</cusip>
+				<identifiers>
+					<isin value="US90384S3031"/>
+					<ticker value="ULTA"/>
+					<other otherDesc="SEDOL Number" value="B28TS42"/>
+				</identifiers>
+				<balance>4503</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1157676.27</valUSD>
+				<pctVal>0.1720954785</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>United Airlines Holdings Inc</name>
+				<lei>N/A</lei>
+				<title>United Airlines Holdings Inc COM</title>
+				<cusip>910047109</cusip>
+				<identifiers>
+					<isin value="US9100471096"/>
+					<ticker value="UAL"/>
+					<other otherDesc="SEDOL Number" value="B4QG225"/>
+				</identifiers>
+				<balance>19985</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1230876.15</valUSD>
+				<pctVal>0.182977077</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>United States Treasury Bills</name>
+				<lei>254900HROIFWPRGM1V77</lei>
+				<title>B 0 03/10/20</title>
+				<cusip>912796XA2</cusip>
+				<identifiers>
+					<isin value="US912796XA21"/>
+					<ticker value="B"/>
+					<other otherDesc="SEDOL Number" value="BKM3QJ7"/>
+				</identifiers>
+				<balance>300000</balance>
+				<units>PA</units>
+				<curCd>USD</curCd>
+				<valUSD>299874.3</valUSD>
+				<pctVal>0.0445781023</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>DBT</assetCat>
+				<issuerCat>UST</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<debtSec>
+					<maturityDt>2020-03-10</maturityDt>
+					<couponKind>None</couponKind>
+					<annualizedRt>0</annualizedRt>
+					<isDefault>N</isDefault>
+					<areIntrstPmntsInArrs>N</areIntrstPmntsInArrs>
+					<isPaidKind>N</isPaidKind>
+				</debtSec>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Verisign, Inc.</name>
+				<lei>LMPL4N8ZOJRMF0KOF759</lei>
+				<title>Verisign, Inc. COM</title>
+				<cusip>92343E102</cusip>
+				<identifiers>
+					<isin value="US92343E1029"/>
+					<ticker value="VRSN"/>
+					<other otherDesc="SEDOL Number" value="2142922"/>
+				</identifiers>
+				<balance>9272</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1759362</valUSD>
+				<pctVal>0.261539649</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Verisk Analytics, Inc.</name>
+				<lei>549300I1YSWNIRKBWP67</lei>
+				<title>Verisk Analytics, Inc. COM</title>
+				<cusip>92345Y106</cusip>
+				<identifiers>
+					<isin value="US92345Y1064"/>
+					<ticker value="VRSK"/>
+					<other otherDesc="SEDOL Number" value="B4P9W92"/>
+				</identifiers>
+				<balance>12942</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>2007433.62</valUSD>
+				<pctVal>0.298416974</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Vertex Pharmaceuticals Incorporated</name>
+				<lei>54930015RAQRRZ5ZGJ91</lei>
+				<title>Vertex Pharmaceuticals Incorporated COM</title>
+				<cusip>92532F100</cusip>
+				<identifiers>
+					<isin value="US92532F1003"/>
+					<ticker value="VRTX"/>
+					<other otherDesc="SEDOL Number" value="2931034"/>
+				</identifiers>
+				<balance>20309</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>4549825.27</valUSD>
+				<pctVal>0.6763586481</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Walgreens Boots Alliance, Inc.</name>
+				<lei>549300RPTUOIXG4LIH86</lei>
+				<title>Walgreens Boots Alliance, Inc. COM</title>
+				<cusip>931427108</cusip>
+				<identifiers>
+					<isin value="US9314271084"/>
+					<ticker value="WBA"/>
+					<other otherDesc="SEDOL Number" value="BTN1Y44"/>
+				</identifiers>
+				<balance>70492</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>3225713.92</valUSD>
+				<pctVal>0.4795216029</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Western Digital Corp.</name>
+				<lei>549300QQXOOYEF89IC56</lei>
+				<title>Western Digital Corp. COM</title>
+				<cusip>958102105</cusip>
+				<identifiers>
+					<isin value="US9581021055"/>
+					<ticker value="WDC"/>
+					<other otherDesc="SEDOL Number" value="2954699"/>
+				</identifiers>
+				<balance>23488</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1304993.28</valUSD>
+				<pctVal>0.1939950302</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Willis Towers Watson Public Limited Company</name>
+				<lei>549300WHC56FF48KL350</lei>
+				<title>Willis Towers Watson Public Limited Company COM USD0.000304635</title>
+				<cusip>G96629103</cusip>
+				<identifiers>
+					<isin value="IE00BDB6Q211"/>
+					<ticker value="WLTW"/>
+					<other otherDesc="SEDOL Number" value="BDB6Q21"/>
+				</identifiers>
+				<balance>10154</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1921644.5</valUSD>
+				<pctVal>0.28566391</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>IE</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Workday Inc</name>
+				<lei>549300J0DYC0N31V7G13</lei>
+				<title>Workday Inc CL A</title>
+				<cusip>98138H101</cusip>
+				<identifiers>
+					<isin value="US98138H1014"/>
+					<ticker value="WDAY"/>
+					<other otherDesc="SEDOL Number" value="B8K6ZD1"/>
+				</identifiers>
+				<balance>12952</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>2243934</valUSD>
+				<pctVal>0.3335741653</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Xcel Energy Inc</name>
+				<lei>LGJNMI9GH8XIDG5RCM61</lei>
+				<title>Xcel Energy Inc COM</title>
+				<cusip>98389B100</cusip>
+				<identifiers>
+					<isin value="US98389B1008"/>
+					<ticker value="XEL"/>
+					<other otherDesc="SEDOL Number" value="2614807"/>
+				</identifiers>
+				<balance>42351</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>2639314.32</valUSD>
+				<pctVal>0.3923498068</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+			<invstOrSec>
+				<name>Xilinx Inc.</name>
+				<lei>6EY4K7ZMF9UX1CU6KC79</lei>
+				<title>Xilinx Inc. COM</title>
+				<cusip>983919101</cusip>
+				<identifiers>
+					<isin value="US9839191015"/>
+					<ticker value="XLNX"/>
+					<other otherDesc="SEDOL Number" value="2985677"/>
+				</identifiers>
+				<balance>19860</balance>
+				<units>NS</units>
+				<curCd>USD</curCd>
+				<valUSD>1658111.4</valUSD>
+				<pctVal>0.2464881437</pctVal>
+				<payoffProfile>Long</payoffProfile>
+				<assetCat>EC</assetCat>
+				<issuerCat>CORP</issuerCat>
+				<invCountry>US</invCountry>
+
+				<isRestrictedSec>N</isRestrictedSec>
+
+				<fairValLevel>1</fairValLevel>
+				<securityLending>
+					<isCashCollateral>N</isCashCollateral>
+					<isNonCashCollateral>N</isNonCashCollateral>
+					<isLoanByFund>N</isLoanByFund>
+				</securityLending>
+			</invstOrSec>
+		</invstOrSecs>
+		<signature>
+			<ncom:dateSigned>2020-04-24</ncom:dateSigned>
+			<ncom:nameOfApplicant>SHELTON FUNDS</ncom:nameOfApplicant>
+			<ncom:signature>/s/ Gregory Pusch</ncom:signature>
+			<ncom:signerName>Gregory Pusch</ncom:signerName>
+			<ncom:title>General Counsel and CCO</ncom:title>
+		</signature>
+	</formData>
+</edgarSubmission>

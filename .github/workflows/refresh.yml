@@ -1,0 +1,29 @@
+name: refresh-data
+# 13F 季报截止：2/14、5/15、8/14、11/14；SEC 结构化数据包通常再晚 2–4 周发布。
+# 每周一 UTC 02:00 跑一次：有新数据包就处理并重建网站，否则只更新行情与指数对比。
+on:
+  schedule:
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: run pipeline (incremental)
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python -I scripts/run_all.py --incremental
+      - name: commit & push
+        run: |
+          git config user.name "ndx-rotation-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A data/processed docs data/raw/nport data/raw/market/index_daily.csv data/raw/market/splits.csv
+          git diff --cached --quiet || git commit -m "auto refresh $(date -u +%F)"
+          git push

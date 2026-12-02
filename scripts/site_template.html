@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>纳指100 季节性换仓追踪</title>
+<meta name="description" content="基于 SEC 13F / N-PORT 公开申报，追踪主动基金与被动基金对纳指100成分股的存量与增量变化，并与纳指波动对照。">
+<script src="echarts.min.js"></script>
+<style>
+:root{
+  color-scheme:light;
+  --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --axis:#c3c2b7; --border:rgba(11,11,11,.10); --hover:rgba(11,11,11,.04);
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#008300; --s7:#6250d6; --s8:#e34948;
+  --pos:#2a78d6; --neg:#e34948; --mid:#f0efec; --good:#006300;
+  --seq1:#cde2fb; --seq2:#9ec5f4; --seq3:#6da7ec; --seq4:#3987e5; --seq5:#256abf; --seq6:#184f95; --seq7:#0d366b;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --page:#0d0d0d; --surface:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,.10); --hover:rgba(255,255,255,.05);
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#0ca30c; --s7:#9085e9; --s8:#e66767;
+    --pos:#3987e5; --neg:#e66767; --mid:#383835; --good:#0ca30c;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#0d0d0d; --surface:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --muted:#898781;
+  --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,.10); --hover:rgba(255,255,255,.05);
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#0ca30c; --s7:#9085e9; --s8:#e66767;
+  --pos:#3987e5; --neg:#e66767; --mid:#383835; --good:#0ca30c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+header{padding:20px 16px 8px;max-width:1240px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px;font-weight:650}
+.sub{color:var(--ink2);font-size:13.5px}
+nav{display:flex;gap:4px;flex-wrap:wrap;padding:8px 16px 0;max-width:1240px;margin:0 auto;border-bottom:1px solid var(--grid)}
+nav button{background:none;border:0;border-bottom:2px solid transparent;color:var(--ink2);padding:8px 12px;font-size:14.5px;cursor:pointer}
+nav button.on{color:var(--ink);border-bottom-color:var(--s1);font-weight:600}
+main{max-width:1240px;margin:0 auto;padding:12px 16px 48px}
+section.tab{display:none}section.tab.on{display:block}
+.row{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin:14px 0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.card h3{margin:0 0 2px;font-size:15px;font-weight:620}
+.card .note{color:var(--muted);font-size:12.5px;margin-bottom:6px}
+.chart{width:100%;height:340px}
+.chart.tall{height:420px}.chart.short{height:260px}
+.tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin:12px 0}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.tile .l{color:var(--ink2);font-size:12.5px}.tile .v{font-size:26px;font-weight:600;margin:2px 0}
+.tile .d{font-size:12.5px;color:var(--ink2)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 4px;font-size:13.5px}
+.filters label{color:var(--ink2)}
+select,input[type=search]{background:var(--surface);color:var(--ink);border:1px solid var(--axis);border-radius:6px;padding:5px 8px;font-size:13.5px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+th{color:var(--ink2);font-weight:600;cursor:pointer;position:sticky;top:0;background:var(--surface)}
+tr:hover td{background:var(--hover)}
+.tw{overflow:auto;max-height:560px;border:1px solid var(--border);border-radius:8px}
+.pos{color:var(--good)}.neg{color:var(--neg)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.prose{max-width:860px;font-size:14.5px}.prose h3{margin:18px 0 6px}.prose li{margin:4px 0}
+.prose code{background:var(--hover);padding:1px 5px;border-radius:4px;font-size:13px}
+.small{font-size:12.5px;color:var(--muted)}
+footer{max-width:1240px;margin:0 auto;padding:12px 16px 32px;color:var(--muted);font-size:12.5px}
+@media (max-width:600px){.chart{height:280px}.tile .v{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>纳指100 季节性换仓追踪</h1>
+  <div class="sub" id="subtitle">数据加载中…</div>
+</header>
+<nav id="nav">
+  <button data-tab="overview" class="on">概览</button>
+  <button data-tab="detail">持仓数据详情</button>
+  <button data-tab="viz">可视化</button>
+  <button data-tab="compare">三组对比</button>
+  <button data-tab="passive">被动基金（基金层）</button>
+  <button data-tab="method">口径与说明</button>
+</nav>
+<main>
+
+<section class="tab on" id="tab-overview">
+  <div class="tiles" id="tiles"></div>
+  <div class="row">
+    <div class="card"><h3>存量：纳指100 在各类机构组合中的占比</h3><div class="note">组内纳指100持仓市值 ÷ 组内 13F 申报总市值。全部层级合计。</div><div class="chart" id="c_weight"></div></div>
+    <div class="card"><h3>增量：各类机构对纳指100 的净增减仓比例</h3><div class="note">剔除价格变动后的股数净变化（按季末价计），平衡样本（前后两季都申报的机构）。量化/做市一组波动 ±10–30% 是常态，默认隐藏，点图例可显示。</div><div class="chart" id="c_flow"></div></div>
+  </div>
+  <div class="row">
+    <div class="card"><h3>最新一季：主动管理机构净买入 / 净卖出最多的成分股</h3><div class="note" id="movers_note"></div><div class="chart tall" id="c_movers"></div></div>
+    <div class="card"><h3>最新一季：被动指数机构净买入 / 净卖出最多的成分股</h3><div class="note">被动机构的净变化主要来自指数调整与基金申赎。</div><div class="chart tall" id="c_movers_p"></div></div>
+  </div>
+</section>
+
+<section class="tab" id="tab-detail">
+  <div class="filters">
+    <label>报告期</label><select id="d_period"></select>
+    <label>机构类型</label><select id="d_type"></select>
+    <label>搜索</label><input type="search" id="d_search" placeholder="代码或名称">
+    <span class="small" id="d_count"></span>
+  </div>
+  <div class="tw"><table id="t_stock"></table></div>
+  <div class="small" style="margin:6px 0 18px">点列标题排序。市值与净流入单位：亿美元。净增减仓% = 净流入 ÷ 期初持仓（按本季末价计）。加/减仓机构数按机构逐只统计。</div>
+
+  <h3 style="margin:18px 0 6px">机构明细（最新一季，各类型前 30 名）</h3>
+  <div class="filters"><label>机构类型</label><select id="m_type"></select></div>
+  <div class="tw"><table id="t_mgr"></table></div>
+  <div class="small" style="margin:6px 0 18px">总市值 = 该机构 13F 全部持仓明细合计（已统一为美元）。“单位”列标出该机构明细按千美元申报的情况。</div>
+
+  <h3 style="margin:18px 0 6px">分组季度指标</h3>
+  <div class="filters"><label>机构类型</label><select id="g_type"></select><label>层级</label><select id="g_tier"></select></div>
+  <div class="tw"><table id="t_group"></table></div>
+</section>
+
+<section class="tab" id="tab-viz">
+  <div class="filters">
+    <label>层级</label><select id="v_tier"><option value="全部">全部</option><option>头部</option><option>中型</option><option>小型</option><option>微型</option></select>
+    <span class="small">头部 ≥ 1000 亿美元，中型 100–1000 亿，小型 10–100 亿，微型 &lt; 10 亿（按 13F 申报总市值，每季重新归层）</span>
+  </div>
+  <div class="row">
+    <div class="card"><h3>换仓强度（turnover）</h3><div class="note">Σ|各成分股净流入| ÷ 2 ÷ 期初市值：整体加减仓 + 内部结构调整的总量。</div><div class="chart" id="c_turnover"></div></div>
+    <div class="card"><h3>内部结构换仓（rotation）</h3><div class="note">Σ|各成分股在篓子内权重变化| ÷ 2：不含整体加减仓，只看“把钱从哪些股搬到哪些股”。</div><div class="chart" id="c_rotation"></div></div>
+  </div>
+  <div class="row">
+    <div class="card"><h3>加仓机构占比（breadth）</h3><div class="note">本季对纳指100整体净加仓的机构数 ÷ 配对机构数。0.5 为中性。</div><div class="chart" id="c_breadth"></div></div>
+    <div class="card"><h3>与 QQQ 权重的偏离度（active share）</h3><div class="note">组内纳指100篓子的权重 vs QQQ 权重，Σ|差| ÷ 2。被动应接近 0。</div><div class="chart" id="c_active"></div></div>
+  </div>
+  <div class="row">
+    <div class="card"><h3>季节性热力图：净增减仓比例（年 × 日历季）</h3><div class="note">蓝 = 净加仓，红 = 净减仓。<label style="margin-left:8px">机构类型</label> <select id="h_type"></select></div><div class="chart" id="c_heat"></div></div>
+    <div class="card"><h3>按日历季度平均：主动 vs 被动</h3><div class="note">各年同一日历季的净增减仓比例均值。样本约 5 年，看方向不看精度。</div><div class="chart" id="c_season"></div></div>
+  </div>
+</section>
+
+<section class="tab" id="tab-compare">
+  <h3 style="margin:14px 0 4px">对比一：主动基金 vs 被动基金（分层）</h3>
+  <div class="row">
+    <div class="card"><h3>头部</h3><div class="note">净增减仓比例</div><div class="chart short" id="c_tier_头部"></div></div>
+    <div class="card"><h3>中型</h3><div class="note">净增减仓比例</div><div class="chart short" id="c_tier_中型"></div></div>
+    <div class="card"><h3>小型</h3><div class="note">净增减仓比例</div><div class="chart short" id="c_tier_小型"></div></div>
+  </div>
+  <div class="row"><div class="card"><h3>主动 − 被动 的差异汇总</h3><div class="note">每一期：主动净增减仓比例 − 被动净增减仓比例。正值 = 主动比被动更积极加仓。</div><div class="tw"><table id="t_ap"></table></div></div></div>
+
+  <h3 style="margin:22px 0 4px">对比二：不同阶段的变化过程</h3>
+  <div class="row">
+    <div class="card"><h3>按阶段平均</h3><div class="note">阶段划分：① 2021Q3–2022Q4 加息与下跌；② 2023Q1–2024Q2 AI 行情启动；③ 2024Q3–2025Q4 高位震荡与扩散；④ 2026 至今。</div><div class="tw"><table id="t_phase"></table></div></div>
+    <div class="card"><h3>存量占比的变化过程</h3><div class="note">主动 vs 被动的纳指100持仓占比，分层。</div><div class="chart" id="c_phase_w"></div></div>
+  </div>
+
+  <h3 style="margin:22px 0 4px">对比三：倒仓行为 vs 纳指波动</h3>
+  <div class="row">
+    <div class="card"><h3>纳指100 季度收益与机构换仓强度</h3><div class="note">上：纳指100 当季收益；下：主动与被动的换仓强度。两张图共用时间轴，不共用纵轴。</div><div class="chart tall" id="c_ndx"></div></div>
+    <div class="card"><h3>换仓强度 vs 下一季已实现波动</h3><div class="note">每个点一个季度。横轴：主动管理（全部层级）的 turnover；纵轴：下一季纳指100 年化已实现波动。<span id="scatter_note"></span></div><div class="chart tall" id="c_scatter"></div></div>
+  </div>
+  <div class="row"><div class="card"><h3>相关系数表</h3><div class="note">各组换仓指标与纳指100 当季 / 下季收益、波动的 Pearson 相关。样本 ≈ 20 个季度，|r| &lt; 0.3 基本无意义，仅作方向参考。</div><div class="tw"><table id="t_corr"></table></div></div></div>
+</section>
+
+<section class="tab" id="tab-passive">
+  <div class="row">
+    <div class="card"><h3>基金层净增减仓比例（含申赎与指数调整）</h3><div class="note">来自各基金 N-PORT 季报的逐只持股数。被动基金股数变化 ≈ 申赎资金流 + 指数成分/权重调整。</div><div class="chart" id="c_pf_flow"></div></div>
+    <div class="card"><h3>基金层换仓强度</h3><div class="note">等权基金（QQEW、QQQE）每季再平衡，天然高于市值加权基金。</div><div class="chart" id="c_pf_turn"></div></div>
+  </div>
+  <div class="row"><div class="card"><h3>基金层明细</h3><div class="filters"><label>基金</label><select id="pf_sel"></select></div><div class="tw"><table id="t_pf"></table></div><div class="small" style="margin-top:6px">新增/剔除列出该季进入或退出该基金持仓的成分股代码（最多 12 个）。</div></div></div>
+</section>
+
+<section class="tab" id="tab-method">
+  <div class="prose" id="method"></div>
+</section>
+</main>
+<footer id="foot"></footer>
+
+<script>
+const TYPE_CN={passive:"被动指数",active:"主动管理",quant_mm:"量化/做市",broker_wealth:"券商/财富",institution:"养老/主权/保险",all:"全部机构"};
+const TYPE_COLOR={passive:"--s1",active:"--s2",quant_mm:"--s3",broker_wealth:"--s4",institution:"--s5",all:"--s7"};
+const TYPES=["passive","active","quant_mm","broker_wealth","institution"];
+const D={};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const col=t=>css(TYPE_COLOR[t]||"--s7");
+const fmtPct=(x,d=2)=>x==null||isNaN(x)?"–":(x*100).toFixed(d)+"%";
+const fmtYi=x=>x==null||isNaN(x)?"–":(x/1e8).toLocaleString("zh-CN",{maximumFractionDigits:x>1e10?0:1});
+const fmtN=x=>x==null||isNaN(x)?"–":Math.round(x).toLocaleString("zh-CN");
+const sgn=x=>x==null?"":x>0?"pos":x<0?"neg":"";
+const charts={};
+function base(){return {textStyle:{fontFamily:"system-ui,-apple-system,Segoe UI,PingFang SC,Microsoft YaHei,sans-serif",color:css("--ink2")},
+  grid:{left:52,right:18,top:40,bottom:36,containLabel:false},
+  tooltip:{trigger:"axis",backgroundColor:css("--surface"),borderColor:css("--axis"),textStyle:{color:css("--ink")},axisPointer:{type:"line",lineStyle:{color:css("--axis")}}},
+  legend:{top:4,left:0,icon:"roundRect",itemWidth:10,itemHeight:10,textStyle:{color:css("--ink2"),fontSize:12}},
+  xAxis:{type:"category",axisLine:{lineStyle:{color:css("--axis")}},axisTick:{show:false},axisLabel:{color:css("--muted"),fontSize:11}},
+  yAxis:{type:"value",splitLine:{lineStyle:{color:css("--grid")}},axisLabel:{color:css("--muted"),fontSize:11}}};}
+function render(id,opt){const el=document.getElementById(id);if(!el)return;let c=charts[id];if(!c){c=echarts.init(el,null,{renderer:"canvas"});charts[id]=c;}c.clear();c.setOption(opt,true);}
+function line(name,t,data,extra={}){return Object.assign({name,type:"line",data,symbol:"circle",symbolSize:8,lineStyle:{width:2,color:col(t)},itemStyle:{color:col(t),borderColor:css("--surface"),borderWidth:2},connectNulls:false,
+  endLabel:{show:true,formatter:p=>name,color:css("--ink2"),fontSize:11,distance:6},labelLayout:{moveOverlap:"shiftY"}},extra);}
+const pctAxis=d=>({axisLabel:{formatter:v=>(v*100).toFixed(d==null?0:d)+"%",color:css("--muted"),fontSize:11},splitLine:{lineStyle:{color:css("--grid")}}});
+function pctTip(params,digits=2){return params[0].axisValueLabel+"<br>"+params.map(p=>`${p.marker} ${p.seriesName}：<b>${p.value==null?"–":(p.value*100).toFixed(digits)+"%"}</b>`).join("<br>");}
+
+function seriesBy(metric,tier,types=TYPES){const qs=D.periods.map(p=>D.q[p]);const s=types.map(t=>{const m={};D.gm.filter(r=>r.type===t&&r.tier===tier).forEach(r=>m[r.q]=r[metric]);return line(TYPE_CN[t],t,qs.map(q=>m[q]==null?null:+m[q].toFixed(6)));});return {qs,s};}
+function lineChart(id,metric,tier,digits=1,types=TYPES,zero=true,hide=[]){const {qs,s}=seriesBy(metric,tier,types);const o=base();o.xAxis.data=qs;o.yAxis=Object.assign(o.yAxis,pctAxis(digits));o.series=s;o.grid.right=78;o.tooltip.formatter=p=>pctTip(p,2);
+  if(hide.length){o.legend.selected={};hide.forEach(t=>o.legend.selected[TYPE_CN[t]]=false);}
+  if(s.length>3)s.forEach(x=>{if(!["被动指数","主动管理"].includes(x.name))x.endLabel.show=false;});
+  if(zero)o.series[0].markLine={silent:true,symbol:"none",lineStyle:{color:css("--axis"),width:1},data:[{yAxis:0}],label:{show:false}};render(id,o);}
+
+function tiles(){const last=D.meta.last_period,q=D.q[last];const g=(t,tier)=>D.gm.find(r=>r.period===last&&r.type===t&&r.tier===tier)||{};
+  const a=g("active","全部"),p=g("passive","全部"),all=g("all","全部");
+  const ix=D.ix.find(r=>r.period===last)||{};
+  const t=[["最新报告期",q,`13F 申报 ${fmtN(all.n_managers)} 家机构，数据生成 ${D.meta.generated}`],
+    ["主动管理：纳指100 占比",fmtPct(a.ndx_weight,1),`被动指数 ${fmtPct(p.ndx_weight,1)}`],
+    ["主动管理：本季净增减仓",fmtPct(a.flow_pct,2),`换仓强度 ${fmtPct(a.turnover,1)} · 加仓机构占比 ${fmtPct(a.breadth,0)}`],
+    ["被动指数：本季净增减仓",fmtPct(p.flow_pct,2),`换仓强度 ${fmtPct(p.turnover,1)} · 偏离度 ${fmtPct(p.active_share,1)}`],
+    ["纳指100 当季收益",fmtPct(ix.ret,1),`已实现波动 ${fmtPct(ix.rvol,0)} · 最大回撤 ${fmtPct(ix.maxdd,1)}`]];
+  document.getElementById("tiles").innerHTML=t.map(([l,v,d])=>`<div class="tile"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("");
+  document.getElementById("subtitle").textContent=`SEC 13F（机构层，${D.q[D.periods[0]]}–${q}）与 N-PORT（基金层）公开申报 · 纳指100成分按 QQQ 季末持仓定义 · 行情截至 ${D.meta.index_last_date}`;
+  document.getElementById("foot").textContent=`数据来源：SEC EDGAR 13F 结构化数据集、N-PORT 季报、Yahoo Finance 行情。13F 为季末快照、滞后 45 天；本页为研究用途，不构成投资建议。生成时间 ${D.meta.generated}。`;}
+
+function movers(id,type){const last=D.meta.last_period;const rows=D.sd.filter(r=>r.period===last&&r.type===type&&r.flow_usd!=null&&r.in_ndx).sort((a,b)=>b.flow_usd-a.flow_usd);
+  const top=rows.slice(0,10),bot=rows.slice(-10).reverse();const data=[...top,...bot.reverse()].reverse();
+  const o=base();o.tooltip={trigger:"item",backgroundColor:css("--surface"),borderColor:css("--axis"),textStyle:{color:css("--ink")},formatter:p=>{const r=data[p.dataIndex];return `<b>${r.ticker}</b> ${r.name||""}<br>净流入 ${fmtYi(r.flow_usd)} 亿美元（${fmtPct(r.flow_pct)}）<br>加仓 ${r.n_buy} 家 / 减仓 ${r.n_sell} 家 / 新建 ${r.n_new} / 清仓 ${r.n_closed||0}<br>QQQ 权重 ${fmtPct(r.qqq_weight)}`;}};
+  o.grid={left:70,right:60,top:10,bottom:24};o.xAxis={type:"value",splitLine:{lineStyle:{color:css("--grid")}},axisLabel:{color:css("--muted"),fontSize:11,formatter:v=>(v/1e8).toFixed(0)},axisLine:{show:false}};
+  o.yAxis={type:"category",data:data.map(r=>r.ticker),axisLine:{lineStyle:{color:css("--axis")}},axisTick:{show:false},axisLabel:{color:css("--ink2"),fontSize:11}};
+  o.series=[{type:"bar",barMaxWidth:18,data:data.map(r=>({value:r.flow_usd,itemStyle:{color:r.flow_usd>=0?css("--pos"):css("--neg"),borderRadius:r.flow_usd>=0?[0,4,4,0]:[4,0,0,4]}})),
+    label:{show:true,position:"right",formatter:p=>fmtYi(p.value),color:css("--ink2"),fontSize:11}}];
+  o.series[0].label.position=undefined;o.series[0].label.formatter=p=>fmtYi(p.value);o.series[0].label.position="right";
+  render(id,o);
+  if(id==="c_movers")document.getElementById("movers_note").textContent=`${D.q[last]}，单位亿美元（按季末价计算的股数净变化）。左侧负值为净卖出。`;}
+
+function heat(type){const rows=D.gm.filter(r=>r.type===type&&r.tier==="全部"&&r.flow_pct!=null);const years=[...new Set(rows.map(r=>r.period.slice(0,4)))].sort();const qs=["Q1","Q2","Q3","Q4"];
+  const data=rows.map(r=>[qs.indexOf(r.q.slice(-2)),years.indexOf(r.period.slice(0,4)),+(r.flow_pct*100).toFixed(2)]);const mx=Math.max(0.5,...data.map(d=>Math.abs(d[2])));
+  const o=base();o.legend={show:false};o.grid={left:60,right:18,top:14,bottom:56};o.xAxis={type:"category",data:qs,splitArea:{show:false},axisLine:{show:false},axisTick:{show:false},axisLabel:{color:css("--ink2")}};
+  o.yAxis={type:"category",data:years,axisLine:{show:false},axisTick:{show:false},axisLabel:{color:css("--ink2")}};
+  o.visualMap={min:-mx,max:mx,calculable:false,orient:"horizontal",left:"center",bottom:0,itemHeight:160,text:["净加仓","净减仓"],textStyle:{color:css("--ink2"),fontSize:11},inRange:{color:[css("--neg"),css("--mid"),css("--pos")]}};
+  o.tooltip={trigger:"item",backgroundColor:css("--surface"),borderColor:css("--axis"),textStyle:{color:css("--ink")},formatter:p=>`${years[p.value[1]]} ${qs[p.value[0]]}：${TYPE_CN[type]} 净增减仓 <b>${p.value[2].toFixed(2)}%</b>`};
+  o.series=[{type:"heatmap",data,label:{show:true,color:css("--ink"),fontSize:11,formatter:p=>p.value[2].toFixed(1)+"%"},itemStyle:{borderColor:css("--surface"),borderWidth:2}}];render("c_heat",o);}
+
+function season(){const qs=["Q1","Q2","Q3","Q4"];const get=t=>qs.map(q=>{const r=D.seas.find(s=>s.type===t&&s.tier==="全部"&&s.cal_q===q);return r?+(r.flow_pct_mean).toFixed(5):null;});
+  const o=base();o.xAxis.data=qs.map(q=>q+" 季末");o.yAxis=Object.assign(o.yAxis,pctAxis(1));o.tooltip.formatter=p=>pctTip(p,2);
+  o.series=[["passive","被动指数"],["active","主动管理"],["quant_mm","量化/做市"]].map(([t,n])=>({name:n,type:"bar",barMaxWidth:24,barGap:"10%",data:get(t).map(v=>({value:v,itemStyle:{color:col(t),borderRadius:v>=0?[4,4,0,0]:[0,0,4,4]}})),
+    label:{show:true,position:"top",formatter:p=>p.value==null?"":(p.value*100).toFixed(2)+"%",color:css("--ink2"),fontSize:10}}));
+  render("c_season",o);}
+
+function tierCharts(){["头部","中型","小型"].forEach(tier=>lineChart("c_tier_"+tier,"flow_pct",tier,1,["passive","active"]));
+  const qs=D.periods.map(p=>D.q[p]);const rows=D.periods.map(p=>{const a=D.gm.find(r=>r.period===p&&r.type==="active"&&r.tier==="全部")||{},b=D.gm.find(r=>r.period===p&&r.type==="passive"&&r.tier==="全部")||{},ix=D.ix.find(r=>r.period===p)||{};
+    return {q:D.q[p],af:a.flow_pct,pf:b.flow_pct,diff:(a.flow_pct!=null&&b.flow_pct!=null)?a.flow_pct-b.flow_pct:null,at:a.turnover,pt:b.turnover,aw:a.ndx_weight,pw:b.ndx_weight,ab:a.breadth,ret:ix.ret,nret:ix.next_ret};});
+  table("t_ap",[["季度","q","l"],["主动净增减仓","af","p"],["被动净增减仓","pf","p"],["主动−被动","diff","p"],["主动换仓强度","at","p"],["被动换仓强度","pt","p"],["主动占比","aw","p"],["被动占比","pw","p"],["主动加仓机构占比","ab","p"],["纳指当季收益","ret","p"],["纳指下季收益","nret","p"]],rows);
+  // 阶段
+  const phases=[["① 2021Q3–2022Q4",["2021-09-30","2022-12-31"]],["② 2023Q1–2024Q2",["2023-03-31","2024-06-30"]],["③ 2024Q3–2025Q4",["2024-09-30","2025-12-31"]],["④ 2026–",["2026-03-31","2099-12-31"]]];
+  const mean=a=>{const v=a.filter(x=>x!=null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null;};
+  const prow=[];phases.forEach(([name,[s,e]])=>{const ps=D.periods.filter(p=>p>=s&&p<=e);if(!ps.length)return;TYPES.slice(0,3).forEach(t=>{const g=ps.map(p=>D.gm.find(r=>r.period===p&&r.type===t&&r.tier==="全部")||{});const ix=ps.map(p=>D.ix.find(r=>r.period===p)||{});
+    prow.push({phase:name,type:TYPE_CN[t],n:ps.length,flow:mean(g.map(x=>x.flow_pct)),turn:mean(g.map(x=>x.turnover)),rot:mean(g.map(x=>x.rotation)),br:mean(g.map(x=>x.breadth)),w0:(g[0]||{}).ndx_weight,w1:(g[g.length-1]||{}).ndx_weight,ret:mean(ix.map(x=>x.ret)),vol:mean(ix.map(x=>x.rvol))});});});
+  table("t_phase",[["阶段","phase","l"],["机构类型","type","l"],["季数","n","n"],["平均净增减仓","flow","p"],["平均换仓强度","turn","p"],["平均结构换仓","rot","p"],["平均加仓机构占比","br","p"],["期初占比","w0","p"],["期末占比","w1","p"],["纳指季均收益","ret","p"],["纳指季均波动","vol","p"]],prow);
+  // 存量占比分层
+  const o=base();o.xAxis.data=qs;o.yAxis=Object.assign(o.yAxis,pctAxis(0));o.grid.right=110;o.tooltip.formatter=p=>pctTip(p,1);o.series=[];
+  [["passive","头部","被动·头部",css("--s1"),"solid"],["passive","中型","被动·中型",css("--s1"),"dashed"],["active","头部","主动·头部",css("--s2"),"solid"],["active","中型","主动·中型",css("--s2"),"dashed"],["active","小型","主动·小型",css("--s2"),"dotted"]].forEach(([t,tier,n,c,ls])=>{const m={};D.gm.filter(r=>r.type===t&&r.tier===tier).forEach(r=>m[r.q]=r.ndx_weight);
+    o.series.push({name:n,type:"line",data:qs.map(q=>m[q]==null?null:+m[q].toFixed(5)),symbol:"circle",symbolSize:ls==="solid"?8:6,lineStyle:{width:2,color:c,type:ls},itemStyle:{color:c,borderColor:css("--surface"),borderWidth:2},endLabel:{show:true,formatter:n,color:css("--ink2"),fontSize:11,distance:6},labelLayout:{moveOverlap:"shiftY"}});});
+  render("c_phase_w",o);}
+
+function ndxCharts(){const qs=D.periods.map(p=>D.q[p]);const ix=D.periods.map(p=>D.ix.find(r=>r.period===p)||{});const get=(t,m)=>D.periods.map(p=>{const r=D.gm.find(x=>x.period===p&&x.type===t&&x.tier==="全部");return r&&r[m]!=null?+r[m].toFixed(5):null;});
+  const o=base();o.legend.data=["纳指100 当季收益","主动管理 换仓强度","被动指数 换仓强度"];
+  o.grid=[{left:56,right:20,top:36,height:"34%"},{left:56,right:20,top:"58%",height:"30%"}];o.axisPointer={link:[{xAxisIndex:"all"}]};
+  o.xAxis=[Object.assign({},base().xAxis,{data:qs,gridIndex:0,axisLabel:{show:false}}),Object.assign({},base().xAxis,{data:qs,gridIndex:1})];
+  o.yAxis=[Object.assign({type:"value",gridIndex:0},pctAxis(0)),Object.assign({type:"value",gridIndex:1},pctAxis(1))];
+  o.tooltip.formatter=p=>pctTip(p,2);
+  o.series=[{name:"纳指100 当季收益",type:"bar",xAxisIndex:0,yAxisIndex:0,barMaxWidth:18,data:ix.map(r=>({value:r.ret==null?null:+r.ret.toFixed(4),itemStyle:{color:(r.ret||0)>=0?css("--pos"):css("--neg"),borderRadius:(r.ret||0)>=0?[4,4,0,0]:[0,0,4,4]}}))},
+    Object.assign(line("主动管理 换仓强度","active",get("active","turnover")),{xAxisIndex:1,yAxisIndex:1,endLabel:{show:false}}),
+    Object.assign(line("被动指数 换仓强度","passive",get("passive","turnover")),{xAxisIndex:1,yAxisIndex:1,endLabel:{show:false}})];
+  render("c_ndx",o);
+  // scatter
+  const pts=D.periods.map(p=>{const r=D.gm.find(x=>x.period===p&&x.type==="active"&&x.tier==="全部")||{};const i=D.ix.find(x=>x.period===p)||{};return r.turnover!=null&&i.next_rvol!=null&&!i.next_is_partial?{q:D.q[p],x:r.turnover,y:i.next_rvol,f:r.flow_pct}:null;}).filter(Boolean);
+  const s=base();s.legend={show:false};s.grid={left:56,right:24,top:24,bottom:44};s.xAxis={type:"value",name:"主动管理 turnover",nameLocation:"middle",nameGap:28,nameTextStyle:{color:css("--muted")},splitLine:{lineStyle:{color:css("--grid")}},axisLabel:{color:css("--muted"),formatter:v=>(v*100).toFixed(0)+"%"},scale:true};
+  s.yAxis={type:"value",name:"下一季年化已实现波动",nameTextStyle:{color:css("--muted")},splitLine:{lineStyle:{color:css("--grid")}},axisLabel:{color:css("--muted"),formatter:v=>(v*100).toFixed(0)+"%"},scale:true};
+  s.tooltip={trigger:"item",backgroundColor:css("--surface"),borderColor:css("--axis"),textStyle:{color:css("--ink")},formatter:p=>`<b>${p.data[2]}</b><br>换仓强度 ${fmtPct(p.data[0],1)}<br>下季波动 ${fmtPct(p.data[1],0)}<br>当季净增减仓 ${fmtPct(p.data[3],2)}`};
+  s.series=[{type:"scatter",symbolSize:12,data:pts.map(p=>[p.x,p.y,p.q,p.f]),itemStyle:{color:css("--s2"),borderColor:css("--surface"),borderWidth:2},label:{show:true,position:"top",formatter:p=>p.data[2],color:css("--ink2"),fontSize:10},labelLayout:{hideOverlap:true}}];
+  render("c_scatter",s);
+  const c=(D.corr["active|全部"]||{})["turnover~next_rvol"];document.getElementById("scatter_note").textContent=c?` r = ${c.r.toFixed(2)}（n = ${c.n}）`:"";
+  // corr table
+  const metrics=[["flow_pct","净增减仓"],["turnover","换仓强度"],["rotation","结构换仓"],["breadth","加仓机构占比"]],tg=[["ret","当季收益"],["next_ret","下季收益"],["rvol","当季波动"],["next_rvol","下季波动"],["maxdd","当季最大回撤"],["vxn_mean","VXN 均值"]];
+  const rows=[];Object.entries(D.corr).forEach(([k,v])=>{const [t,tier]=k.split("|");if(tier!=="全部"&&tier!=="头部")return;metrics.forEach(([m,mn])=>{const r={group:`${TYPE_CN[t]||t}·${tier}`,metric:mn};tg.forEach(([g])=>{const c=v[`${m}~${g}`];r[g]=c?c.r:null;});rows.push(r);});});
+  table("t_corr",[["分组","group","l"],["指标","metric","l"],...tg.map(([g,n])=>[n,g,"r"])],rows);}
+
+function passiveCharts(){const pf=D.pf;const funds=[...new Set(pf.map(r=>r.ticker))];const order=["QQQ","QQQM","JNL_NDX","USNQX","RYOCX","NASDX","VCNIX","CVT_NDX","QQEW","QQQE"];funds.sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+  const qs=[...new Set(pf.map(r=>r.period))].sort().filter(p=>p>="2020-03-31");const ql=qs.map(p=>p.slice(0,4)+"Q"+Math.ceil(+p.slice(5,7)/3));
+  const colors={QQQ:css("--s1"),QQQM:css("--s3"),JNL_NDX:css("--s7"),USNQX:css("--s2"),RYOCX:css("--s4"),NASDX:css("--s5"),VCNIX:css("--s6"),CVT_NDX:css("--s8"),QQEW:css("--s2"),QQQE:css("--s4")};
+  const mk=(m,sel)=>{const o=base();o.xAxis.data=ql;o.yAxis=Object.assign(o.yAxis,pctAxis(0));o.grid.right=70;o.tooltip.formatter=p=>pctTip(p,2);o.legend.type="scroll";
+    o.series=sel.map(f=>{const mm={};pf.filter(r=>r.ticker===f).forEach(r=>mm[r.period]=r[m]);return {name:f,type:"line",data:qs.map(p=>mm[p]==null?null:+mm[p].toFixed(5)),symbol:"circle",symbolSize:7,lineStyle:{width:2,color:colors[f]},itemStyle:{color:colors[f],borderColor:css("--surface"),borderWidth:2},endLabel:{show:true,formatter:f,color:css("--ink2"),fontSize:11,distance:6},labelLayout:{moveOverlap:"shiftY"}};});
+    if(m==="flow_pct")o.series[0].markLine={silent:true,symbol:"none",lineStyle:{color:css("--axis"),width:1},data:[{yAxis:0}],label:{show:false}};return o;};
+  render("c_pf_flow",mk("flow_pct",["QQQ","QQQM","JNL_NDX","USNQX","RYOCX","NASDX"]));render("c_pf_turn",mk("turnover",["QQQ","QQQM","USNQX","QQEW","QQQE"]));
+  const sel=document.getElementById("pf_sel");sel.innerHTML=funds.map(f=>{const r=pf.find(x=>x.ticker===f);return `<option value="${f}">${f} · ${r.fund_name}（${r.tier}）</option>`;}).join("");
+  const draw=()=>{const rows=pf.filter(r=>r.ticker===sel.value).sort((a,b)=>b.period<a.period?-1:1).map(r=>Object.assign({},r,{added:(r.added||[]).join(" "),removed:(r.removed||[]).join(" ")}));
+    table("t_pf",[["季度","period","l"],["报告日","report_date","l"],["净资产(亿)","net_assets","yi"],["持股只数","n_holdings","n"],["净增减仓","flow_pct","p"],["换仓强度","turnover","p"],["结构换仓","rotation","p"],["新增","added","l"],["剔除","removed","l"]],rows);};
+  sel.onchange=draw;draw();}
+
+let sortState={};
+function table(id,cols,rows){const el=document.getElementById(id);const st=sortState[id]||{};if(st.key){rows=[...rows].sort((a,b)=>{const x=a[st.key],y=b[st.key];if(x==null)return 1;if(y==null)return -1;return (x>y?1:x<y?-1:0)*(st.dir||1);});}
+  const cell=(v,k)=>k==="p"?`<span class="${sgn(v)}">${fmtPct(v)}</span>`:k==="yi"?fmtYi(v):k==="n"?fmtN(v):k==="r"?(v==null?"–":`<span class="${Math.abs(v)>=0.3?sgn(v):""}">${v.toFixed(2)}</span>`):(v==null?"–":v);
+  el.innerHTML=`<thead><tr>${cols.map(([n,k,t])=>`<th class="${t==="l"?"l":""}" data-k="${k}">${n}${st.key===k?(st.dir>0?" ▲":" ▼"):""}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(([n,k,t])=>`<td class="${t==="l"?"l":""}">${cell(r[k],t)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  el.querySelectorAll("th").forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortState[id]={key:k,dir:st.key===k?-(st.dir||1):-1};table._last[id]();});
+  table._last=table._last||{};table._last[id]=()=>table(id,cols,rows);}
+
+function detailTab(){const ps=document.getElementById("d_period"),ts=document.getElementById("d_type"),se=document.getElementById("d_search");
+  ps.innerHTML=[...D.periods].reverse().map(p=>`<option value="${p}">${D.q[p]}（${p}）</option>`).join("");ts.innerHTML=TYPES.map(t=>`<option value="${t}">${TYPE_CN[t]}</option>`).join("");ts.value="active";
+  const draw=()=>{const q=se.value.trim().toLowerCase();let rows=D.sd.filter(r=>r.period===ps.value&&r.type===ts.value&&(!q||(r.ticker||"").toLowerCase().includes(q)||(r.name||"").toLowerCase().includes(q)));
+    rows=rows.map(r=>Object.assign({},r,{ndx:r.in_ndx?"是":"否"}));document.getElementById("d_count").textContent=`${rows.length} 只`;
+    table("t_stock",[["代码","ticker","l"],["名称","name","l"],["QQQ权重","qqq_weight","p"],["持有机构数","holders","n"],["持股数(万)","shares","wan"],["市值(亿)","mv","yi"],["净流入(亿)","flow_usd","yi"],["净增减仓","flow_pct","p"],["加仓机构","n_buy","n"],["减仓机构","n_sell","n"],["新建","n_new","n"],["清仓","n_closed","n"],["在指数","ndx","l"]],
+      rows.map(r=>Object.assign({},r,{shares:r.shares/1e4})));};
+  ps.onchange=ts.onchange=draw;se.oninput=draw;draw();
+  const mt=document.getElementById("m_type");mt.innerHTML=TYPES.map(t=>`<option value="${t}">${TYPE_CN[t]}</option>`).join("");
+  const dm=()=>table("t_mgr",[["机构","name","l"],["层级","tier","l"],["总市值(亿)","total_value","yi"],["纳指100市值(亿)","ndx_value","yi"],["纳指占比","ndx_weight","p"],["持有只数","n_ndx","n"],["ETF占比","etf_share","p"],["本季净流入(亿)","flow_usd","yi"],["单位","scale","l"]],D.mg.filter(r=>r.type===mt.value));
+  mt.onchange=dm;dm();
+  const gt=document.getElementById("g_type"),gr=document.getElementById("g_tier");gt.innerHTML=[...TYPES,"all"].map(t=>`<option value="${t}">${TYPE_CN[t]}</option>`).join("");gr.innerHTML=["全部","头部","中型","小型","微型"].map(t=>`<option>${t}</option>`).join("");
+  const dg=()=>table("t_group",[["季度","q","l"],["机构数","n_managers","n"],["配对机构数","n_paired","n"],["总市值(亿)","total_value","yi"],["纳指100市值(亿)","ndx_value","yi"],["纳指占比","ndx_weight","p"],["净流入(亿)","flow_usd","yi"],["净增减仓","flow_pct","p"],["换仓强度","turnover","p"],["结构换仓","rotation","p"],["加仓机构占比","breadth","p"],["偏离度","active_share","p"],["前十集中度","top10_share","p"],["新建仓笔数","n_new_positions","n"],["清仓笔数","n_closed_positions","n"],["纳指当季收益","ret","p"]],
+    D.gm.filter(r=>r.type===gt.value&&r.tier===gr.value).slice().reverse());
+  gt.onchange=gr.onchange=dg;dg();}
+
+function vizTab(){const tier=document.getElementById("v_tier").value;lineChart("c_turnover","turnover",tier,1,TYPES,false,["quant_mm"]);lineChart("c_rotation","rotation",tier,1,TYPES,false,["quant_mm"]);lineChart("c_breadth","breadth",tier,0,TYPES,false);lineChart("c_active","active_share",tier,0,TYPES,false);
+  const ht=document.getElementById("h_type");if(!ht.options.length){ht.innerHTML=TYPES.map(t=>`<option value="${t}">${TYPE_CN[t]}</option>`).join("");ht.value="active";ht.onchange=()=>heat(ht.value);}heat(ht.value);season();}
+
+function method(){const m=D.meta;document.getElementById("method").innerHTML=`
+<h3>这页在追踪什么</h3>
+<p>把美国机构投资者每季公开申报的持仓拆成“被动指数”和“主动管理”两类（再细分量化/做市、券商/财富、养老/主权/保险），只看纳指100成分股，回答三件事：各类资金对纳指100的<b>存量</b>（持有多少、占组合多少）怎么变，<b>增量</b>（每季净加仓还是净减仓、换了哪些股）有没有季节规律，以及这些倒仓行为与<b>纳指波动</b>的关系。</p>
+<h3>数据源与更新节奏</h3>
+<ul>
+<li><b>SEC 13F（机构层）</b>：管理规模 ≥ 1 亿美元的机构每季末后 45 天内申报全部美股多头持仓。本页用 SEC 官网的季度结构化数据集，覆盖 ${fmtN(m.n_filings)} 份机构·季度申报（${D.q[D.periods[0]]} 起）。截止日 2/14、5/15、8/14、11/14，SEC 数据集一般再晚 2–4 周挂出，所以<b>最新一季通常滞后两到三个月</b>。</li>
+<li><b>SEC N-PORT（基金层）</b>：共同基金/ETF 的季度持仓明细，季末后 60 天公开。用来 ① 以 QQQ 的季末持仓精确定义每季的纳指100成分与权重；② 做 10 只纳指100指数基金的基金层对比。</li>
+<li><b>行情</b>：Yahoo Finance 的 ^NDX、^VXN、QQQ 日线及成分股日线、拆股记录。</li>
+<li>每周一自动刷新（GitHub Actions）：有新 13F 数据集就全量重算，没有则只更新行情与对比。</li>
+</ul>
+<h3>机构分类与分层</h3>
+<ul>
+<li><b>类型</b>按机构名称规则表 + ETF 持仓占比判定：被动指数（Vanguard、BlackRock、State Street、Geode、Northern Trust、Schwab、Invesco、DFA、L&amp;G、Amundi 等指数基金/ETF 管理人）；主动管理（Fidelity、Capital Group、T. Rowe、Wellington、Franklin、MFS、基本面对冲基金、主动选股 RIA，以及<b>所有未命中规则的机构</b>）；量化/做市（Citadel、Susquehanna、Jane Street、Millennium、Two Sigma、Renaissance 等，持仓含大量对冲与期权，噪音大）；券商/财富（Morgan Stanley、JPMorgan、BofA、UBS、LPL、Ameriprise 等代客账户，及 ETF 占申报市值 &gt; 30% 的机构）；养老/主权/保险（Norges Bank、CalPERS、CPPIB、Swiss National Bank 等）。</li>
+<li><b>层级</b>按该季 13F 申报总市值：头部 ≥ 1000 亿美元，中型 100–1000 亿，小型 10–100 亿，微型 &lt; 10 亿。每季重新归层。</li>
+<li>“主动管理·微型/小型”里混有大量财富管理 RIA，行为更像配置型资金；看主动基金的信号优先看头部和中型。</li>
+</ul>
+<h3>指标口径</h3>
+<ul>
+<li><b>股数净变化</b>：机构 i 在股票 j 上 股数<sub>t</sub> − 股数<sub>t-1</sub> × 季内拆股比；<b>净流入</b> = 股数净变化 × 季末价<sub>t</sub>（剔除价格涨跌）；<b>净增减仓比例</b> = Σ净流入 ÷ Σ(股数<sub>t-1</sub> × 拆股比 × 季末价<sub>t</sub>)。只统计前后两季都申报的机构（平衡样本），避免新进/退出的机构造成假流入。</li>
+<li><b>换仓强度 turnover</b> = Σ<sub>j</sub>|股票 j 的净流入| ÷ 2 ÷ 期初市值；<b>结构换仓 rotation</b> = Σ<sub>j</sub>|股票 j 在篓子内的权重变化| ÷ 2（不含整体加减仓）；<b>加仓机构占比 breadth</b>：对纳指100整体净加仓的机构数占比；<b>偏离度 active share</b>：组内篓子权重与 QQQ 权重之差的绝对值之和 ÷ 2。</li>
+<li><b>市值单位</b>：2023 年起 SEC 要求 13F 按美元申报，之前按千美元；至今仍有约 3–4% 的机构按千美元填，另有机构封面按美元、明细按千美元。本页对每份申报用“明细市值 ÷ 股数 vs 季末价”逐份判断单位，并用全表明细合计代替封面总额。</li>
+<li>股数与市值明显不符（相差 3 倍以上，${fmtN(m.n_bad_share_rows)} 行）的持仓按 市值 ÷ 季末价 回推股数。期权（PUT/CALL）行不计入股数。</li>
+<li><b>纳指波动</b>：当季日对数收益标准差 × √252；最大回撤为季内收盘价相对季内高点的最大跌幅。</li>
+</ul>
+<h3>怎么读、哪些地方要小心</h3>
+<ul>
+<li>13F 是<b>季末快照</b>，季内来回交易看不到；季末“粉饰橱窗”会放大 Q4 与 Q2 的结构换仓。</li>
+<li>被动机构的净增减仓 ≈ 申赎资金流 + 指数调整；12 月年度重构、3/6/9/12 月再平衡会体现在对应季度的 rotation 上。</li>
+<li>同一集团多个主体申报时（如 BlackRock 各子公司、Capital Group 三家）可能有重叠；统计口径以“申报主体”为单位。</li>
+<li>样本只有约 20 个季度，季节性与相关性结论都是<b>方向性</b>的；每新增一季会自动重算。</li>
+<li>进一步去噪的方向（待做）：① 用 N-PORT 把“主动/被动”判到基金层而不是机构层；② 剔除做市商的对冲头寸（期权行与多空配对）；③ 用机构层面持仓的横截面标准化（z 分）替代简单合计，降低头部几家的主导；④ 把 13F 的 45 天滞后与 ETF 日度申赎、期货持仓（CFTC）拼成更高频的“资金方向”指标。</li>
+</ul>
+<p class="small">代码与数据：仓库内 <code>scripts/run_all.py</code> 一键刷新；<code>data/processed/rotation.sqlite</code> 为本地库；网页数据为 <code>docs/data/*.json</code>。</p>`;}
+
+async function load(){const names=["meta","group_metrics","seasonality","index_quarters","correlations","stock_detail","managers_top","passive_funds"];
+  const res=await Promise.all(names.map(n=>fetch(`data/${n}.json?v=${Date.now()}`).then(r=>r.json())));
+  D.meta=res[0];D.gm=res[1];D.seas=res[2];D.ix=res[3];D.corr=res[4];D.sd=res[5];D.mg=res[6];D.pf=res[7];
+  D.periods=D.meta.periods;D.q={};D.periods.forEach(p=>D.q[p]=p.slice(0,4)+"Q"+Math.ceil(+p.slice(5,7)/3));
+  drawAll();}
+function drawAll(){tiles();lineChart("c_weight","ndx_weight","全部",0,TYPES,false);lineChart("c_flow","flow_pct","全部",1,TYPES,true,["quant_mm"]);movers("c_movers","active");movers("c_movers_p","passive");detailTab();vizTab();tierCharts();ndxCharts();passiveCharts();method();
+  Object.values(charts).forEach(c=>c.resize());}
+document.getElementById("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on",s.id==="tab-"+b.dataset.tab));Object.values(charts).forEach(c=>c.resize());location.hash=b.dataset.tab;});
+document.getElementById("v_tier").addEventListener("change",vizTab);
+window.addEventListener("resize",()=>Object.values(charts).forEach(c=>c.resize()));
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>drawAll());
+load().then(()=>{const h=location.hash.replace("#","");if(h){const b=document.querySelector(`nav button[data-tab="${h}"]`);if(b)b.click();}}).catch(e=>{document.getElementById("subtitle").textContent="数据加载失败："+e;});
+</script>
+</body>
+</html>
