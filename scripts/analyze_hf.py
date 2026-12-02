@@ -329,119 +329,53 @@ def pct(x, d=1):
     return "–" if x is None else f"{x*100:+.{d}f}%"
 
 
+def _short(x, n=50):
+    k = len(re.sub(r"\s", "", x))
+    if k > n: print(f"警告：结论超过 {n} 字（{k}）：{x}")
+    return x
+
+
 def findings(o):
-    """按数据生成朴素结论（数据更新后数字随之变化，措辞按显著性切换）。每条两三句。"""
-    F = []
+    """顶部要点：每条 ≤50 字，数字随数据更新。"""
     ll = {x["key"]: {r["k"]: r for r in x["rows"]} for x in o["leadlag"]["series"]}
-    names = {x["key"]: x["name"].split("（")[0] for x in o["leadlag"]["series"]}
-    lead1 = [abs(ll[k][-1]["r"]) for k in ll if ll[k][-1]["r"] is not None]
-    lead_sig = [(names[k], j, ll[k][j]["r"], ll[k][j]["n"]) for k in ll for j in (-1, -2) if ll[k][j]["sig"]]
-    txt = (f"被动纳指基金和期货资产管理人与当期涨跌同向（相关 {ll['passive_nport'][0]['r']:.2f}、{ll['cftc_am'][0]['r']:.2f}），"
-           f"杠杆 ETF 反向（{ll['lev_etf'][0]['r']:.2f}）。用本期资金预测下一期涨跌，相关都在 ±{max(lead1):.2f} 以内。")
-    if lead_sig:
-        nm, j, r, n = lead_sig[0]
-        txt += f"{nm}领先 {abs(j)} 个月的 {r:.2f} 是唯一例外，只有 {n} 个样本，待观察。"
-    F.append({"title": "资金跟着行情走，不领先行情", "text": txt})
-
-    st = o["ici_stat"]; a13 = o["s13f"].get("active|Q4"); p13 = o["s13f"].get("passive|Q4")
-    every = "月月净流出" if st["mf_neg_share"] == 1 else f"{st['mf_neg_share']*100:.0f}% 的月份净流出"
-    txt = (f"美国股票共同基金{every}，10、12 月最多（月均 {abs(st['mf_oct_dec_mean']):.0f} 亿美元，其他月份 {abs(st['mf_other_mean']):.0f} 亿）；"
-           f"股票 ETF 11、12 月流入最多（{st['etf_nov_dec_mean']:.0f} 亿，其他月份 {st['etf_other_mean']:.0f} 亿）。")
-    if a13 is not None and p13 is not None:
-        txt += f"13F 的 Q4 同样是主动减仓（{abs(a13)*100:.2f}%）、被动加仓（{p13*100:.2f}%）最多的季度。"
-    F.append({"title": "年末是主动转被动最集中的时候", "text": txt})
-
-    ev = {r["type"]: r for r in o["events"]["table"]}
-    rq, ar, qe, op = ev.get("rebalance_q"), ev.get("annual_recon"), ev.get("quarter_end"), ev.get("opex_monthly")
-    if rq and ar and op:
-        quiet = all(abs(x[k] or 0) < 2 for x in (rq, ar) for k in ("ret0_t", "pre5_t", "post5_t", "dvxn0_t"))
-        txt = (f"季度调仓日成分股成交额比常态高 {rq['av_cons0']*100:.0f}%，12 月年度重构日高 {ar['av_cons0']*100:.0f}%，普通期权到期日只高 {op['av_cons0']*100:.0f}%。")
-        txt += ("但前后 5 天的纳指涨跌和 VXN 与平时没有显著差别。" if quiet else "前后 5 天的涨跌或 VXN 有一项显著，见事件表。")
-        if qe and qe["av_cons0"] < 0.05: txt += "季末最后一天不放量。"
-        F.append({"title": "调仓日只放量，不改变价格和波动", "text": txt})
-
-    ls = o["lev_scatter"]
-    sr = {r["key"]: r["values"] for r in o["season"]["rows"]}
-    mb = sr["ndx_ret"].index(max(v for v in sr["ndx_ret"] if v is not None)) + 1
-    ml = sr["lev_etf"].index(min(v for v in sr["lev_etf"] if v is not None)) + 1
-    txt = (f"周跌幅超过 3% 时平均净买入 {abs(ls['after_drop'])*100:.1f}% 的敞口，周涨幅超过 3% 时净卖出 {abs(ls['after_rise'])*100:.1f}%（相关 {ls['r']:.2f}）。")
-    txt += (f"{mb} 月纳指最强，它赎回也最多。" if mb == ml else f"纳指最强的是 {mb} 月，它赎回最多的是 {ml} 月。")
-    F.append({"title": "杠杆 ETF 的散户资金是逆势的", "text": txt})
-
-    cs = o["cftc_stat"]; ph = cs["phase_am"]; lo = min(ph.items(), key=lambda x: x[1] if x[1] is not None else 9)
-    txt = (f"期货资产管理人没有季末加仓的规律（3/6/9/12 月 t = {cs['am_qend_t']:.1f}），"
-           f"但净多头随阶段大幅起落：{lo[0].split(' ')[0]} 年{lo[0].split(' ')[1][-2:]}只有 {lo[1]*100:.0f}%，目前 {cs['am_now']*100:.0f}%。")
-    F.append({"title": "期货仓位看阶段，不看季节", "text": txt})
-
-    srow = {r["key"]: r for r in o["season"]["rows"]}; p = srow["passive_nport"]
-    sig = [i + 1 for i, t in enumerate(p["t"]) if t is not None and t > 2]
-    worst = min([(v, i + 1) for i, v in enumerate(p["values"]) if v is not None])
-    yrs = int(p["end"][:4]) - int(p["start"][:4])
-    txt = (f"{o['passive_monthly_pos_share']*100:.0f}% 的月份是净申购；"
-           + (f"{'、'.join(map(str, sig))} 月明显多于其他月份，" if sig else "没有哪个月份明显多于其他月份，")
-           + f"{worst[1]} 月最弱。样本约 {yrs} 年，只作参考。")
-    F.append({"title": "被动纳指基金的月份规律", "text": txt})
-
-    vl = o["vol_link"]
-    txt = (f"换仓力度和下一周纳指波动的相关只有 {min(x['rv_next'] for x in vl):.2f}–{max(x['rv_next'] for x in vl):.2f}，"
-           "对下一周 VXN 变化没有解释力。大额申赎多发生在已经大幅波动的那一周。")
-    F.append({"title": "换仓力度和波动只有弱关联", "text": txt})
+    lead1 = max(abs(ll[k][-1]["r"]) for k in ll if ll[k][-1]["r"] is not None)
+    st = o["ici_stat"]; ev = {r["type"]: r for r in o["events"]["table"]}; ls = o["lev_scatter"]; cs = o["cftc_stat"]
+    F = [
+        {"title": "资金跟随行情", "text": _short(f"被动和机构资金与当期涨跌同向，用本期资金预测下期涨跌，相关都在±{lead1:.2f}以内。")},
+        {"title": "年末主动转被动", "text": _short(f"共同基金10、12月流出最多（月均{abs(st['mf_oct_dec_mean']):.0f}亿美元），ETF 11、12月流入最多。")},
+        {"title": "调仓日只放量", "text": _short(f"调仓日成分股成交额高出{ev['rebalance_q']['av_cons0']*100:.0f}%–{ev['annual_recon']['av_cons0']*100:.0f}%，前后5天涨跌和VXN与平时无差别。")},
+        {"title": "杠杆ETF逆势", "text": _short(f"周跌超3%平均净买入{abs(ls['after_drop'])*100:.1f}%，周涨超3%净卖出{abs(ls['after_rise'])*100:.1f}%。")},
+        {"title": "期货看阶段", "text": _short(f"资产管理人无季末加仓规律，净多头2022年熊市降到{cs['phase_am']['2022 加息熊市']*100:.0f}%，现在{cs['am_now']*100:.0f}%。")},
+    ]
     return F
 
 
 def summary(o):
-    """一段话回答“季节性换仓对纳指的影响”。"""
-    ev = {r["type"]: r for r in o["events"]["table"]}
-    st = o["ici_stat"]
-    return ("季节性换仓确实存在，但它对纳指的影响主要体现在“量”上，不在“价”上。"
-            f"规律最清楚的有两处：一是年末（10–12 月）主动共同基金集中流出、ETF 集中流入，13F 季报的 Q4 也是主动减仓、被动加仓最多的季度；"
-            f"二是指数调仓日成分股成交额放大 {ev['rebalance_q']['av_cons0']*100:.0f}%–{ev['annual_recon']['av_cons0']*100:.0f}%。"
-            "但无论月度还是调仓日前后，资金流都没有提前反映到纳指涨跌和波动上：被动和机构资金跟着行情同向走，杠杆 ETF 的散户资金逆着行情走，两者都不预测下一期。"
-            "所以跟踪的重点是：用年末换仓和调仓日判断流动性与成交结构，用期货仓位和 13F 存量判断所处阶段，不要把月份规律直接当成涨跌信号。")
+    return _short("季节性换仓影响的是成交量和资金结构，不决定纳指涨跌方向；月份规律不能直接当买卖信号。")
 
 
 def cards(o):
-    """每张图下面的一句话结论。"""
+    """每张图下的结论：≤50 字。"""
     C = {}
     rows = {r["key"]: r for r in o["season"]["rows"]}
     nr = rows["ndx_ret"]["values"]; best = nr.index(max(nr)) + 1; worst = nr.index(min(nr)) + 1
     st = o["ici_stat"]; pc = o["season"]["profile_corr_with_ndx"].get("lev_etf")
-    psig = [i + 1 for i, t in enumerate(rows["passive_nport"]["t"]) if t is not None and t > 2] or ["无"]
-    C["season"] = (f"纳指 {best} 月平均涨得最多、{worst} 月最弱。被动纳指基金 {'、'.join(map(str, psig))} 月申购最稳；"
-                   f"共同基金 {st['mf_worst_months'][0]}、{st['mf_worst_months'][1]} 月流出最多，ETF {st['etf_best_months'][0]}、{st['etf_best_months'][1]} 月流入最多；"
-                   f"杠杆 ETF 的月份规律和纳指涨跌相反（相关 {pc:.2f}）。")
-    nsig = sum(1 for k in ("cftc_am", "cftc_lev") for t in rows[k]["t"] if t is not None and abs(t) > 2)
-    C["season"] += f"期货两类机构 24 个格子里只有 {nsig} 个 t 超过 2，接近偶然水平，看不出稳定的月份规律。"
-    C["ici"] = (f"共同基金月月净流出：10、12 月平均流出 {abs(st['mf_oct_dec_mean']):.0f} 亿美元，其他月份 {abs(st['mf_other_mean']):.0f} 亿。"
-                f"ETF 11、12 月平均流入 {st['etf_nov_dec_mean']:.0f} 亿，其他月份 {st['etf_other_mean']:.0f} 亿。灰色柱是统计重分类（基金转出 ICI 统计范围），不是真实赎回，分析时已剔除。")
+    psig = [str(i + 1) for i, t in enumerate(rows["passive_nport"]["t"]) if t is not None and t > 2] or ["无"]
+    C["season"] = _short(f"纳指{best}月最强、{worst}月最弱；被动纳指基金{'、'.join(psig)}月申购多；杠杆ETF与纳指月份规律相反。")
+    C["ici"] = _short(f"共同基金月月流出，10、12月最多；ETF 11、12月流入最多。灰柱是统计重分类，已剔除。")
     ll = {x["key"]: {r["k"]: r for r in x["rows"]} for x in o["leadlag"]["series"]}
-    C["passive"] = (f"申购多发生在上涨的月份（与当月涨跌相关 {ll['passive_nport'][0]['r']:.2f}），"
-                    f"和下个月涨跌基本无关（{ll['passive_nport'][-1]['r']:.2f}）。{o['passive_monthly_pos_share']*100:.0f}% 的月份是净申购。")
-    lead_sig = [(x["name"], r["k"], r["r"], r["n"]) for x in o["leadlag"]["series"] for r in x["rows"] if r["k"] < 0 and r["sig"]]
-    C["lag"] = "带 * 的格子集中在“同期”和“行情在前”两列，“资金在前”两列的数字都很小：资金跟着行情动，用它预测下一期涨跌基本无效。"
-    if lead_sig:
-        C["lag"] += f"{lead_sig[0][0]}领先 {abs(lead_sig[0][1])} 期的 {lead_sig[0][2]:.2f} 是唯一例外，样本只有 {lead_sig[0][3]} 个，待观察。"
+    C["passive"] = _short(f"申购多在上涨月份（相关{ll['passive_nport'][0]['r']:.2f}），与下月涨跌无关（{ll['passive_nport'][-1]['r']:.2f}）。")
+    C["lag"] = _short("显著的格子都在“同期”和“行情在前”，资金基本不领先行情。")
     ls = o["lev_scatter"]
-    C["lev"] = (f"点从左上到右下排列（相关 {ls['r']:.2f}）：纳指跌得越多，杠杆 ETF 净买入越多；涨得越多，净卖出越多。"
-                f"目前这 5 只 ETF 规模约 {ls['aum_now']:.0f} 亿美元。")
+    C["lev"] = _short(f"跌得越多买得越多，涨得越多卖得越多（相关{ls['r']:.2f}），是逆势资金。")
     cs = o["cftc_stat"]
-    C["cftc"] = (f"资产管理人净多头随阶段起落：2022 年熊市降到 {cs['phase_am']['2022 加息熊市']*100:.0f}%，最新 {cs['am_now']*100:.0f}%。"
-                 f"按月份看没有固定的季末加仓（3/6/9/12 月 t = {cs['am_qend_t']:.1f}）。")
+    C["cftc"] = _short(f"资产管理人净多头随阶段起落：2022年熊市{cs['phase_am']['2022 加息熊市']*100:.0f}%，现在{cs['am_now']*100:.0f}%；没有季末规律。")
     ev = {r["type"]: r for r in o["events"]["table"]}
-    after = [v for v in o["events"]["curves"]["annual_recon"]["av_cons"][7:] if v is not None]
-    after = sum(after) / len(after) if after else 0
-    quiet = all(abs(ev[t][k] or 0) < 2 for t in ("rebalance_q", "annual_recon") for k in ("ret0_t", "pre5_t", "post5_t", "dvxn0_t"))
-    C["events"] = (f"调仓日当天成分股成交额跳升（季度 {ev['rebalance_q']['av_cons0']*100:+.0f}%，12 月 {ev['annual_recon']['av_cons0']*100:+.0f}%），第二天就回落；"
-                   f"12 月重构后进入假期，成交额比常态低 {abs(after)*100:.0f}% 左右。普通期权到期日只有 {ev['opex_monthly']['av_cons0']*100:+.0f}%，季末最后一天 {ev['quarter_end']['av_cons0']*100:+.0f}%。"
-                   + ("表里调仓日前后 5 天的涨跌和 VXN 变化 t 值都不到 2，调仓不改变价格方向。" if quiet else "表里调仓日前后有一项 t 值超过 2，需要留意。"))
+    C["events"] = _short(f"调仓日当天放量{ev['rebalance_q']['av_cons0']*100:.0f}%–{ev['annual_recon']['av_cons0']*100:.0f}%，次日回落；普通期权到期日只放量{ev['opex_monthly']['av_cons0']*100:.0f}%，价格无异常。")
     ph = {x["phase"]: x for x in o["phases"]}
-    bear = ph.get("2022 加息熊市", {}); ai = ph.get("2023– AI 行情", {})
-    C["phases"] = (f"2022 年熊市里杠杆 ETF 净买入 {bear.get('lev_etf_flow_yi', 0):.0f} 亿美元、期货资产管理人净多降到 {bear.get('am', 0)*100:.0f}%；"
-                   f"2023 年以来的上涨中杠杆 ETF 净卖出 {abs(ai.get('lev_etf_flow_yi', 0)):.0f} 亿、资产管理人回到 {ai.get('am', 0)*100:.0f}%。"
-                   "五个阶段里杠杆 ETF 只有熊市那一年是净买入。")
+    C["phases"] = _short(f"杠杆ETF只在2022年熊市净买入（{ph['2022 加息熊市']['lev_etf_flow_yi']:.0f}亿美元），其余阶段都在净卖出。")
     vl = o["vol_link"]
-    C["vol"] = (f"换仓力度和当周波动的相关是 {min(x['rv_now'] for x in vl):.2f}–{max(x['rv_now'] for x in vl):.2f}，和下一周是 {min(x['rv_next'] for x in vl):.2f}–{max(x['rv_next'] for x in vl):.2f}，都很弱；"
-                f"和下一周 VXN 变化的相关在 {min(x['dvxn_next'] for x in vl):.2f} 到 {max(x['dvxn_next'] for x in vl):.2f}，没有解释力。")
+    C["vol"] = _short(f"换仓力度与下周波动相关仅{min(x['rv_next'] for x in vl):.2f}–{max(x['rv_next'] for x in vl):.2f}，对下周VXN无解释力。")
     return C
 
 

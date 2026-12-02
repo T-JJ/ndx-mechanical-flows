@@ -76,12 +76,21 @@ def main():
     fil.loc[implaus, "scale_how"] = "shares_x1000"
     # 连续性校验：同一机构总市值相对自身各期中位数偏离 >30 倍、且换一个单位后能回到 5 倍以内，则翻转单位
     fil["total_tmp"] = fil.value_sum_all * fil.scale
-    med_cik = fil[fil.SUBMISSIONTYPE == "13F-HR"].groupby("CIK")["total_tmp"].median()
+    # 参照值优先用“按价格判断出单位”的申报的中位数（价格是直接证据）；按价格判断的申报本身不翻转。
+    # 否则一家机构若多数期按日期规则判错单位，中位数被带偏，会把正确的期反而翻错（Northwest & Ethical、Tetrad 曾被放大 1000 倍）
+    by_price = fil.scale_how == "price"
+    base = fil[fil.SUBMISSIONTYPE == "13F-HR"]
+    med_price = base[by_price.reindex(base.index, fill_value=False)].groupby("CIK")["total_tmp"].median()
+    n_price = base[by_price.reindex(base.index, fill_value=False)].groupby("CIK").size()
+    med_all = base.groupby("CIK")["total_tmp"].median()
+    med_cik = med_all.copy()
+    use_p = n_price[n_price >= 2].index
+    med_cik.loc[med_cik.index.isin(use_p)] = med_price.reindex(med_cik.index[med_cik.index.isin(use_p)])
     n_cik = fil.groupby("CIK")["total_tmp"].transform("size")
     ref = fil.CIK.map(med_cik)
     ratio = fil.total_tmp / ref
-    flip_up = (ratio < 1 / 30) & (ratio * 1000 < 5) & (ratio * 1000 > 0.2) & (n_cik >= 3)
-    flip_dn = (ratio > 30) & (ratio / 1000 > 0.2) & (ratio / 1000 < 5) & (n_cik >= 3)
+    flip_up = (ratio < 1 / 30) & (ratio * 1000 < 5) & (ratio * 1000 > 0.2) & (n_cik >= 3) & ~by_price
+    flip_dn = (ratio > 30) & (ratio / 1000 > 0.2) & (ratio / 1000 < 5) & (n_cik >= 3) & ~by_price
     fil.loc[flip_up, "scale"] = fil.loc[flip_up, "scale"] * 1000
     fil.loc[flip_dn, "scale"] = fil.loc[flip_dn, "scale"] / 1000
     fil.loc[flip_up | flip_dn, "scale_how"] = "continuity"
@@ -91,7 +100,7 @@ def main():
         print(pd.DataFrame({"period": fil.PERIODOFREPORT[m], "sum": fil.value_sum_all[m], "scale": fil.scale[m], "tot": fil.total_tmp[m], "ref": ref[m], "ratio": ratio[m], "n": n_cik[m], "up": flip_up[m], "dn": flip_dn[m]}).to_string())
     fil["total_tmp"] = fil.value_sum_all * fil.scale
     ratio2 = fil.total_tmp / ref
-    still_off = ((ratio2 > 30) | (ratio2 < 1 / 30)) & (n_cik >= 3) & ref.notna() & (ref > 0)
+    still_off = ((ratio2 > 30) | (ratio2 < 1 / 30)) & (n_cik >= 3) & ref.notna() & (ref > 0) & ~by_price
     fil.loc[still_off, "scale_how"] = "inconsistent"
     print(f"与自身历史偏离 >30 倍且无法用单位解释，剔除 {int(still_off.sum()):,} 份")
     fil = fil[~still_off].drop(columns=["total_tmp"])

@@ -112,7 +112,23 @@ def main():
     # 只保留两期都申报的机构
     present = set(zip(pf.cik, pf.period))
     pairs["both"] = [((c, p) in present) and ((c, prev_map.get(p, "")) in present) for c, p in zip(pairs.cik, pairs.period)]
+    # 申报口径变化（不是交易）的机构·季度不计流量：data/raw/flow_exclusions.csv（如 Invesco 2025Q4 QQQ 转制后持仓首次并入）
+    exf = os.path.join(os.path.dirname(PROC), "raw", "flow_exclusions.csv")
+    if os.path.exists(exf):
+        ex = pd.read_csv(exf, dtype=str)
+        exs = set(zip(ex.cik.str.zfill(10), ex.period))
+        drop = [(c, p) in exs for c, p in zip(pairs.cik.astype(str).str.zfill(10), pairs.period)]
+        print(f"申报口径变化剔除配对行 {int(sum(drop)):,}（{len(exs)} 个机构·季度）")
+        pairs = pairs[~pd.Series(drop, index=pairs.index)]
     pairs = pairs[pairs.both & pairs.type.notna()]
+    # 只算期初或期末是纳指100成分股的股票：上市前股份首次出现在 13F（如 2026Q2 SpaceX 早期投资人）、
+    # 还没进指数的新股，都不是“对纳指的增减仓”
+    mem = set(zip(uni.period, uni.cusip8))
+    in_t = [(p, c) in mem for p, c in zip(pairs.period, pairs.cusip8)]
+    in_prev = [(prev_map.get(p, ""), c) in mem for p, c in zip(pairs.period, pairs.cusip8)]
+    keep = pd.Series(in_t, index=pairs.index) | pd.Series(in_prev, index=pairs.index)
+    print(f"非成分股配对行剔除 {int((~keep).sum()):,}")
+    pairs = pairs[keep]
     pairs = pairs.merge(sp, on=["period", "cusip8"], how="left")
     pairs["split_in_quarter"] = pairs.split_in_quarter.fillna(1.0)
     pairs = pairs.drop(columns=["px"], errors="ignore").merge(px, on=["period", "cusip8"], how="left")
@@ -165,6 +181,7 @@ def main():
     gm = []
     for p in periods:
         hp, pp = ph[ph.period == p], pairs[pairs.period == p]
+        hp = hp[hp.cusip8.isin(set(uni[uni.period == p].cusip8))]  # 存量只算当季成分股
         for t in TYPES:
             ht, pt = hp[hp.type == t], pp[pp.type == t]
             gm.append(group_metrics(ht, pt, p, {"type": t, "tier": "全部"}))

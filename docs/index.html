@@ -87,6 +87,7 @@ footer{max-width:1240px;margin:0 auto;padding:12px 16px 32px;color:var(--muted);
   <button data-tab="compare">三组对比</button>
   <button data-tab="passive">被动基金（基金层）</button>
   <button data-tab="hf">高频资金流</button>
+  <button data-tab="qa">问题解答</button>
   <button data-tab="method">口径与说明</button>
 </nav>
 <main>
@@ -94,12 +95,12 @@ footer{max-width:1240px;margin:0 auto;padding:12px 16px 32px;color:var(--muted);
 <section class="tab on" id="tab-overview">
   <div class="tiles" id="tiles"></div>
   <div class="row">
-    <div class="card"><h3>存量：纳指100 在各类机构组合中的占比</h3><div class="note">组内纳指100持仓市值 ÷ 组内 13F 申报总市值。全部层级合计。</div><div class="chart" id="c_weight"></div></div>
-    <div class="card"><h3>增量：各类机构对纳指100 的净增减仓比例</h3><div class="note">剔除价格变动后的股数净变化（按季末价计），平衡样本（前后两季都申报的机构）。量化/做市一组波动 ±10–30% 是常态，默认隐藏，点图例可显示。</div><div class="chart" id="c_flow"></div></div>
+    <div class="card"><h3>存量：纳指100 在各类机构组合中的占比</h3><div class="note">组内纳指100持仓市值 ÷ 组内 13F 总市值。</div><div class="chart" id="c_weight"></div><div class="concl" id="n_weight"></div></div>
+    <div class="card"><h3>增量：各类机构对纳指100 的净增减仓比例</h3><div class="note">剔除价格后的股数净变化。量化/做市默认隐藏。</div><div class="chart" id="c_flow"></div><div class="concl" id="n_flow"></div></div>
   </div>
   <div class="row">
-    <div class="card"><h3>最新一季：主动管理机构净买入 / 净卖出最多的成分股</h3><div class="note" id="movers_note"></div><div class="chart tall" id="c_movers"></div></div>
-    <div class="card"><h3>最新一季：被动指数机构净买入 / 净卖出最多的成分股</h3><div class="note">被动机构的净变化主要来自指数调整与基金申赎。</div><div class="chart tall" id="c_movers_p"></div></div>
+    <div class="card"><h3>最新一季：主动管理机构净买入 / 净卖出最多的成分股</h3><div class="note" id="movers_note"></div><div class="chart tall" id="c_movers"></div><div class="concl" id="n_movers"></div></div>
+    <div class="card"><h3>最新一季：被动指数机构净买入 / 净卖出最多的成分股</h3><div class="note">主要来自指数调整与基金申赎。</div><div class="chart tall" id="c_movers_p"></div></div>
   </div>
 </section>
 
@@ -137,8 +138,8 @@ footer{max-width:1240px;margin:0 auto;padding:12px 16px 32px;color:var(--muted);
     <div class="card"><h3>与 QQQ 权重的偏离度（active share）</h3><div class="note">组内纳指100篓子的权重 vs QQQ 权重，Σ|差| ÷ 2。被动应接近 0。</div><div class="chart" id="c_active"></div></div>
   </div>
   <div class="row">
-    <div class="card"><h3>季节性热力图：净增减仓比例（年 × 日历季）</h3><div class="note">蓝 = 净加仓，红 = 净减仓。<label style="margin-left:8px">机构类型</label> <select id="h_type"></select></div><div class="chart" id="c_heat"></div></div>
-    <div class="card"><h3>按日历季度平均：主动 vs 被动</h3><div class="note">各年同一日历季的净增减仓比例均值。样本约 5 年，看方向不看精度。</div><div class="chart" id="c_season"></div></div>
+    <div class="card"><h3>季节性热力图：净增减仓比例（年 × 日历季）</h3><div class="note">蓝 = 净加仓，红 = 净减仓。<label style="margin-left:8px">机构类型</label> <select id="h_type"></select></div><div class="chart" id="c_heat"></div><div class="concl" id="n_heat"></div></div>
+    <div class="card"><h3>按日历季度平均：主动 vs 被动</h3><div class="note">各年同一日历季的平均，样本约 5 年。</div><div class="chart" id="c_season"></div><div class="concl" id="n_season"></div></div>
   </div>
 </section>
 
@@ -149,20 +150,21 @@ footer{max-width:1240px;margin:0 auto;padding:12px 16px 32px;color:var(--muted);
     <div class="card"><h3>中型</h3><div class="note">净增减仓比例</div><div class="chart short" id="c_tier_中型"></div></div>
     <div class="card"><h3>小型</h3><div class="note">净增减仓比例</div><div class="chart short" id="c_tier_小型"></div></div>
   </div>
+  <div class="concl" id="n_tier" style="margin:-4px 2px 8px"></div>
   <div class="row"><div class="card"><h3>主动 − 被动 的差异汇总</h3><div class="note">每一期：主动净增减仓比例 − 被动净增减仓比例。正值 = 主动比被动更积极加仓。</div><div class="tw"><table id="t_ap"></table></div></div></div>
 
   <h3 style="margin:22px 0 4px">对比二：不同阶段的变化过程</h3>
   <div class="row">
-    <div class="card"><h3>按阶段平均</h3><div class="note">阶段划分：① 2021Q3–2022Q4 加息与下跌；② 2023Q1–2024Q2 AI 行情启动；③ 2024Q3–2025Q4 高位震荡与扩散；④ 2026 至今。</div><div class="tw"><table id="t_phase"></table></div></div>
-    <div class="card"><h3>存量占比的变化过程</h3><div class="note">主动 vs 被动的纳指100持仓占比，分层。</div><div class="chart" id="c_phase_w"></div></div>
+    <div class="card"><h3>按阶段平均</h3><div class="note">① 2021Q3–2022Q4 加息下跌；② 2023Q1–2024Q2 AI 启动；③ 2024Q3–2025Q4 高位震荡；④ 2026 至今。</div><div class="tw"><table id="t_phase"></table></div></div>
+    <div class="card"><h3>存量占比的变化过程</h3><div class="note">主动 vs 被动的纳指100持仓占比，分层。</div><div class="chart" id="c_phase_w"></div><div class="concl" id="n_phase"></div></div>
   </div>
 
   <h3 style="margin:22px 0 4px">对比三：倒仓行为 vs 纳指波动</h3>
   <div class="row">
-    <div class="card"><h3>纳指100 季度收益与机构换仓强度</h3><div class="note">上：纳指100 当季收益；下：主动与被动的换仓强度。两张图共用时间轴，不共用纵轴。</div><div class="chart tall" id="c_ndx"></div></div>
-    <div class="card"><h3>换仓强度 vs 下一季已实现波动</h3><div class="note">每个点一个季度。横轴：主动管理（全部层级）的 turnover；纵轴：下一季纳指100 年化已实现波动。<span id="scatter_note"></span></div><div class="chart tall" id="c_scatter"></div></div>
+    <div class="card"><h3>纳指100 季度收益与机构换仓强度</h3><div class="note">上：纳指当季收益；下：换仓强度。</div><div class="chart tall" id="c_ndx"></div><div class="concl" id="n_ndx"></div></div>
+    <div class="card"><h3>换仓强度 vs 下一季已实现波动</h3><div class="note">每点一个季度。<span id="scatter_note"></span></div><div class="chart tall" id="c_scatter"></div><div class="concl" id="n_scatter"></div></div>
   </div>
-  <div class="row"><div class="card"><h3>相关系数表</h3><div class="note">各组换仓指标与纳指100 当季 / 下季收益、波动的 Pearson 相关。样本 ≈ 20 个季度，|r| &lt; 0.3 基本无意义，仅作方向参考。</div><div class="tw"><table id="t_corr"></table></div></div></div>
+  <div class="row"><div class="card"><h3>相关系数表</h3><div class="note">样本约 20 个季度，|r| &lt; 0.3 基本无意义。</div><div class="tw"><table id="t_corr"></table></div></div></div>
 </section>
 
 <section class="tab" id="tab-passive">
@@ -174,40 +176,66 @@ footer{max-width:1240px;margin:0 auto;padding:12px 16px 32px;color:var(--muted);
 </section>
 
 <section class="tab" id="tab-hf">
-  <div class="card"><h3>季节性换仓对纳指的影响：一句话回答</h3><div class="summary" id="hf_summary"></div><div class="finds" id="hf_finds"></div></div>
+  <div class="card"><h3>一句话回答</h3><div class="summary" id="hf_summary"></div><div class="finds" id="hf_finds"></div></div>
   <div class="row"><div class="card"><h3>日历月规律：行情与五类资金放在一起看</h3>
-    <div class="how">怎么看：每一行单独比较，蓝色表示这个月高于该行的全年平均，红色表示低于。格子里是该月的历史平均值，带 * 的表示 t &gt; 2（这个月份的规律比较稳）。鼠标停在格子上可看样本数。</div>
+    <div class="how">每行单独比较：蓝=高于该行平均，红=低于；* 表示 t&gt;2。</div>
     <div class="chart heat" id="c_hf_season"></div><div class="concl" id="k_season"></div></div></div>
   <div class="row">
     <div class="card"><h3>主动 vs 被动：美国股票型共同基金与股票 ETF 的月度资金流</h3>
-      <div class="how">怎么看：ICI 统计，单位亿美元。共同基金以主动管理为主，股票 ETF 以被动指数为主。柱在零线上方是净流入。</div>
+      <div class="how">ICI 统计，亿美元。共同基金≈主动，ETF≈被动。</div>
       <div class="chart" id="c_hf_ici"></div><div class="concl" id="k_ici"></div></div>
     <div class="card"><h3>被动纳指基金每月净申购，与纳指当月涨跌</h3>
-      <div class="how">怎么看：上图是 QQQ、QQQM 等 10 只纳指100基金每月申购减赎回（亿美元），来自 N-PORT；下图是纳指当月涨跌。两图上下对齐同一个月。</div>
+      <div class="how">上：10 只纳指基金月度净申购（亿美元）；下：纳指当月涨跌。</div>
       <div class="chart tall" id="c_hf_passive"></div><div class="concl" id="k_passive"></div></div>
   </div>
   <div class="row">
     <div class="card"><h3>谁先动：资金流与纳指涨跌在不同时间差上的相关</h3>
-      <div class="how">怎么看：每一行是一类资金。“同期”是同一个月（周、日）里资金流和涨跌的相关；“行情早 1 期”是先看到涨跌、下一期的资金流；“资金早 1 期”是本期资金流和下一期涨跌。蓝色为正相关，红色为负相关，带 * 的超过 2 倍标准误。</div>
+      <div class="how">“资金早 1 期”= 本期资金与下期涨跌的相关；* 为显著。</div>
       <div class="chart" id="c_hf_lag"></div><div class="concl" id="k_lag"></div></div>
     <div class="card"><h3>杠杆/反向 ETF：纳指涨跌一周后资金怎么走</h3>
-      <div class="how">怎么看：每个点是 2015 年以来的一周。横轴是纳指当周涨跌，纵轴是 TQQQ、QLD、SQQQ、QID、PSQ 合计净申赎，按对纳指的敞口折算（反向 ETF 的申购算作看空）。</div>
+      <div class="how">每点一周（2015 年起），纵轴按纳指敞口折算。</div>
       <div class="chart" id="c_hf_lev"></div><div class="concl" id="k_lev"></div></div>
   </div>
   <div class="row"><div class="card"><h3>期货持仓：资产管理人与杠杆基金的纳指净多头（占总持仓）</h3>
-    <div class="how">怎么看：CFTC 每周公布的纳指100期货持仓，按 E-mini 合约折算。资产管理人主要是养老金、共同基金、保险；杠杆基金主要是对冲基金和商品投资顾问。灰色背景区分五个市场阶段。</div>
+    <div class="how">CFTC 周度。资产管理人≈养老/共同基金，杠杆基金≈对冲基金。</div>
     <div class="chart" id="c_hf_cftc"></div><div class="concl" id="k_cftc"></div></div></div>
   <div class="row"><div class="card"><h3>调仓日前后 5 个交易日：成分股成交额比平时高多少</h3>
-    <div class="how">怎么看：0 是事件当天。成交额与事件前 6–25 个交易日的中位数相比。灰色虚线是普通月度期权到期日，用来对照“期权到期”本身带来的放量。</div>
+    <div class="how">相对事件前 6–25 日中位数；灰虚线为普通期权到期日（对照）。</div>
     <div class="chart" id="c_hf_event"></div>
-    <div class="how" style="margin-top:10px">下表：括号里是 t 值，|t| &lt; 2 视为与平时没有差别。“前 5 日 / 后 5 日”是纳指累计涨跌，与所有交易日的 5 日平均比较。成分股成交额从 2019 年开始有数据。</div>
+    <div class="how" style="margin-top:10px">括号内为 t 值，|t|&lt;2 视为与平时无差别。</div>
     <div class="tw"><table id="t_hf_event"></table></div><div class="concl" id="k_events"></div></div></div>
-  <div class="row"><div class="card"><h3>不同阶段对比</h3><div class="how">怎么看：每行一个市场阶段。期货净多为阶段内平均；杠杆 ETF 为阶段内累计净申赎（按敞口，亿美元）；被动纳指基金为月均净申购（2019 年 10 月起）。</div>
+  <div class="row"><div class="card"><h3>不同阶段对比</h3><div class="how">期货净多为阶段均值；杠杆 ETF 为阶段累计（亿美元）。</div>
       <div class="tw"><table id="t_hf_phase"></table></div><div class="concl" id="k_phases"></div></div></div>
-  <div class="row"><div class="card"><h3>换仓力度与纳指波动</h3><div class="how">怎么看：每周资金流的绝对值，与当周、下一周纳指已实现波动，以及下一周 VXN 变化的相关系数。</div>
+  <div class="row"><div class="card"><h3>换仓力度与纳指波动</h3><div class="how">每周资金流绝对值与波动的相关系数。</div>
       <div class="tw"><table id="t_hf_vol"></table></div><div class="concl" id="k_vol"></div></div></div>
   <div class="row"><div class="card"><h3>数据覆盖</h3><div class="tw"><table id="t_hf_cov"></table></div>
     <div class="small" style="margin-top:6px">清洗规则见“口径与说明”。ICI 只公开最近约 33 个月的月度和最近 8 周的周度数据，本站每周自动抓取并逐周累积，周度样本会越来越长。</div></div></div>
+</section>
+
+<section class="tab" id="tab-qa">
+  <div class="row"><div class="card"><h3>1. 被动和养老占比大涨、主动谨慎、量化不变，说明什么？</h3>
+    <div class="how">纳指在各类组合中的占比变化，以及期权仓位相对持股的比例（最近 4 季）。</div>
+    <div class="tw"><table id="t_q1"></table></div><div class="concl" id="a_q1"></div></div></div>
+  <div class="row"><div class="card"><h3>2. 主动买、被动卖的季度，是不是抄底信号？</h3>
+    <div class="how">清洗后没有一个季度是“被动净卖、主动净买”；原图 2025Q4 的被动大买是 QQQ 转制造成的口径变化，已剔除。上：主动 − 被动；下：纳指下一季。</div>
+    <div class="chart tall" id="c_q2"></div><div class="concl" id="a_q2"></div></div></div>
+  <div class="row">
+    <div class="card"><h3>3. 个股：主动大买、被动不买的股票之后跑赢吗？</h3>
+      <div class="how">13F 公开后（季末 +46 天）持有 3 个月，相对成分股等权平均的超额收益。</div>
+      <div class="tw"><table id="t_q3"></table></div><div class="concl" id="a_q3"></div></div>
+    <div class="card"><h3>4. 不同规模、同规模主动与被动的调仓差别</h3>
+      <div class="how">各层级季度净增减仓的均值、波动，与纳指当季涨跌的相关。</div>
+      <div class="tw"><table id="t_q4"></table></div><div class="concl" id="a_q4"></div></div>
+  </div>
+  <div class="row"><div class="card"><h3>5. 年末被迫减仓后，次年年初反弹会更强吗？</h3>
+    <div class="how">1986 年以来每一年：横轴 Q4 相对下半年高点的最大回撤，纵轴次年 1 月涨跌。</div>
+    <div class="chart" id="c_q5"></div><div class="concl" id="a_q5"></div></div></div>
+  <div class="row">
+    <div class="card"><h3>大跌日复盘：2026-11-05</h3><img src="img/crash_20261105.png" alt="11月5日15分钟K线" style="width:100%;border-radius:6px">
+      <div class="concl"><b>结论：</b>开盘15分钟跌破200日线与前低（27,970），之后再跌4.9%，次日没收复。</div></div>
+    <div class="card"><h3>大跌日复盘：2026-11-20</h3><img src="img/crash_20261120.png" alt="11月20日15分钟K线" style="width:100%;border-radius:6px">
+      <div class="concl"><b>结论：</b>跳空跌破26,482支撑带，全天单边再跌5.5%，下一交易日即收复。</div></div>
+  </div>
 </section>
 
 <section class="tab" id="tab-method">
@@ -391,6 +419,13 @@ function method(){const m=D.meta;document.getElementById("method").innerHTML=`
 <li>样本只有约 20 个季度，季节性与相关性结论都是<b>方向性</b>的；每新增一季会自动重算。</li>
 <li>进一步去噪的方向（待做）：① 用 N-PORT 把“主动/被动”判到基金层而不是机构层；② 剔除做市商的对冲头寸（期权行与多空配对）；③ 用机构层面持仓的横截面标准化（z 分）替代简单合计，降低头部几家的主导；④ 把 13F 的 45 天滞后与 ETF 日度申赎、期货持仓（CFTC）拼成更高频的“资金方向”指标。</li>
 </ul>
+<h3>2026-12 新增的清洗规则</h3>
+<ul>
+<li>存量只算当季纳指100成分股；增量只算期初或期末是成分股的股票。上市前股份首次进入 13F 不算买入（2026Q2 SpaceX 约 1877 亿美元）。</li>
+<li>Invesco 2025Q4：QQQ 转为开放式 ETF 后持仓首次并入 13F（约 4131 亿美元），不计流量。</li>
+<li>按价格判断出的单位不再被连续性校验翻转（修正两家小机构被放大 1000 倍、误入主动·头部）。</li>
+<li>SG Americas Securities 是做市券商，改归量化/做市。</li>
+</ul>
 <h3>高频资金流（“高频资金流”页签）</h3>
 <ul>
 <li><b>CFTC 金融期货持仓（TFF）</b>：纳指100期货每周二持仓、周五公布。按 E-mini 合约折算：E-mini + 微型/10 + 全尺寸×5（CFTC 自己的“合并”行单位前后变过，不直接用）。净多头 = 多头 − 空头（不含价差头寸）。月度和周度变化除以过去 52 周平均总持仓，避免合约到期后总持仓下降造成假的“季末加仓”。换月周（3/6/9/12 月第三个周五前 10 天）的周变化剔除。</li>
@@ -484,13 +519,39 @@ function hfTab(){const H=D.hf;if(!H)return;const wide=window.innerWidth>700;
    table("t_hf_cov",[["数据","src","l"],["频率","freq","l"],["时间范围","range","l"],["样本","n","l"]],H.coverage);}
 }
 
+// ---------------- 问题解答 + 各图结论
+function qaTab(){const Q=D.qa;if(!Q)return;
+  const put=(id,t)=>{const el=document.getElementById(id);if(el&&t)el.innerHTML="<b>结论：</b>"+esc(t);};
+  Object.entries(Q.notes).forEach(([k,v])=>put("n_"+k,v));
+  ["q1","q2","q3","q4","q5"].forEach(k=>put("a_"+k,Q[k].answer));
+  table("t_q1",[["机构类型","name","l"],["期初占比","w0","p"],["最新占比","w1","p"],["变化","dw","p"],["累计净增减仓","cum_flow","p"],["期权/持股","opt_ratio","p"]],Q.q1.rows.map(r=>Object.assign({},r,{name:TYPE_CN[r.type]||r.type})));
+  {const R=Q.q2.rows;const qs=R.map(r=>r.q);const o=base();o.legend={show:false};
+   o.grid=[{left:56,right:16,top:28,height:"38%"},{left:56,right:16,top:"60%",height:"28%"}];o.axisPointer={link:[{xAxisIndex:"all"}]};
+   o.xAxis=[Object.assign({},base().xAxis,{data:qs,gridIndex:0,axisLabel:{show:false}}),Object.assign({},base().xAxis,{data:qs,gridIndex:1})];
+   o.yAxis=[Object.assign({type:"value",gridIndex:0,name:"主动 − 被动",nameTextStyle:{color:css("--muted"),fontSize:11,align:"left"}},pctAxis(0)),Object.assign({type:"value",gridIndex:1,name:"纳指下一季",nameTextStyle:{color:css("--muted"),fontSize:11,align:"left"}},pctAxis(0))];
+   o.tooltip.formatter=p=>{const r=R[p[0].dataIndex];return `${r.q}<br>主动 ${fmtPct(r.active)}　被动 ${fmtPct(r.passive)}<br>差 <b>${fmtPct(r.diff)}</b><br>纳指当季 ${fmtPct(r.ret,1)}　下一季 <b>${fmtPct(r.next_ret,1)}</b>`;};
+   const bar=(arr,xi,colf)=>({type:"bar",xAxisIndex:xi,yAxisIndex:xi,barMaxWidth:16,data:arr.map(v=>({value:v,itemStyle:{color:colf(v),borderRadius:(v||0)>=0?[3,3,0,0]:[0,0,3,3]}}))});
+   o.series=[bar(R.map(r=>r.diff),0,v=>(v||0)>=0?css("--s2"):css("--s1")),bar(R.map(r=>r.next_ret),1,v=>(v||0)>=0?css("--pos"):css("--neg"))];
+   render("c_q2",o);}
+  table("t_q3",[["分组","grp","l"],["样本（股·季）","n_stock_q","n"],["季度数","n_q","n"],["平均超额收益","ex_q_mean","p"],["跑赢的季度占比","win_q","p"],["t 值","t","r"]],Q.q3.rows);
+  table("t_q4",[["层级","tier","l"],["主动均值","a_mean","p"],["被动均值","p_mean","p"],["主动波动","a_std","p"],["被动波动","p_std","p"],["主动 vs 被动相关","corr_ap","r"],["主动与纳指当季","a_ret","r"],["被动与纳指当季","p_ret","r"]],Q.q4.rows);
+  {const R=Q.q5.rows;const o=base();o.legend={show:false};o.grid={left:56,right:20,top:24,bottom:46};
+   o.xAxis={type:"value",name:"Q4 最大回撤",nameLocation:"middle",nameGap:28,nameTextStyle:{color:css("--muted")},splitLine:{lineStyle:{color:css("--grid")}},axisLabel:{color:css("--muted"),formatter:v=>(v*100).toFixed(0)+"%"}};
+   o.yAxis={type:"value",name:"次年 1 月涨跌",nameTextStyle:{color:css("--muted"),align:"left"},splitLine:{lineStyle:{color:css("--grid")}},axisLabel:{color:css("--muted"),formatter:v=>(v*100).toFixed(0)+"%"}};
+   o.tooltip={trigger:"item",backgroundColor:css("--surface"),borderColor:css("--axis"),textStyle:{color:css("--ink")},formatter:p=>`${p.data[2]} 年 Q4 回撤 ${fmtPct(p.data[0],1)}<br>次年 1 月 <b>${fmtPct(p.data[1],1)}</b>`};
+   o.series=[{type:"scatter",symbolSize:10,data:R.map(r=>[r.q4_dd,r.jan,r.year]),itemStyle:{color:p=>p.data[0]<=-0.10?css("--s2"):css("--s1"),borderColor:css("--surface"),borderWidth:1},label:{show:true,position:"top",formatter:p=>p.data[0]<=-0.10?p.data[2]:"",color:css("--ink2"),fontSize:10},
+     markLine:{silent:true,symbol:"none",lineStyle:{color:css("--axis"),type:"dashed"},data:[{xAxis:-0.10},{yAxis:0}],label:{show:false}}}];
+   render("c_q5",o);}
+}
+
 async function load(){const names=["meta","group_metrics","seasonality","index_quarters","correlations","stock_detail","managers_top","passive_funds"];
   const res=await Promise.all(names.map(n=>fetch(`data/${n}.json?v=${Date.now()}`).then(r=>r.json())));
   D.meta=res[0];D.gm=res[1];D.seas=res[2];D.ix=res[3];D.corr=res[4];D.sd=res[5];D.mg=res[6];D.pf=res[7];
   D.periods=D.meta.periods;D.q={};D.periods.forEach(p=>D.q[p]=p.slice(0,4)+"Q"+Math.ceil(+p.slice(5,7)/3));
   try{D.hf=await fetch(`data/hf.json?v=${Date.now()}`).then(r=>r.json());}catch(e){D.hf=null;}
+  try{D.qa=await fetch(`data/qa.json?v=${Date.now()}`).then(r=>r.json());}catch(e){D.qa=null;}
   drawAll();}
-function drawAll(){tiles();lineChart("c_weight","ndx_weight","全部",0,TYPES,false);lineChart("c_flow","flow_pct","全部",1,TYPES,true,["quant_mm"]);movers("c_movers","active");movers("c_movers_p","passive");detailTab();vizTab();tierCharts();ndxCharts();passiveCharts();hfTab();method();
+function drawAll(){tiles();lineChart("c_weight","ndx_weight","全部",0,TYPES,false);lineChart("c_flow","flow_pct","全部",1,TYPES,true,["quant_mm"]);movers("c_movers","active");movers("c_movers_p","passive");detailTab();vizTab();tierCharts();ndxCharts();passiveCharts();hfTab();qaTab();method();
   Object.values(charts).forEach(c=>c.resize());}
 document.getElementById("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on",s.id==="tab-"+b.dataset.tab));Object.values(charts).forEach(c=>c.resize());location.hash=b.dataset.tab;});
 document.getElementById("v_tier").addEventListener("change",vizTab);

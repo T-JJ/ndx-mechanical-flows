@@ -83,5 +83,18 @@ def fetch_ici():
         time.sleep(1)
 
 
+def fetch_ndx_long():
+    """纳指100 自 1985 年起的日收盘（问题解答第 5 题：Q4 回撤后的次年年初表现）"""
+    try:
+        import yfinance as yf, pandas as pd
+        d = yf.download("^NDX", start="1985-01-01", progress=False, auto_adjust=False)
+        if isinstance(d.columns, pd.MultiIndex): d.columns = d.columns.get_level_values(0)
+        if len(d) > 5000:
+            d[["Close"]].rename(columns={"Close": "ndx_close"}).to_csv(os.path.join(HF, "ndx_long.csv"))
+            print(f"纳指长历史：{len(d)} 日")
+    except Exception as e:
+        print(f"纳指长历史：失败 {e}")
+
+
 if __name__ == "__main__":
-    fetch_cftc(); fetch_proshares(); fetch_ici()
+    fetch_cftc(); fetch_proshares(); fetch_ici(); fetch_ndx_long()

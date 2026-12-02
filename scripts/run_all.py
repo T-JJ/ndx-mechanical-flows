@@ -11,14 +11,14 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = lambda n: os.path.join(BASE, "scripts", n)
 mode = sys.argv[1] if len(sys.argv) > 1 else "--full"
 HF = ["fetch_hf.py", "build_hf_db.py", "analyze_hf.py"]
-SOFT = set(HF)  # 这些步骤失败只告警
+SOFT = set(HF) | {"analyze_qa.py"}  # 这些步骤失败只告警
 if mode == "--site-only":
-    steps = ["analyze.py", "analyze_hf.py", "build_site.py"]
+    steps = ["analyze.py", "analyze_hf.py", "analyze_qa.py", "build_site.py"]
 elif mode == "--hf-only":
-    steps = HF + ["build_site.py"]
+    steps = HF + ["analyze_qa.py", "build_site.py"]
 else:
     steps = ["fetch_13f_bulk.py", "fetch_nport.py", "build_universe.py", "fetch_market.py", "process_13f.py",
-             "classify_managers.py", "build_db.py", "analyze.py"] + HF + ["build_site.py"]
+             "classify_managers.py", "build_db.py", "analyze.py"] + HF + ["analyze_qa.py", "build_site.py"]
 env = dict(os.environ, PYTHONIOENCODING="utf-8")
 failed = []
 for s in steps:
