@@ -554,8 +554,20 @@ def quant():
         concl.append("CTA 下方止损线：三档都已看空，趋势基金基本已经卖完，继续下跌时的卖压来自空头加仓。")
     if ups:
         concl.append("CTA 上方翻多线：" + "；".join(f"{t[1]}，距现价 {t[0]/C - 1:+.1%}" for t in ups[:3]) + "。涨过后趋势基金开始买回，放大反弹。")
-    concl.append(f"杠杆 ETF：以 {ASOF:%m/%d} 收盘 {C:,.0f} 为基准，单日跌到 {C*0.97:,.0f}（−3%），收盘前要卖约 {per1*3/1e8:.0f} 亿美元；"
-                 f"跌到 {C*0.95:,.0f}（−5%）要卖约 {per1*5/1e8:.0f} 亿。单日涨同样幅度则买入同样金额。")
+    # 杠杆 ETF：调仓占当天纳指成分股成交 ≥2% 才算明显（2019 年以来的经验）
+    lv19 = levdf[levdf.index >= "2019-01-01"].copy()
+    lv19["nx"] = ret.shift(-1).reindex(lv19.index)
+    big = lv19[lv19.share.abs() >= 0.02]
+    every = len(lv19) / max(len(big), 1)
+    rev = float((big.nx * np.sign(big.ret)).mean()) if len(big) else float("nan")
+    vol7 = float(hm["cons_dollar_vol"].dropna().tail(7).mean())
+    mth = 0.02 * vol7 / per1 / 100  # 纳指要涨跌多少（小数）
+    lev_aum = float(sum(x["aum"] for x in aum_tab)) if aum_tab else float("nan")
+    concl.append(f"杠杆 ETF：3 倍做多、做空纳指的基金，每天收盘前都要把杠杆调回原来的倍数：纳指跌了要卖、涨了要买，而且都挤在收盘前最后十几分钟。"
+                 f"按现在约 {lev_aum:,.0f} 亿美元的规模，纳指每涨跌 1%，收盘前要同向买卖约 {per1/1e8:.0f} 亿美元。"
+                 f"<b>什么时候明显：</b>纳指单日跌到 {C*(1-mth):,.0f}（−{mth:.1%}）以下，或涨到 {C*(1+mth):,.0f}（+{mth:.1%}）以上时，调仓约 {0.02*vol7/1e8:.0f} 亿美元，"
+                 f"超过当天成交的 2%，会比较明显。2019 年以来这种情况大约每 {every:.0f} 个交易日出现一次；节假日前后成交少，门槛会更低。"
+                 f"<b>影响：</b>尾盘跟着同方向加速，收在当天最低或最高附近；第二天容易回吐一部分，历史平均约 {abs(rev):.1%}。")
     rv63_now = float(rv63.iloc[-1])
     back = min(1.5, TARGET / max(0.25, rv63_now))
     concl.append(f"波动率控制：近一个月波动 {last.rv21:.0%}，模型仓位已降到 {last.expo:.0%}，再跌能卖的不多；近一个月波动回落到 25% 时，仓位约回到 {back:.0%}，变成买盘。")
