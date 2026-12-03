@@ -90,12 +90,7 @@ getJSON("pension").then((d) => {
   const N = D.need, n3 = N.find((x) => x.bmv === 0 && x.th === D.lo), n8 = N.find((x) => x.bmv === 0 && x.th === D.hi), n3b = N.find((x) => x.bmv > 0 && x.th === D.lo);
   const auction = Math.abs(D.est_ndx) / (D.volq * 0.1);
   const mvTxt = (x) => (x && x.smv !== null ? `股市再跌 ${F.num(-x.smv * 100, 1)}%（本季累计 ${F.spct(x.rs)}，股债差距 ${F.num(-x.gap * 100, 1)} 个百分点）` : "股市跌到 40% 也达不到");
-  $("dneed").innerHTML = `<p>现在股票比债券${D.gap < 0 ? "落后" : "领先"} ${F.num(Math.abs(D.gap) * 100, 1)} 个百分点，养老金季末要${D.act_s}约 ${F.num(D.stock_amt)} 亿美元股票、${D.act_b}等量债券，纳指成分股部分约 ${F.num(D.ndx_amt)} 亿，约占季末两天纳指成分股成交的 ${pc(D.share2)}。</p>
-    <p>按历史经验，养老金买盘占季末两天成交 <b>${F.pct(D.lo, 0)}</b> 以上，才可能在尾盘看出来；<b>${F.pct(D.hi, 0)}</b> 以上才可能形成明显支撑（历史上只有 2020 年一季度达到约 11%）。按今天的成交量算：</p>
-    <ul><li>到 ${F.pct(D.lo, 0)}：债券不动时，需要${mvTxt(n3)}；如果同时债券因避险再涨 2%，需要股市再跌 ${n3b && n3b.smv !== null ? F.num(-n3b.smv * 100, 1) + "%" : "—"}。</li>
-    <li>到 ${F.pct(D.hi, 0)}：需要${mvTxt(n8)}，相当于 2008 年、2020 年那样的暴跌。</li></ul>
-    <p>所以，<b>股市要在现在基础上再跌 ${n3 && n3.smv !== null ? F.num(-n3.smv * 100, 0) : "—"}% 左右（债券同时上涨的话，再跌 ${n3b && n3b.smv !== null ? F.num(-n3b.smv * 100, 0) : "—"}% 左右），养老金“卖债买股”才会在季末尾盘形成看得见的支撑</b>；要形成明显支撑，需要暴跌级别的行情。平时这笔钱只影响最后几分钟。
-    另外，如果大部分挂在最后一天的收盘集合竞价（一般占全天成交的一成左右），现在约占那次竞价的 ${pc(auction)}，所以收盘那几分钟可能会被拉一下。</p>`;
+  $("dneed").innerHTML = `<p>按历史经验，养老金买盘占季末两天成交 <b>${F.pct(D.lo, 0)}</b> 以上，才可能在尾盘看出来；<b>${F.pct(D.hi, 0)}</b> 以上才可能形成明显支撑（历史上只有 2020 年一季度达到约 11%）。按今天的成交量，不同涨跌情况下的比例见下表。</p>`;
   const cell = (j) => (v, r) => `${F.snum(r["ndx" + j])} 亿 · ${pc(r["sh" + j])}`;
   table("dscen", [["从今天到季末，股市再", "mv", (v) => (v === 0 ? "不涨不跌" : F.spct(v, 0)), { color: true }], ["股市本季累计", "rs", (v) => F.spct(v), { color: true }],
     ["债券不动", "ndx0", cell(0)], ["债券再涨 2%", "ndx1", cell(1)], ["债券再涨 4%", "ndx2", cell(2)]], D.scen);
