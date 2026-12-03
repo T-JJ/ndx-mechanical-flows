@@ -776,15 +776,32 @@ def buyback():
     delta = cy.reindex(py.index.union(cy.index)).fillna(0) - py.reindex(py.index.union(cy.index)).fillna(0)
     movers = dict(down=[dict(t=t, d=v / 1e8, now=cy.get(t, 0) / 1e8, prev=py.get(t, 0) / 1e8) for t, v in delta.nsmallest(5).items()],
                   up=[dict(t=t, d=v / 1e8, now=cy.get(t, 0) / 1e8, prev=py.get(t, 0) / 1e8) for t, v in delta.nlargest(5).items()])
-    win_txt = f"现在 {cur_share:.0%} 的回购额处于开窗期"
-    if nxt_blk is not None: win_txt += f"；约 {nxt_blk:%m/%d} 起多数公司进入静默期"
-    if nxt_open is not None: win_txt += f"，{nxt_open:%m/%d} 前后陆续恢复"
+    # 最近一次已经结束的静默期（多数回购额处于静默期的连续区间）
+    past = share[share.index <= ASOF]
+    low = past < 0.5
+    last_blk = None
+    if low.any():
+        e_ = low[low].index[-1]
+        seg = low[:e_]
+        s_ = seg[~seg].index[-1] if (~seg).any() else seg.index[0]
+        s_ = past.index[past.index.get_loc(s_) + 1] if s_ in past.index and not low[s_] else s_
+        o_ = past.index[past.index.get_loc(e_) + 1] if past.index.get_loc(e_) + 1 < len(past) else None
+        last_blk = (s_, e_, o_)
+    hi_p, lo_p = perf[0], perf[1]
+    st = "开窗期" if cur_share >= 0.5 else "静默期"
+    win_txt = f"现在 {cur_share:.0%} 的回购额处于开窗期。"
+    if nxt_blk is not None:
+        win_txt += f"下一次静默期：约 {nxt_blk:%m/%d} 起多数公司停止回购"
+        win_txt += (f"，到 {nxt_open:%m/%d} 前后财报陆续公布后重新开窗。" if nxt_open is not None else "。")
+    if last_blk:
+        win_txt += f"上一次静默期是 {last_blk[0]:%m/%d} 到 {last_blk[1]:%m/%d}" + (f"，{last_blk[2]:%m/%d} 起开窗。" if last_blk[2] is not None else "。")
     concl = [
         f"纳指成分股 {y_now-1} 年回购 {ann.get(y_now-1, np.nan)/1e8:,.0f} 亿美元；{y_now} 年前 {qn_now} 季 {ytd/1e8:,.0f} 亿，比去年同期 {(ytd/ytd_prev-1):+.0%}"
         + (f"，主要是{'、'.join(x['t'] for x in movers['down'][:2])}少买了。" if ytd < ytd_prev else "。"),
-        f"按季度看，四季度平均占全年 {q4s:.0%}（平均分是 25%），季节差别不大；回购集中在巨头，前 5 家占 {top5:.0%}。",
-        f"三季度利润同比增 15% 以上的公司，四季度回购同比中位数 {good.bb_g.median():+.0%}；其他公司 {weak.bb_g.median():+.0%}。" if len(good) > 5 else "",
-        win_txt + "。",
+        f"开窗期和静默期的差别：2015 年以来，七成以上回购额处在开窗期的日子，纳指年化 {hi_p['avg']:+.0%}、年化波动 {hi_p['vol']:.0%}；"
+        f"七成以上处在静默期的日子，年化 {lo_p['avg']:+.0%}、波动 {lo_p['vol']:.0%}。开窗期涨得更多、更稳"
+        + ("，和“回购托底”一致；但差别也有财报季本身的影响。" if hi_p["avg"] > lo_p["avg"] else "；差别不明显。"),
+        win_txt,
     ]
     s_chart = share[share.index >= ASOF - pd.DateOffset(years=2)]
     out = dict(asof=ASOF, concl=[c for c in concl if c],
