@@ -22,11 +22,6 @@
   <div class="chart tall" id="k"></div>
   <p class="note">上：纳指月K线。中：基金经理现金比例（%）。下：科技净超配（%），空白的月份是媒体没有报道具体数字。</p>
 
-  <h2>历史复盘：现金和超配高低，之后纳指怎么走</h2>
-  <div class="tbl" id="cashg"></div>
-  <div class="tbl" id="techg"></div>
-  <p id="gn"></p>
-
   <h2>每周更新的替代指标：期货里的机构仓位</h2>
   <p>美银调查每月一次，且原始报告收费。美国期货监管机构（CFTC）每周公布纳指期货里“资产管理人”的多空仓位，可以当作机构仓位的高频替代。</p>
   <div class="chart" id="cftc"></div>
@@ -53,13 +48,6 @@ getJSON("fms").then((d) => {
         markLine: { symbol: "none", silent: true, data: [{ yAxis: 4 }, { yAxis: 5 }], lineStyle: { type: "dashed", color: T.ink3 }, label: { formatter: "{c}%", color: T.ink3, fontSize: 10 } } },
       { type: "bar", name: "科技净超配", data: c.tech.map((v) => (v === null ? null : { value: v, itemStyle: { color: v >= 0 ? T.s2 : T.s1 } })), xAxisIndex: 2, yAxisIndex: 2, barMaxWidth: 6 }],
   }));
-  const cols = [["分组", "g", null, { cls: "l" }], ["月数", "n"], ["之后 1 个月纳指", "f1", (v) => F.spct(v), { color: true }], ["之后 3 个月纳指", "f3", (v) => F.spct(v), { color: true }], ["3 个月后上涨的比例", "up3", (v) => F.pct(v, 0)]];
-  table("cashg", cols, d.cash_g);
-  table("techg", cols, d.tech_g);
-  const a = d.cash_g, b = d.tech_g;
-  $("gn").textContent = `现金 ≤4% 的月份，之后 3 个月纳指平均 ${F.spct(a[0].f3)}；现金 >5% 的月份平均 ${F.spct(a[2].f3)}。` +
-    (a[2].f3 > a[0].f3 ? "现金多（大家谨慎）之后表现更好，和“反着看”一致。" : "这段样本里“反着看”并不明显。") +
-    ` 科技低配的月份只有 ${b[2].n} 个，样本太少，结论参考意义有限。整体看，这个指标适合判断“风险大不大”，不适合判断具体哪天见顶见底。`;
   const f = d.cftc;
   chart("cftc", (T) => ({
     tooltip: tip(T), legend: legend(T), grid: { left: 50, right: 60, top: 34, bottom: 30 },
