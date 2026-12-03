@@ -26,6 +26,19 @@ FRED = {  # 单位：百万美元，季度末市值
     "BOGZ1FL224090005Q": "state_local_total",    # 州和地方政府养老金合计
     "BOGZ1FL344090005Q": "federal_total",        # 联邦政府养老金合计
     "BOGZ1LM893064105Q": "us_equity_total",      # 全美股票市值（所有部门）
+    # 债券按种类（养老金合计）
+    "BOGZ1LM593061105Q": "debt_tsy",             # 美国国债
+    "BOGZ1LM593061705Q": "debt_agency",          # 机构债和机构 MBS（房利美、房地美等）
+    "BOGZ1LM593063005Q": "debt_corp",            # 公司债和外国债
+    # 按类型拆分
+    "BOGZ1LM573064105Q": "private_equity",       # 企业（私人）养老金：股票
+    "BOGZ1LM574022005Q": "private_debt",         # 企业（私人）养老金：债券
+    "BOGZ1LM573061105Q": "private_tsy",
+    "BOGZ1LM573061705Q": "private_agency",
+    "BOGZ1LM573063005Q": "private_corp",
+    "BOGZ1LM223064145Q": "sl_equity",            # 州和地方政府养老金：股票
+    "BOGZ1LM223061143Q": "sl_tsy",               # 州和地方政府养老金：国债
+    "BOGZ1LM343064105Q": "fed_equity",           # 联邦政府养老金：股票
 }
 
 def fred():
@@ -189,8 +202,39 @@ def options_snapshot():
     pd.DataFrame(curve, columns=["spot", "gex"]).to_csv(os.path.join(OUT, "qqq_gex_curve.csv"), index=False)
     print("QQQ 期权", asof, "现价", round(spot, 2), "总 Gamma（每 1%，亿美元）", round(summ["total_gex"] / 1e8, 1), "翻转点", flip and round(flip, 1))
 
+US_PENSION = r"RETIRE|PENSION|EMPLOYEES|STRS|PERS|INVESTMENT BOARD|BOARD OF ADMINISTRATION|TEACHER"
+NON_US = r"INSURANCE|ANNUITY|ONTARIO|CANADA|PROVIDA|SIEMENS|PDN|PUBLIC SECTOR PENSION|ALECTA|MENORA|BRITISH|AP-FONDEN|TJANSTEPENSION|AMF |TESCO|KERREN|KEREN|NATIONAL PENSION SERVICE|ATUDOT|CLAL|OPSEU|SABIC|RAILWAY PENSION|MIGDAL|LOCAL PENSIONS PARTNERSHIP|PFA |MEITAV|COLLEGES OF APPLIED|ADVISORS"
+
+
+def pension_weights():
+    """美国养老金在纳指成分股里的持仓比例（13F 最新一期）+ 每只股票近 20 天日均成交额。
+    需要本地 13F 数据库；云端每日任务没有数据库时沿用上次的文件。"""
+    import sqlite3, re
+    db = os.path.join(PROC, "rotation.sqlite")
+    vol_p, px_p = os.path.join(RAW, "market", "stock_volume_daily.csv"), os.path.join(RAW, "market", "stock_close_daily.csv")
+    if not (os.path.exists(db) and os.path.exists(vol_p) and os.path.exists(px_p)):
+        print("养老金持仓权重：没有本地 13F 数据库，沿用上次结果"); return
+    c = sqlite3.connect(db)
+    m = pd.read_sql("select cik, name from managers where type='institution'", c)
+    nm = m.name.str.upper()
+    pm = m[nm.str.contains(US_PENSION) & ~nm.str.contains(NON_US)]
+    p = c.execute("select max(period) from holdings").fetchone()[0]
+    h = pd.read_sql("select cik, cusip8, value_usd from holdings where period=?", c, params=(p,))
+    h = h[h.cik.isin(pm.cik)]
+    cm = pd.read_sql("select cusip8, ticker, name from cusip_master", c).drop_duplicates("cusip8")
+    g = h.groupby("cusip8").value_usd.sum().reset_index().merge(cm, how="left")
+    g = g.dropna(subset=["ticker"]).groupby("ticker").agg(name=("name", "first"), value=("value_usd", "sum")).reset_index()
+    g["weight"] = g.value / g.value.sum()
+    vol = pd.read_csv(vol_p, index_col="date").tail(20); px = pd.read_csv(px_p, index_col="date").tail(20)
+    adv = (vol * px.reindex(vol.index)).mean()
+    g["adv"] = g.ticker.str.rstrip("*").map(adv)
+    g["period"] = p; g["n_filers"] = h.cik.nunique()
+    g.sort_values("weight", ascending=False).to_csv(os.path.join(OUT, "pension_ndx_weights.csv"), index=False)
+    print("养老金纳指持仓权重", p, "机构", h.cik.nunique(), "股票", len(g))
+
+
 if __name__ == "__main__":
-    steps = [("Z.1", fred), ("行情", market), ("期权", options_snapshot)]
+    steps = [("Z.1", fred), ("行情", market), ("期权", options_snapshot), ("养老金持仓权重", pension_weights)]
     if "--no-sec" not in sys.argv:
         steps.append(("SEC 回购", sec_buybacks))
     bad = []

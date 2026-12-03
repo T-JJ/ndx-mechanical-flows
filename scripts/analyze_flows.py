@@ -101,6 +101,131 @@ CASES = {
 }
 
 
+WD = "一二三四五六日"
+
+
+def nyse_holidays(year):
+    """纽交所休市日（只列和季末前后相关的）。"""
+    from pandas.tseries.holiday import (AbstractHolidayCalendar, Holiday, GoodFriday, USMartinLutherKingJr, USPresidentsDay,
+                                        USMemorialDay, USLaborDay, USThanksgivingDay, nearest_workday, sunday_to_monday)
+    class Cal(AbstractHolidayCalendar):
+        rules = [Holiday("元旦", month=1, day=1, observance=sunday_to_monday), USMartinLutherKingJr, USPresidentsDay, GoodFriday,
+                 USMemorialDay, Holiday("六月节", month=6, day=19, start_date="2022-01-01", observance=nearest_workday),
+                 Holiday("独立日", month=7, day=4, observance=nearest_workday), USLaborDay, USThanksgivingDay,
+                 Holiday("圣诞节", month=12, day=25, observance=nearest_workday)]
+    return set(Cal().holidays(f"{year}-01-01", f"{year + 1}-01-31"))
+
+
+def quarter_timeline(qend, est, est_ndx):
+    """本季末养老金调仓时间表：日期按纽约时间，同时给出北京时间。"""
+    hol = nyse_holidays(qend.year) | nyse_holidays(qend.year - 1)
+    days = [d for d in pd.bdate_range(qend - pd.Timedelta(days=40), qend + pd.Timedelta(days=15)) if d not in hol]
+    last = [d for d in days if d <= qend]; nxt = [d for d in days if d > qend]
+    m = qend.month
+    tf = pd.Timestamp(qend.year, m, 15); tf += pd.Timedelta(days=(4 - tf.weekday()) % 7)
+    if tf in hol: tf -= pd.Timedelta(days=1)
+
+    def bj(d, hm):
+        t = pd.Timestamp(f"{d.date()} {hm}").tz_localize("America/New_York").tz_convert("Asia/Shanghai")
+        return f"{t.month}/{t.day}（周{WD[t.weekday()]}）{t:%H:%M}"
+
+    def ds(d): return f"{d.month}/{d.day}（周{WD[d.weekday()]}）"
+    act = "买" if est < 0 else "卖"
+    rows = [dict(when=f"{ds(qend - pd.Timedelta(days=10))}前后", bj="—", what="投行发布季末养老金调仓估算",
+                 how="高盛等通常在季末前一周左右发估算，Reuters、彭博、华尔街见闻会报道，可和本页数字对照")]
+    what_tf = "四巫日" + ("，纳指年度调仓生效" if m == 12 else "，标普和纳指季度调整生效")
+    rows.append(dict(when=f"{ds(tf)} 16:00 收盘", bj=bj(tf, "16:00"), what=what_tf,
+                     how="期权、期货集中到期，指数基金集中换仓，成交放大；和养老金无关，但在同一段时间，会叠加"))
+    # 季末前后的休市和提前收盘
+    for d in sorted(hol):
+        if qend - pd.Timedelta(days=15) <= d <= qend + pd.Timedelta(days=8):
+            rows.append(dict(when=f"{ds(d)}", bj="—", what="美股休市", how="假期前后成交清淡，同样的金额对价格影响更大"))
+    early = []
+    for d in days:
+        if d.month == 12 and d.day == 24: early.append(d)
+        if d.month == 7 and d.day == 3: early.append(d)
+        if d.month == 11 and d.weekday() == 4 and (d - pd.Timedelta(days=1)) in hol: early.append(d)
+    for d in early:
+        if qend - pd.Timedelta(days=15) <= d <= qend:
+            rows.append(dict(when=f"{ds(d)} 13:00", bj=bj(d, "13:00"), what="美股提前收盘", how="交易时间短、成交更少"))
+    w0 = last[-15] if len(last) >= 15 else last[0]
+    rows.append(dict(when=f"{ds(w0)}–{ds(last[-3])}", bj="对应次日凌晨", what="部分养老金提前分批调",
+                     how="按偏离阈值调的计划可能更早动手，金额分散，不容易看出来"))
+    rows.append(dict(when=f"{ds(last[-2])}、{ds(last[-1])}", bj=f"{bj(last[-2], '16:00')}、{bj(last[-1], '16:00')} 收盘",
+                     what="最集中的两天", how=f"估算{act}约 {abs(est)/1e8:.0f} 亿美元股票（纳指成分股约 {abs(est_ndx)/1e8:.0f} 亿），大量挂在收盘集合竞价"))
+    if m == 12:
+        rows.append(dict(when=f"{ds(last[-1])} 14:00", bj=bj(last[-1], "14:00"), what="债市提前收盘",
+                         how=f"按行业协会惯例年末最后一天债市下午 2 点收盘，{'卖债' if est < 0 else '买债'}那一边要在这之前做完"))
+    rows.append(dict(when=f"{ds(last[-1])} 15:30–16:00", bj=f"{bj(last[-1], '15:30')}–{bj(last[-1], '16:00')[-5:]}",
+                     what="最关键的半小时", how="2024 年 3 月季末，尾盘半小时流出约 53 亿美元；没有消息却突然拉升或砸盘，多半是这笔钱"))
+    rows.append(dict(when=f"{ds(nxt[0])}–{ds(nxt[2])}", bj="对应次日凌晨", what="新季度前三个交易日",
+                     how="部分计划延迟调仓，加上新季度新资金；季末托起来的价格如果马上回落，说明只是资金推动"))
+    import re
+
+    def key(r):
+        mo, dd = map(int, re.match(r"(\d+)/(\d+)", r["when"]).groups())
+        y = qend.year + (1 if mo < qend.month - 2 else 0)
+        hm = re.search(r"(\d\d):(\d\d)", r["when"])
+        return (y, mo, dd, hm.group(0) if hm else "00:00")
+    return sorted(rows, key=key)
+
+
+def pension_detail(z, p, k, ndx_share):
+    """当前季度的明细：买卖多少、按类型拆分、买哪些股票、卖哪些债券、情景、时间表。"""
+    zl = z.iloc[-1]
+    cur = p.iloc[-1]
+    est, est_ndx = cur.est, cur.est_ndx
+    act_s = "买入" if est < 0 else "卖出"; act_b = "卖出" if est < 0 else "买入"
+    amt = abs(est)
+    # 按养老金类型拆：各类的“满额调仓”与 E·B/(E+B) 成正比
+    E_p, B_p = zl.private_equity, zl.private_debt
+    E_s = zl.sl_equity + zl.fed_equity; B_s = zl.pension_debt - zl.private_debt
+    t_p, t_s = E_p * B_p / (E_p + B_p), E_s * B_s / (E_s + B_s)
+    sub = [dict(g="企业（私人）养老金", eq=E_p / 1e12, debt=B_p / 1e12, w=E_p / (E_p + B_p), share=t_p / (t_p + t_s), amt=amt * t_p / (t_p + t_s) / 1e8,
+                note="很多已做“负债匹配”，债券多为长期国债和长期公司债"),
+           dict(g="州、地方和联邦政府养老金", eq=E_s / 1e12, debt=B_s / 1e12, w=E_s / (E_s + B_s), share=t_s / (t_s + t_p), amt=amt * t_s / (t_p + t_s) / 1e8,
+                note="股票比例更高，债券更接近综合债券指数")]
+    # 股票：纳指部分按美国养老金 13F 持仓比例分到个股
+    wp = os.path.join(FL, "pension_ndx_weights.csv")
+    stocks, w_period, n_filers = [], None, None
+    if os.path.exists(wp):
+        w = pd.read_csv(wp)
+        w_period, n_filers = str(w.period.iloc[0]), int(w.n_filers.iloc[0])
+        top = w.head(25)
+        for _, x in top.iterrows():
+            b = abs(est_ndx) * x.weight
+            stocks.append(dict(t=x.ticker, name=x["name"], w=x.weight, amt=b / 1e8, adv=x.adv / 1e8 if not pd.isna(x.adv) else None,
+                               pct=b / x.adv if x.adv and not pd.isna(x.adv) else None))
+        rest = w.iloc[25:]
+        stocks.append(dict(t="其他", name=f"其余 {len(rest)} 只纳指成分股", w=rest.weight.sum(), amt=abs(est_ndx) * rest.weight.sum() / 1e8, adv=None, pct=None))
+    # 债券：按养老金债券持仓的种类比例
+    other = zl.pension_debt - zl.debt_tsy - zl.debt_agency - zl.debt_corp
+    bonds = [dict(g="美国国债", v=zl.debt_tsy, how="企业养老金多为 10 年以上长期国债（含本金分离债）；公共养老金多为中期国债。很多大机构先用国债期货快速调整，再慢慢换现货"),
+             dict(g="机构债和抵押贷款支持证券（MBS）", v=zl.debt_agency, how="主要是房利美、房地美、吉利美发行的 MBS，多在公共养老金的综合债券组合里"),
+             dict(g="公司债和外国债", v=zl.debt_corp, how="以投资级公司债为主，企业养老金偏长期限（10 年以上）"),
+             dict(g="其他（市政债等）", v=other, how="占比很小")]
+    tb = sum(x["v"] for x in bonds)
+    for x in bonds:
+        x["share"] = x["v"] / tb; x["amt"] = amt * x["v"] / tb / 1e8; x["hold"] = x.pop("v") / 1e12
+    # 情景：离季末还有一段时间，股市再涨跌会怎样
+    scen = []
+    for mv in [-0.10, -0.05, -0.03, 0.0, 0.03, 0.05, 0.10]:
+        rs2 = (1 + cur.rs) * (1 + mv) - 1
+        full2 = cur.full_E0 * (1 + rs2) - cur.w0 * (cur.full_E0 * (1 + rs2) + cur.full_B0 * (1 + cur.rb))
+        e2 = full2 * k
+        scen.append(dict(mv=mv, rs=rs2, gap=rs2 - cur.rb, est=-e2 / 1e8, est_ndx=-e2 * ndx_share / 1e8))
+    qend = pd.Timestamp(P_QEND(cur))
+    return dict(q=cur.label, rs=cur.rs, rb=cur.rb, gap=cur.rs - cur.rb, est=est / 1e8, est_ndx=est_ndx / 1e8, act_s=act_s, act_b=act_b,
+                stock_amt=amt / 1e8, bond_amt=amt / 1e8, ndx_amt=abs(est_ndx) / 1e8, other_amt=(amt - abs(est_ndx)) / 1e8,
+                ndx_share=ndx_share, k=k, z_asof=f"{z.index[-1].year}Q{z.index[-1].quarter}", subs=sub, stocks=stocks, w_period=w_period,
+                n_filers=n_filers, bonds=bonds, scen=scen, timeline=quarter_timeline(qend, est, est_ndx))
+
+
+def P_QEND(row):
+    y, q = int(row.label[:4]), int(row.label[-1])
+    return pd.Timestamp(y, q * 3, 1) + pd.offsets.MonthEnd(0)
+
+
 # ---------------------------------------------------------------- 1 养老金
 def pension():
     z = pd.read_csv(os.path.join(FL, "z1_pension.csv"))
@@ -133,7 +258,7 @@ def pension():
         w0 = E0 / (E0 + B0)
         E1, B1 = E0 * (1 + rs), B0 * (1 + rb)
         full = E1 - w0 * (E1 + B1)  # 正 = 要卖股票
-        rows.append(dict(q=q, label=f"{q.year}Q{q.quarter}", rs=rs, rb=rb, w0=w0, full=full, partial=q > ASOF))
+        rows.append(dict(q=q, label=f"{q.year}Q{q.quarter}", rs=rs, rb=rb, w0=w0, full=full, full_E0=E0, full_B0=B0, partial=q > ASOF))
     p = pd.DataFrame(rows).set_index("q")
     # 用高盛公开估算校准“实际参与比例”（不是每家都满额、按季调仓）
     gs = {"2024Q1": 32e9, "2025Q2": 28e9, "2026Q3": 22e9}  # 2026Q3 取季度部分（另有月度 110 亿）
@@ -184,6 +309,7 @@ def pension():
         cs = CASES.get(x.label, {})
         crash.append(dict(q=x.label, rs=x.rs, ndx_q=qr, est=yi(x.est), est_ndx=yi(x.est_ndx), last2=x.ret_last2, next3=x.ret_next3,
                           expo=ss.expo[d5[1]], cta=ss.cta[d5[1]], what=cs.get("what", ""), why=cs.get("why", "暂无文字分析。"), days=days))
+    detail = pension_detail(z, p, k, ndx_share)
     inst_f = inst.dropna(subset=["flow_pct"])[["flow_pct", "ret"]].reset_index()
     corr13 = float(inst_f["flow_pct"].corr(inst_f["ret"])) if len(inst_f) > 4 else None
     zl = z.iloc[-1]
@@ -210,7 +336,7 @@ def pension():
                  pen_share=zl.pension_equity / mkt_cap)
     gs_tab = [dict(q=k2, gs=v / 1e8, full=yi(pl.loc[k2, "full"]) if k2 in pl.index else None) for k2, v in gs.items()]
     out = dict(asof=ASOF, concl=[c for c in concl if c], sizes=sizes, comp=comp, hist=hist, k=k, gs=gs_tab, events=ev,
-               bull=bull, crash=crash, inst13f=dict(rows=inst_f.to_dict("records"), corr=corr13),
+               bull=bull, crash=crash, detail=detail, inst13f=dict(rows=inst_f.to_dict("records"), corr=corr13),
                current=dict(q=cur.label, rs=cur.rs, rb=cur.rb, est=yi(cur.est), est_ndx=yi(cur.est_ndx), impact=cur.impact,
                             qend=str((ASOF + pd.offsets.QuarterEnd(0)).date())))
     dump("pension", out)
