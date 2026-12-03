@@ -57,10 +57,6 @@
   <div class="tbl" id="dtime"></div>
 
   <h2>估算方法</h2>
-  <h3>美国养老金有多少钱</h3>
-  <div class="tbl" id="sizes"></div>
-  <div class="chart" id="comp"></div>
-  <p class="note">美联储资金流量表（Z.1），季度末市值，万亿美元。“基金份额”主要是员工自选的 401(k) 等计划持有的共同基金，一般不做季末机械调仓。</p>
   <h3>怎么算季末要调多少</h3>
   <ol>
     <li>取上季末养老金的股票和债券金额（美联储 Z.1，最新一期还没出时按行情推算）。</li>
@@ -135,24 +131,6 @@ getJSON("pension").then((d) => {
   $("dnote").textContent = `说明：总金额 = 满额调仓 × 参与比例 ${F.pct(D.k, 0)}（用高盛三次公开估算校准）；个股拆分按现有持仓比例推算，不是实际交易记录。` +
     `不少大型养老金会先用股指期货（标普 500、纳指 100 期货）和国债期货快速调整，再慢慢换成现货，所以一部分买卖会先出现在期货市场。`;
   table("dtime", [["时间（纽约）", "when"], ["北京时间", "bj"], ["事件", "what", null, { cls: "l" }], ["会发生什么", "how", null, { cls: "l" }]], D.timeline);
-  const s = d.sizes;
-  table("sizes", [["项目", "k", null, { cls: "l" }], ["金额（万亿美元）", "v", (v) => F.num(v, 1)], ["说明", "n", null, { cls: "l" }]], [
-    { k: "养老金资产合计", v: s.total, n: `${s.asof}，含企业、州和地方政府、联邦` },
-    { k: "　企业（私人）养老金", v: s.private, n: "" },
-    { k: "　州和地方政府养老金", v: s.state, n: "" },
-    { k: "　联邦政府养老金", v: s.federal, n: "" },
-    { k: "直接持有的股票", v: s.equity, n: `占全美股票市值 ${F.pct(s.pen_share)}` },
-    { k: "　其中纳指成分股（估算）", v: s.ndx_equity, n: `按 13F 养老及机构类持仓的纳指占比 ${F.pct(s.ndx_share)}` },
-    { k: "共同基金份额", v: s.funds, n: "多为 401(k) 等员工自选" },
-    { k: "债券", v: s.debt, n: "" },
-  ]);
-  chart("comp", (T) => ({
-    tooltip: tip(T, { valueFormatter: (v) => F.num(v, 1) + " 万亿" }), legend: legend(T),
-    grid: { left: 46, right: 16, top: 34, bottom: 30 },
-    xAxis: ax(T, { type: "category", data: d.comp.map((x) => x.q), splitLine: { show: false } }), yAxis: ax(T, { type: "value" }),
-    series: [["equity", "直接持股", T.s1], ["funds", "基金份额", T.s4], ["debt", "债券", T.s2], ["other", "其他", T.ink3]].map(([k, n, col]) => ({
-      type: "line", name: n, stack: "a", data: d.comp.map((x) => x[k]), showSymbol: false, areaStyle: { color: col, opacity: 0.55 }, lineStyle: { width: 0.8, color: col }, itemStyle: { color: col } })),
-  }));
   const h = d.hist.filter((x) => x.q >= "2010");
   chart("est", (T) => ({
     tooltip: tip(T, { formatter: (p) => { const x = h[p[0].dataIndex]; return `${x.q}${x.partial ? "（进行中）" : ""}<br>股票 ${F.spct(x.rs)}，债券 ${F.spct(x.rb)}<br>估算${x.est > 0 ? "卖出" : "买入"} ${F.num(Math.abs(x.est))} 亿美元<br>其中纳指成分股 ${F.num(Math.abs(x.est_ndx))} 亿`; } }),
