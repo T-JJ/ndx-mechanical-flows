@@ -603,7 +603,9 @@ def quant():
                  f"现在近一个月波动 {last.rv21:.0%}，模型仓位 {e0:.0%}。"
                  f"<b>什么时候明显：</b>单日仓位变化超过 5 个百分点（2000 年以来约 {share_big:.0%} 的交易日）。{dn_txt}{up_txt}"
                  f"<b>影响：</b>市场平静了一段时间后突然大跌，它卖得最集中，会放大下跌；波动回落时则是缓慢、持续的买盘。")
-    out = dict(asof=ASOF, lead=lead, concl=concl, chart=chart, scen=scen_tab, cuts=cut_tab, target=TARGET, calm=calm_tab[-15:],
+    keys = dict(zg=(o.zero_gamma * ratio) if not pd.isna(o.zero_gamma) else None, cw=o.call_wall * ratio,
+                down=downs[0][0] if downs else None, up=ups[0][0] if ups else None, lev_m=mth, close=C)
+    out = dict(asof=ASOF, lead=lead, keys=keys, concl=concl, chart=chart, scen=scen_tab, cuts=cut_tab, target=TARGET, calm=calm_tab[-15:],
                calm_stat=dict(n=len(calm_tab), f5=float(np.nanmean([x["f5"] for x in calm_tab])) if calm_tab else None),
                now=dict(close=last.close, rv21=last.rv21, expo=last.expo, cta=last.cta, ma200=last.ma200, ma50=last.ma50, n_long=n_long),
                levels=levels, hz=hz_tab, future=fut, brk=brk_tab,
@@ -879,14 +881,24 @@ def home(P, Q, B, F):
     b_dir = 1 if B["window"]["now"] >= 0.6 else -1 if B["window"]["now"] <= 0.3 else 0
     lc = [x for x in F["rows"] if x.get("cash_pct") is not None]
     f_dir = (-1 if lc[-1]["cash_pct"] <= 4.0 else 1 if lc[-1]["cash_pct"] >= 5.0 else 0) if lc else 0
+    D = P["detail"]
+    pen_txt = (f"本季到 {ASOF:%m/%d}，股票 {c['rs'] if 'rs' in c else D['rs']:+.1%}、债券 {D['rb']:+.1%}，季末估算要{'买' if c['est'] < 0 else '卖'}约 {abs(c['est']):.0f} 亿美元股票"
+               f"（纳指成分股约 {abs(c['est_ndx']):.0f} 亿），约占季末两天纳指成分股成交的 {D['share2']:.1%}，{impact_word(D['share2'], c['est'] < 0)}。")
+    K = Q["keys"]
+    qk = []
+    if K["zg"]: qk.append(f"做市商分界点 {K['zg']:,.0f}（在它下方放大波动）")
+    if K["down"]: qk.append(f"CTA 下方止损线 {K['down']:,.0f}")
+    if K["up"]: qk.append(f"CTA 上方翻多线 {K['up']:,.0f}")
+    qk.append(f"杠杆 ETF 单日涨跌超过 {K['lev_m']:.1%} 才明显")
+    q_txt = Q["lead"] + "关注点位：" + "；".join(qk) + "。"
     cards = [
-        dict(part="pension", title="养老金再平衡", dir=pen_dir, text=P["concl"][1],
+        dict(part="pension", title="养老金再平衡", dir=pen_dir, text=pen_txt,
              key=f"{abs(c['est']):.0f} 亿美元", key_l=f"本季末估算{'卖出' if c['est'] > 0 else '买入'}"),
-        dict(part="quant", title="量化与做市商", dir=q_dir, text=Q["lead"] + Q["concl"][0],
-             key=f"{Q['lev']['per1']:.0f} 亿美元", key_l="纳指每涨跌 1%，杠杆 ETF 收盘调仓"),
-        dict(part="buyback", title="公司回购", dir=b_dir, text=B["concl"][-1] + B["concl"][0],
+        dict(part="quant", title="量化与做市商", dir=q_dir, text=q_txt,
+             key=f"{K['zg']:,.0f}" if K["zg"] else "—", key_l="做市商 Gamma 分界点（纳指）"),
+        dict(part="buyback", title="公司回购", dir=b_dir, text=B["concl"][-1],
              key=f"{B['window']['now']:.0%}", key_l="回购处于开窗期的比例"),
-        dict(part="fms", title="主动基金配置", dir=f_dir, text="".join(F["concl"][:2]),
+        dict(part="fms", title="主动基金配置", dir=f_dir, text="".join(F["concl"][:2]) + F["cftc"]["reads"][0]["k"] + "：" + F["cftc"]["reads"][0]["v"],
              key=(f"{lc[-1]['cash_pct']:.1f}%" if lc else "—"), key_l="基金经理现金比例"),
     ]
     start = ASOF - pd.DateOffset(years=1)
