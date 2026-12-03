@@ -11,7 +11,8 @@ function nav() {
 }
 
 async function getJSON(name) {
-  const r = await fetch(`data/${name}.json?v=${Date.now() >> 22}`);
+  // 每次都取最新数据，避免浏览器拿到旧缓存，和新网页对不上
+  const r = await fetch(`data/${name}.json?v=${Date.now()}`, { cache: "no-store" });
   return r.json();
 }
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>养老金再平衡</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 <script src="../echarts.min.js"></script>
 </head>
 <body>
@@ -34,19 +34,17 @@
   <p id="dbondn"></p>
   <div class="tbl" id="dbond"></div>
   <p class="note" id="dnote"></p>
-  <h3>调仓时间表</h3>
+
+  <h2>调仓时间表</h2>
   <p class="note">美股时间按纽约时间，北京时间已换算（冬令时差 13 小时，夏令时差 12 小时）。</p>
   <div class="tbl" id="dtime"></div>
 
-  <h2>美国养老金有多少钱</h2>
+  <h2>估算方法</h2>
+  <h3>美国养老金有多少钱</h3>
   <div class="tbl" id="sizes"></div>
   <div class="chart" id="comp"></div>
   <p class="note">美联储资金流量表（Z.1），季度末市值，万亿美元。“基金份额”主要是员工自选的 401(k) 等计划持有的共同基金，一般不做季末机械调仓。</p>
-
-  <h2>每个季末要调多少</h2>
-  <div class="chart" id="est"></div>
-  <p class="note">向上 = 季末要买股票，向下 = 要卖股票（亿美元）。最右边一根是本季到今天为止的估算，季末前还会变。</p>
-  <h3>计算方法</h3>
+  <h3>怎么算季末要调多少</h3>
   <ol>
     <li>取上季末养老金的股票和债券金额（美联储 Z.1，最新一期还没出时按行情推算）。</li>
     <li>按本季标普 500 和美国综合债券指数（AGG）的涨跌，算出季末两者的新金额。</li>
@@ -55,23 +53,25 @@
   </ol>
   <div class="tbl" id="gs"></div>
   <p id="k" class="note"></p>
-  <p>纳指部分 = 估算金额 × 养老及机构类持仓中纳指成分股的占比（来自 13F，见下）。</p>
+  <p>纳指部分 = 估算金额 × 养老及机构类持仓中纳指成分股的占比（来自 13F）。</p>
+  <h3>历年每个季末的估算</h3>
+  <div class="chart" id="est"></div>
+  <p class="note">向上 = 季末要买股票，向下 = 要卖股票（亿美元）。最右边一根是本季到今天为止的估算，季末前还会变。</p>
 
-  <h2>牛市和熊市里它怎么做</h2>
+  <h2>历史上对行情有多大影响</h2>
+  <h3>牛市和熊市里它怎么做</h3>
   <div class="tbl" id="bull"></div>
   <p>股市大涨的季度，养老金季末平均要卖股票；大跌的季度平均要买。方向上是“削峰填谷”。</p>
-  <p>但表里大跌那一行有个反常：养老金在买，季末最后两天纳指平均反而跌了。下面把这几个季度逐个拆开看。</p>
-
+  <h3>会不会让纳指走势更平滑</h3>
+  <p id="smooth"></p>
+  <div class="tbl" id="events"></div>
+  <p class="note">“最后两天”= 季末前两个交易日的纳指涨跌；“新季度前三天”= 新季度前三个交易日。2004 年至今。</p>
   <h3>大跌季度逐个看：养老金在买，纳指为什么还跌</h3>
+  <p>上面“牛市和熊市”表里大跌那一行有个反常：养老金在买，季末最后两天纳指平均反而跌了。下面把这几个季度逐个拆开看。</p>
   <div class="tbl" id="crash"></div>
   <p class="note">“季末仓位”是季末当天波动率控制模型的股票仓位，越低说明量化资金卖得越干净；“CTA”是四个周期趋势信号的平均（−1 全空，+1 全多）。</p>
   <div class="concl" id="crashsum"></div>
   <div id="cases"></div>
-  <h3>会不会让纳指走势更平滑？</h3>
-  <p id="smooth"></p>
-  <div class="tbl" id="events"></div>
-  <p class="note">“最后两天”= 季末前两个交易日的纳指涨跌；“之后三天”= 新季度前三个交易日。2004 年至今。</p>
-
   <h3>13F 看到的真实动作：养老及机构类投资者</h3>
   <div class="chart short" id="inst"></div>
   <p class="note" id="instn"></p>
@@ -81,7 +81,7 @@
   <details><summary>养老金资产构成（季度，万亿美元）</summary><div class="tbl" id="compt"></div></details>
   <p class="muted">来源：美联储 Z.1（FRED 序列 BOGZ1LM593064105Q 等）、Yahoo Finance（^GSPC、AGG、^NDX）、SEC 13F、高盛估算（Reuters、华尔街见闻报道）。</p>
 </div>
-<script src="common.js"></script>
+<script src="common.js?v=3"></script>
 <script>
 getJSON("pension").then((d) => {
   $("asof").textContent = asofLine(d.asof);

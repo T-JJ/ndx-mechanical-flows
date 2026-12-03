@@ -319,8 +319,6 @@ def pension():
         f"美国养老金约 {zl['pension_total']/1e12:.1f} 万亿美元，直接持股 {zl['pension_equity']/1e12:.1f} 万亿，其中纳指成分股约 {zl['pension_equity']*ndx_share/1e12:.1f} 万亿。",
         f"本季到 {ASOF:%m/%d}，股票 {cur.rs:+.1%}、债券 {cur.rb:+.1%}，估算季末要{'卖' if cur.est > 0 else '买'}约 {abs(cur.est)/1e8:.0f} 亿美元股票，纳指成分股约 {abs(cur.est_ndx)/1e8:.0f} 亿。",
         f"这只相当于纳指成分股两天成交额的 {abs(cur.impact):.1%}，影响季末尾盘，改变不了趋势。" if not pd.isna(cur.impact) else "",
-        f"牛市卖、熊市买，方向上是“削峰填谷”；但每季金额平均只占美股市值的 {abs(done.est).mean()/mkt_cap:.2%}，平滑作用很小。",
-        f"2004 年以来，估算要卖股票的季末，最后两天纳指平均 {sell.ret_last2.mean():+.2%}，和平时（{base2:+.2%}）几乎一样，看不出明显压价。",
     ]
     hist = [dict(q=x.label, rs=x.rs, rb=x.rb, w0=x.w0, full=yi(x.full), est=yi(x.est), est_ndx=yi(x.est_ndx),
                  impact=x.impact, last2=x.ret_last2, next3=x.ret_next3, partial=bool(x.partial))
