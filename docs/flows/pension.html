@@ -83,17 +83,19 @@ getJSON("pension").then((d) => {
   concl("concl", d.concl);
   const D = d.detail;
   const pc = (v) => F.pct(v, 1);
-  $("dstockn").textContent = `按 ${D.n_filers} 家在 13F 申报的美国公共养老金（加州公务员、纽约州共同退休基金、德州教师等）${D.w_period} 的纳指持仓比例分摊。` +
-    `养老金大多按市值配置，所以买得多的就是权重最大的那几只。“占一天成交”越小，对股价影响越小。`;
-  table("dstock", [["股票", "t"], ["名称", "name", null, { cls: "l" }], ["占养老金纳指持仓", "w", (v) => F.pct(v, 1)], [`估算${D.act_s}（亿美元）`, "amt", (v) => F.num(v, 1)],
-    ["近 20 天日均成交（亿美元）", "adv", (v) => F.num(v)], ["占一天成交", "pct", (v) => F.pct(v, 1)]], D.stocks);
+  $("dstockn").textContent = `按 ${D.n_filers} 家在 13F 申报的美国公共养老金（加州公务员、纽约州共同退休基金、德州教师等）${D.w_period} 的纳指持仓比例分摊。` +
+
+    `养老金大多按市值配置，所以买得多的就是权重最大的那几只。“占一天成交”越小，对股价影响越小。`;
+
+  table("dstock", [["股票", "t"], ["名称", "name", null, { cls: "l" }], ["占养老金纳指持仓", "w", (v) => F.pct(v, 1)], [`估算${D.act_s}（亿美元）`, "amt", (v) => F.num(v, 1)],
+
+    ["近 20 天日均成交（亿美元）", "adv", (v) => F.num(v)], ["占一天成交", "pct", (v) => F.pct(v, 1)]], D.stocks);
+
   const st = D.stocks.filter((x) => x.t !== "其他" && isNum(x.pct));
   const hiP = st.slice().sort((a, b) => b.pct - a.pct).slice(0, 5), loP = st.slice().sort((a, b) => a.pct - b.pct).slice(0, 3);
   concl("dstockana", [
-    `金额确实集中在权重股：前 10 只占纳指部分的 ${F.pct(D.top10, 0)}，英伟达、苹果、微软三只就占约三成。`,
-    `但权重股的成交也最大，按“占一天成交”看，各股大多在 1%~5% 之间，<b>并不是权重越大，股价受的影响越大</b>。`,
+    `对个股的影响集中在权重股：前 10 只占纳指部分的 ${F.pct(D.top10, 0)}，英伟达、苹果、微软三只就占约三成。`,
     `受影响相对大的是“权重高、但成交相对少”的股票：${hiP.map((x) => `${x.t}（${pc(x.pct)}）`).join("、")}；成交特别活跃的 ${loP.map((x) => `${x.t}（${pc(x.pct)}）`).join("、")} 影响最小。`,
-    `如果季末买盘放大几倍，每只股票的比例同步放大，排序不变：先感觉到的还是上面这几只。`,
   ]);
   $("dbondn").textContent = `按养老金现有债券的种类比例分摊（美联储 Z.1，${D.z_asof}）。合计${D.act_b}约 ${F.num(D.bond_amt)} 亿美元。`;
   table("dbond", [["债券种类", "g", null, { cls: "l" }], ["养老金持有（万亿美元）", "hold", (v) => F.num(v, 2)], ["占比", "share", (v) => F.pct(v, 0)],
