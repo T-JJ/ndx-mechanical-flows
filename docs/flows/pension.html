@@ -72,15 +72,8 @@
   <p class="note">向上 = 季末要买股票，向下 = 要卖股票（亿美元）。最右边一根是本季到今天为止的估算，季末前还会变。</p>
 
   <h2>历史上对行情有多大影响</h2>
-  <h3>牛市和熊市里它怎么做</h3>
-  <div class="tbl" id="bull"></div>
-  <p>股市大涨的季度，养老金季末平均要卖股票；大跌的季度平均要买。方向上是“削峰填谷”。</p>
-  <h3>会不会让纳指走势更平滑</h3>
-  <p id="smooth"></p>
-  <div class="tbl" id="events"></div>
-  <p class="note">“最后两天”= 季末前两个交易日的纳指涨跌；“新季度前三天”= 新季度前三个交易日。2004 年至今。</p>
   <h3>大跌季度逐个看：养老金在买，纳指为什么还跌</h3>
-  <p>上面“牛市和熊市”表里大跌那一行有个反常：养老金在买，季末最后两天纳指平均反而跌了。下面把这几个季度逐个拆开看。</p>
+  <p id="crashintro"></p>
   <div class="tbl" id="crash"></div>
   <p class="note">“季末仓位”是季末当天波动率控制模型的股票仓位，越低说明量化资金卖得越干净；“CTA”是四个周期趋势信号的平均（−1 全空，+1 全多）。</p>
   <div class="concl" id="crashsum"></div>
@@ -141,8 +134,10 @@ getJSON("pension").then((d) => {
   }));
   table("gs", [["季度", "q"], ["高盛估算卖出（亿美元）", "gs", (v) => F.num(v)], ["本站满额调仓（亿美元）", "full", (v) => F.num(v)], ["比例", (r) => r.gs / r.full, (v) => F.pct(v, 0)]], d.gs);
   $("k").textContent = `取中位数：实际参与比例约 ${F.pct(d.k, 0)}。也就是说，满额调仓的金额里大约只有 ${F.pct(d.k, 0)} 真的会在季末成交。`;
-  table("bull", [["当季股市", "g", null, { cls: "l" }], ["季度数", "n"], ["季末平均调仓（亿美元，正=卖）", "est", (v) => F.snum(v)], ["最后两天纳指平均", "last2", (v) => F.spct(v, 2), { color: true }]], d.bull);
+
   const K = d.crash;
+  const big = d.bull[d.bull.length - 1];
+  $("crashintro").textContent = `股市当季跌超 8% 的季度共 ${big.n} 个，养老金季末平均要买约 ${F.num(Math.abs(big.est))} 亿美元股票，但季末最后两天纳指平均反而 ${F.spct(big.last2, 2)}。下面把这几个季度逐个拆开看。`;
   table("crash", [["季度", (r) => `<a href="#case-${r.q}">${r.q}</a>`], ["当季标普", "rs", (v) => F.spct(v), { color: true }], ["当季纳指", "ndx_q", (v) => F.spct(v), { color: true }],
     ["估算养老金买入（亿美元）", "est", (v) => F.num(Math.abs(v))], ["最后两天纳指", "last2", (v) => F.spct(v), { color: true }], ["新季度前三天", "next3", (v) => F.spct(v), { color: true }],
     ["季末仓位", "expo", (v) => F.pct(v, 0)], ["CTA", "cta", (v) => (isNum(v) ? (v > 0 ? "+" : "") + v.toFixed(1) : "—")], ["当时发生了什么", "what", null, { cls: "l" }]], K);
@@ -161,12 +156,8 @@ getJSON("pension").then((d) => {
   K.forEach((c) => table(`cd-${c.q}`, [["日期", "date"], ["", "tag"], ["纳指", "ret", (v) => F.spct(v, 2), { color: true }], ["VXN 波动率指数", "vxn", (v) => F.num(v, 1)],
     ["波动率控制仓位", "expo", (v) => F.pct(v, 0)], ["仓位变化", "d_expo", (v) => F.pp(v, 1), { color: true }], ["CTA", "cta", (v) => (isNum(v) ? v.toFixed(1) : "—")],
     ["杠杆 ETF 调仓（亿美元）", "lev", (v) => F.snum(v, 1), { color: true }]], c.days));
-  const ev = d.events;
-  $("smooth").textContent = `方向上会，但力度很小。养老金每季调仓只占美股市值的万分之一左右，和每天几千亿美元的成交比起来很小。` +
-    `历史上，估算要卖股票的季末，最后两天纳指平均 ${F.spct(ev[1].last2, 2)}；要买股票的季末平均 ${F.spct(ev[2].last2, 2)}；` +
-    `任意两天的平均是 ${F.spct(ev[0].last2, 2)}。差别不大，说明这笔钱主要影响尾盘几十分钟的价格，不改变季度走势。`;
-  table("events", [["分组", "g", null, { cls: "l" }], ["季度数", "n", F.raw], ["最后两天纳指", "last2", (v) => F.spct(v, 2), { color: true }],
-    ["上涨的比例", "up", (v) => F.pct(v, 0)], ["新季度前三天", "next3", (v) => F.spct(v, 2), { color: true }]], ev);
+
+
   const I = d.inst13f.rows;
   chart("inst", (T) => ({
     tooltip: tip(T, { valueFormatter: (v) => F.spct(v, 1) }), legend: legend(T),
