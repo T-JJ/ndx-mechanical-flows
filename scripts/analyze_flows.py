@@ -647,7 +647,7 @@ def quant():
     keys = dict(zg=(o.zero_gamma * ratio) if not pd.isna(o.zero_gamma) else None, cw=o.call_wall * ratio,
                 down=downs[0][0] if downs else None, up=ups[0][0] if ups else None, lev_m=mth, close=C,
                 downs=[t[0] for t in downs[:2]], ups=[t[0] for t in ups[:2]],
-                vc_dn=dn, vc_e0=e0, vc_date=(str(qd[j1].date()) if j1 is not None else None), vc_back=(path[j1] if j1 is not None else None))
+                vc_up=up_txt.replace('往上：', '', 1), vc_dn=dn, vc_e0=e0, vc_date=(str(qd[j1].date()) if j1 is not None else None), vc_back=(path[j1] if j1 is not None else None))
     out = dict(asof=ASOF, lead=lead, keys=keys, concl=concl, chart=chart, scen=scen_tab, cuts=cut_tab, target=TARGET, calm=calm_tab[-15:],
                calm_stat=dict(n=len(calm_tab), f5=float(np.nanmean([x["f5"] for x in calm_tab])) if calm_tab else None),
                now=dict(close=last.close, rv21=last.rv21, expo=last.expo, cta=last.cta, ma200=last.ma200, ma50=last.ma50, n_long=n_long),
@@ -905,13 +905,21 @@ def fms():
         short_fms = (f"科技超配降到 {t0.tech_net_ow:.0f}%（上月 {tprev.tech_net_ow.iloc[-1]:.0f}%），" if dt <= -10 else f"科技净超配 {t0.tech_net_ow:.0f}%，") + \
                     (f"但现金只有 {lm.cash_pct:.1f}%，偏低：是换股不是撤离，仓位还偏满。" if lowq < 0.3 else
                      f"现金 {lm.cash_pct:.1f}%，偏高：大家在撤，反着看偏正面。" if lowq > 0.7 else f"现金 {lm.cash_pct:.1f}%，居中。")
+        home_fms = tch
+        if lowq < 0.3:
+            home_fms += (f"，但现金 {lm.cash_pct:.1f}% 仍然偏低。说明基金经理是把科技换成了别的股票，并没有把股票卖成现金。" if dt <= -10 else
+                         f"，现金 {lm.cash_pct:.1f}% 偏低，仓位偏满。") + "现金方面能够起到的支撑不强。"
+        elif lowq > 0.7:
+            home_fms += f"，现金 {lm.cash_pct:.1f}% 偏高，说明大家在撤。现金较多，之后买回的支撑较强。"
+        else:
+            home_fms += f"，现金 {lm.cash_pct:.1f}% 处在中间水平，现金方面的支撑一般。"
     if cash_g[0]["n"] and cash_g[2]["n"]:
         concl.append(f"历史上现金 ≤4% 时，之后 3 个月纳指平均 {cash_g[0]['f3']:+.1%}；现金 >5% 时平均 {cash_g[2]['f3']:+.1%}。")
     concl.append(f"每周更新的期货数据：资产管理人纳指期货净多占持仓 {cft['now']:.0f}%，高于 2015 年以来 {cft['pct']:.0%} 的时间。")
     rows = m.drop(columns=["f1", "f3"]).astype(object).where(m.drop(columns=["f1", "f3"]).notna(), None).to_dict("records")
     for rr_, (_, x) in zip(rows, m.iterrows()):
         rr_["f1"] = None if pd.isna(x.f1) else x.f1; rr_["f3"] = None if pd.isna(x.f3) else x.f3
-    out = dict(asof=ASOF, concl=concl, short=locals().get("short_fms"), rows=rows, cash_g=cash_g, tech_g=tech_g, chart=chart, cftc=cft,
+    out = dict(asof=ASOF, concl=concl, short=locals().get("short_fms"), home=locals().get("home_fms"), rows=rows, cash_g=cash_g, tech_g=tech_g, chart=chart, cftc=cft,
                n=len(m), first=first, last=m.month.iloc[-1] if len(m) else None)
     dump("fms", out)
     return out
@@ -969,31 +977,44 @@ def home(P, Q, B, F):
     zero = next((x for x in N if x.get("kind") == "zero"), {})
     tl = next((x for x in D["timeline"] if x["what"] == "最关键的半小时"), None)
     C = K["close"]
-    pp = [f"季末估算{'买' if c['est'] < 0 else '卖'}约 {abs(c['est']):.0f} 亿美元股票（纳指成分股约 {abs(c['est_ndx']):.0f} 亿），只占季末两天成交的 {D['share2']:.1%}，{impact_word(D['share2'], c['est'] < 0)}。"]
+    up3 = next((x for x in N if x.get("kind") == "up3"), {})
+    qe = pd.Timestamp(P["current"]["qend"])
+    t = ""
     if n3.get("smv") is not None:
-        pp.append(f"股市再跌约 {abs(n3['smv']):.0%}（纳指约 {C*(1+n3['smv']):,.0f}）季末尾盘才看得出托底" + (f"；反弹约 {zero['smv']:.0%} 以上就不用调。" if zero.get("smv") is not None else "。"))
-    if tl: pp.append(f"关键时间：{tl['when']}（北京时间 {tl['bj']}）。")
+        t = f"股市要在现在基础上再跌约 {abs(n3['smv']):.0%}（纳指 {C*(1+n3['smv']):,.0f}），{qe.month} 月末的尾盘才会有明显的影响。"
+    else:
+        t = f"本季末养老金调仓{impact_word(D['share2'], c['est'] < 0)}。"
+    if zero.get("smv") is not None:
+        t += f"股市如果反弹约 {zero['smv']:.0%} 以上，养老金就不用调"
+        t += (f"；反弹约 {up3['smv']:.0%} 以上会转为卖股票，季末尾盘承压。" if up3.get("smv") is not None else "。")
+    pp = [t]
     qp = []
-    if K["zg"]: qp.append(f"做市商分界点 {K['zg']:,.0f}：在它下方放大波动，站上后压低波动" + (f"；上方阻力 {K['cw']:,.0f}。" if K["cw"] > C else "。"))
+    if K["zg"]:
+        qp.append(f"（1）做市商：纳指 {K['zg']:,.0f} 下方，放大波动；{K['zg']:,.0f} 以上压低波动。" + (f"上方阻力：纳指 {K['cw']:,.0f} 附近。" if K["cw"] > C else ""))
     if K["downs"] or K["ups"]:
-        qp.append("CTA：" + ("止损线 " + "、".join(f"{x:,.0f}" for x in K["downs"]) if K["downs"] else "") +
-                  ("；" if K["downs"] and K["ups"] else "") + ("翻多线 " + "、".join(f"{x:,.0f}" for x in K["ups"]) if K["ups"] else "") + "。")
-    qp.append(f"杠杆 ETF：单日跌破 {C*(1-K['lev_m']):,.0f} 或涨过 {C*(1+K['lev_m']):,.0f}（±{K['lev_m']:.1%}），尾盘会明显加速。")
-    if K["vc_dn"] is not None:
-        qp.append(f"波动率控制：仓位已降到 {K['vc_e0']:.0%}，单日再跌 {abs(K['vc_dn']):.0%}（{C*(1+K['vc_dn']):,.0f}）才会明显卖"
-                  + (f"；波动回落的话，约 {pd.Timestamp(K['vc_date']):%m/%d} 后转为买盘。" if K["vc_date"] else "。"))
+        def lv(xs): return "，".join(f"{x:,.0f}" for x in xs)
+        qp.append("（2）CTA：" + "；".join(([f"跌破放大{'两' if len(K['downs']) == 2 else '一'}个点位：{lv(K['downs'])}"] if K["downs"] else []) +
+                                         ([f"涨超放大{'两' if len(K['ups']) == 2 else '一'}个点位：{lv(K['ups'])}"] if K["ups"] else [])) + "。")
+    qp.append(f"（3）杠杆ETF：单日跌到 {C*(1-K['lev_m']):,.0f}（−{K['lev_m']:.1%}）以下，或涨到 {C*(1+K['lev_m']):,.0f}（+{K['lev_m']:.1%}）以上时，尾盘跟着同方向加速，收在当天最低或最高附近。")
+    if K.get("vc_up"):
+        qp.append(f"（4）波动率控制：{K['vc_up']}")
+    elif K["vc_dn"] is not None:
+        qp.append(f"（4）波动率控制：仓位 {K['vc_e0']:.0%}，单日再跌 {abs(K['vc_dn']):.0%}（{C*(1+K['vc_dn']):,.0f}）才会明显卖。")
     W = B["window"]; hp, lp = W["perf"][0], W["perf"][1]
-    bp = [f"现在 {W['now']:.0%} 的回购额在开窗期" + (f"；约 {pd.Timestamp(W['next_blk']):%m/%d} 起进入静默期" if W["next_blk"] else "") +
-          (f"，{pd.Timestamp(W['next_open']):%m/%d} 前后恢复。" if W["next_open"] else "。"),
-          f"历史上开窗期纳指年化 {hp['avg']:+.0%}、静默期 {lp['avg']:+.0%}：静默期少了回购托底，涨得更少、波动更大。"]
-    fp = [F.get("short") or F["concl"][0]]
-    rd = F["cftc"]["reads"]
-    fp.append(f"期货机构仓位：净多 {F['cftc']['now']:.0f}%，" + ("下跌中没有减仓，" if rd[0]["k"] == "好的一面" else "在减仓，" if rd[0]["k"] == "需要注意" else "") +
-              ("仓位偏高，之后若转向减仓空间不小。" if len(rd) > 1 and rd[1]["k"] == "风险的一面" else "仓位不高。" if len(rd) > 1 and "偏低" in rd[1]["v"] else "仓位居中。"))
+    def md(x): x = pd.Timestamp(x); return f"{x.month}月{x.day}日"
+    if W["now"] >= 0.5 and W["next_blk"]:
+        bt = f"{md(W['next_blk'])}起，多数公司静默期" + (f"，{md(W['next_open'])}起再次开窗。" if W["next_open"] else "。")
+    elif W["next_open"]:
+        bt = f"现在多数公司在静默期，{md(W['next_open'])}起再次开窗。"
+    else:
+        bt = f"现在 {W['now']:.0%} 的回购额在开窗期。"
+    bt += "开窗期涨得更多、更稳。" if hp["avg"] > lp["avg"] else "开窗期和静默期差别不大。"
+    bp = [bt]
+    fp = [F.get("home") or F.get("short") or F["concl"][0]]
     cards = [
         dict(part="pension", title="养老金再平衡", dir=pen_dir, text=pen_txt, points=pp,
              key=f"{abs(c['est']):.0f} 亿美元", key_l=f"本季末估算{'卖出' if c['est'] > 0 else '买入'}"),
-        dict(part="quant", title="量化与做市商", dir=q_dir, text=q_txt, points=[Q["lead"]] + qp,
+        dict(part="quant", title="量化与做市商", dir=q_dir, text=q_txt, points=qp,
              key=f"{K['zg']:,.0f}" if K["zg"] else "—", key_l="做市商 Gamma 分界点（纳指）"),
         dict(part="buyback", title="公司回购", dir=b_dir, text=B["concl"][-1], points=bp,
              key=f"{B['window']['now']:.0%}", key_l="回购处于开窗期的比例"),
