@@ -35,7 +35,7 @@ getJSON("home").then((d) => {
     const [t, cls] = DIR[String(c.dir)];
     return `<div class="card"><div class="top"><span class="t">${c.title}</span><span class="tag ${cls}">${t}</span></div>
       <div><span class="k">${c.key}</span> <span class="kl">${c.key_l}</span></div>
-      <div class="x">${c.text}</div><a class="go" href="${PART[c.part]}">查看详情 →</a></div>`;
+      <div class="x">${c.points ? `<ul>${c.points.map((x) => `<li>${x}</li>`).join("")}</ul>` : c.text}</div><a class="go" href="${PART[c.part]}">查看详情 →</a></div>`;
   }).join("");
   table("cal", [["时间", "date"], ["事件", "what", null, { cls: "l" }], ["会发生什么", "how", null, { cls: "l" }],
     ["详情", (r) => `<a href="${PART[r.part]}">看分析</a>`]], d.calendar);

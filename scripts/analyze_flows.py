@@ -645,7 +645,9 @@ def quant():
                  f"<b>什么时候明显：</b>单日仓位变化超过 5 个百分点（2000 年以来约 {share_big:.0%} 的交易日）。{dn_txt}{up_txt}"
                  f"<b>影响：</b>市场平静了一段时间后突然大跌，它卖得最集中，会放大下跌；波动回落时则是缓慢、持续的买盘。")
     keys = dict(zg=(o.zero_gamma * ratio) if not pd.isna(o.zero_gamma) else None, cw=o.call_wall * ratio,
-                down=downs[0][0] if downs else None, up=ups[0][0] if ups else None, lev_m=mth, close=C)
+                down=downs[0][0] if downs else None, up=ups[0][0] if ups else None, lev_m=mth, close=C,
+                downs=[t[0] for t in downs[:2]], ups=[t[0] for t in ups[:2]],
+                vc_dn=dn, vc_e0=e0, vc_date=(str(qd[j1].date()) if j1 is not None else None), vc_back=(path[j1] if j1 is not None else None))
     out = dict(asof=ASOF, lead=lead, keys=keys, concl=concl, chart=chart, scen=scen_tab, cuts=cut_tab, target=TARGET, calm=calm_tab[-15:],
                calm_stat=dict(n=len(calm_tab), f5=float(np.nanmean([x["f5"] for x in calm_tab])) if calm_tab else None),
                now=dict(close=last.close, rv21=last.rv21, expo=last.expo, cta=last.cta, ma200=last.ma200, ma50=last.ma50, n_long=n_long),
@@ -817,7 +819,8 @@ def buyback():
                            dates=[str(i.date()) for i in s_chart.index], share=s_chart.round(3).tolist(),
                            ndx=[None if pd.isna(v) else round(v, 0) for v in ndx.reindex(s_chart.index)],
                            perf=perf, month=[dict(m=int(k2), share=v) for k2, v in mo.items()]),
-               companies=comp, n_companies=int(bbq.ticker.nunique()), movers=movers)
+               companies=comp, n_companies=int(bbq.ticker.nunique()), movers=movers,
+               last_blk=[str(x.date()) if x is not None else None for x in last_blk] if last_blk else None)
     dump("buyback", out)
     return out
 
@@ -899,13 +902,16 @@ def fms():
         else:
             body = f"，{csh}处在中间水平。"
         concl.append(tch + body)
+        short_fms = (f"科技超配降到 {t0.tech_net_ow:.0f}%（上月 {tprev.tech_net_ow.iloc[-1]:.0f}%），" if dt <= -10 else f"科技净超配 {t0.tech_net_ow:.0f}%，") + \
+                    (f"但现金只有 {lm.cash_pct:.1f}%，偏低：是换股不是撤离，仓位还偏满。" if lowq < 0.3 else
+                     f"现金 {lm.cash_pct:.1f}%，偏高：大家在撤，反着看偏正面。" if lowq > 0.7 else f"现金 {lm.cash_pct:.1f}%，居中。")
     if cash_g[0]["n"] and cash_g[2]["n"]:
         concl.append(f"历史上现金 ≤4% 时，之后 3 个月纳指平均 {cash_g[0]['f3']:+.1%}；现金 >5% 时平均 {cash_g[2]['f3']:+.1%}。")
     concl.append(f"每周更新的期货数据：资产管理人纳指期货净多占持仓 {cft['now']:.0f}%，高于 2015 年以来 {cft['pct']:.0%} 的时间。")
     rows = m.drop(columns=["f1", "f3"]).astype(object).where(m.drop(columns=["f1", "f3"]).notna(), None).to_dict("records")
     for rr_, (_, x) in zip(rows, m.iterrows()):
         rr_["f1"] = None if pd.isna(x.f1) else x.f1; rr_["f3"] = None if pd.isna(x.f3) else x.f3
-    out = dict(asof=ASOF, concl=concl, rows=rows, cash_g=cash_g, tech_g=tech_g, chart=chart, cftc=cft,
+    out = dict(asof=ASOF, concl=concl, short=locals().get("short_fms"), rows=rows, cash_g=cash_g, tech_g=tech_g, chart=chart, cftc=cft,
                n=len(m), first=first, last=m.month.iloc[-1] if len(m) else None)
     dump("fms", out)
     return out
@@ -957,14 +963,41 @@ def home(P, Q, B, F):
     if K["up"]: qk.append(f"CTA 上方翻多线 {K['up']:,.0f}")
     qk.append(f"杠杆 ETF 单日涨跌超过 {K['lev_m']:.1%} 才明显")
     q_txt = Q["lead"] + "关注点位：" + "；".join(qk) + "。"
+    def pct(x): return f"{x:.0%}" if abs(x) >= 0.1 else f"{x:.1%}"
+    N = D["need"]
+    n3 = next((x for x in N if x.get("bmv") == 0.0 and x.get("th") == IMPACT_LO), {})
+    zero = next((x for x in N if x.get("kind") == "zero"), {})
+    tl = next((x for x in D["timeline"] if x["what"] == "最关键的半小时"), None)
+    C = K["close"]
+    pp = [f"季末估算{'买' if c['est'] < 0 else '卖'}约 {abs(c['est']):.0f} 亿美元股票（纳指成分股约 {abs(c['est_ndx']):.0f} 亿），只占季末两天成交的 {D['share2']:.1%}，{impact_word(D['share2'], c['est'] < 0)}。"]
+    if n3.get("smv") is not None:
+        pp.append(f"股市再跌约 {abs(n3['smv']):.0%}（纳指约 {C*(1+n3['smv']):,.0f}）季末尾盘才看得出托底" + (f"；反弹约 {zero['smv']:.0%} 以上就不用调。" if zero.get("smv") is not None else "。"))
+    if tl: pp.append(f"关键时间：{tl['when']}（北京时间 {tl['bj']}）。")
+    qp = []
+    if K["zg"]: qp.append(f"做市商分界点 {K['zg']:,.0f}：在它下方放大波动，站上后压低波动" + (f"；上方阻力 {K['cw']:,.0f}。" if K["cw"] > C else "。"))
+    if K["downs"] or K["ups"]:
+        qp.append("CTA：" + ("止损线 " + "、".join(f"{x:,.0f}" for x in K["downs"]) if K["downs"] else "") +
+                  ("；" if K["downs"] and K["ups"] else "") + ("翻多线 " + "、".join(f"{x:,.0f}" for x in K["ups"]) if K["ups"] else "") + "。")
+    qp.append(f"杠杆 ETF：单日跌破 {C*(1-K['lev_m']):,.0f} 或涨过 {C*(1+K['lev_m']):,.0f}（±{K['lev_m']:.1%}），尾盘会明显加速。")
+    if K["vc_dn"] is not None:
+        qp.append(f"波动率控制：仓位已降到 {K['vc_e0']:.0%}，单日再跌 {abs(K['vc_dn']):.0%}（{C*(1+K['vc_dn']):,.0f}）才会明显卖"
+                  + (f"；波动回落的话，约 {pd.Timestamp(K['vc_date']):%m/%d} 后转为买盘。" if K["vc_date"] else "。"))
+    W = B["window"]; hp, lp = W["perf"][0], W["perf"][1]
+    bp = [f"现在 {W['now']:.0%} 的回购额在开窗期" + (f"；约 {pd.Timestamp(W['next_blk']):%m/%d} 起进入静默期" if W["next_blk"] else "") +
+          (f"，{pd.Timestamp(W['next_open']):%m/%d} 前后恢复。" if W["next_open"] else "。"),
+          f"历史上开窗期纳指年化 {hp['avg']:+.0%}、静默期 {lp['avg']:+.0%}：静默期少了回购托底，涨得更少、波动更大。"]
+    fp = [F.get("short") or F["concl"][0]]
+    rd = F["cftc"]["reads"]
+    fp.append(f"期货机构仓位：净多 {F['cftc']['now']:.0f}%，" + ("下跌中没有减仓，" if rd[0]["k"] == "好的一面" else "在减仓，" if rd[0]["k"] == "需要注意" else "") +
+              ("仓位偏高，之后若转向减仓空间不小。" if len(rd) > 1 and rd[1]["k"] == "风险的一面" else "仓位不高。" if len(rd) > 1 and "偏低" in rd[1]["v"] else "仓位居中。"))
     cards = [
-        dict(part="pension", title="养老金再平衡", dir=pen_dir, text=pen_txt,
+        dict(part="pension", title="养老金再平衡", dir=pen_dir, text=pen_txt, points=pp,
              key=f"{abs(c['est']):.0f} 亿美元", key_l=f"本季末估算{'卖出' if c['est'] > 0 else '买入'}"),
-        dict(part="quant", title="量化与做市商", dir=q_dir, text=q_txt,
+        dict(part="quant", title="量化与做市商", dir=q_dir, text=q_txt, points=[Q["lead"]] + qp,
              key=f"{K['zg']:,.0f}" if K["zg"] else "—", key_l="做市商 Gamma 分界点（纳指）"),
-        dict(part="buyback", title="公司回购", dir=b_dir, text=B["concl"][-1],
+        dict(part="buyback", title="公司回购", dir=b_dir, text=B["concl"][-1], points=bp,
              key=f"{B['window']['now']:.0%}", key_l="回购处于开窗期的比例"),
-        dict(part="fms", title="主动基金配置", dir=f_dir, text=F["concl"][0] + F["cftc"]["reads"][0]["k"] + "：" + F["cftc"]["reads"][0]["v"],
+        dict(part="fms", title="主动基金配置", dir=f_dir, text=F["concl"][0], points=fp,
              key=(f"{lc[-1]['cash_pct']:.1f}%" if lc else "—"), key_l="基金经理现金比例"),
     ]
     start = ASOF - pd.DateOffset(years=1)
