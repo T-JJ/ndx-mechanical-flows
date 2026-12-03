@@ -16,15 +16,7 @@
   <h2>四个部分的当前结论</h2>
   <div class="cards" id="cards"></div>
 
-  <h2>综合分析</h2>
-  <div class="concl" id="summary"></div>
-
-  <h3>近一年：纳指和四股资金放在一起看</h3>
-  <div class="chart tall" id="combo"></div>
-  <p class="note">从上到下：纳指收盘；养老金季末估算（向上 = 买入，向下 = 卖出，亿美元）；杠杆 ETF 每天收盘调仓（亿美元）；
-    量化仓位（CTA 信号 −1~+1、波动率控制模型仓位）；回购开窗比例；基金经理现金比例（月度）。</p>
-
-  <h3>接下来要注意的时间点</h3>
+  <h2>接下来要注意的时间点</h2>
   <div class="tbl" id="cal"></div>
 
   <h2>怎么读这些数字</h2>
@@ -53,41 +45,8 @@ getJSON("home").then((d) => {
       <div><span class="k">${c.key}</span> <span class="kl">${c.key_l}</span></div>
       <div class="x">${c.text}</div><a class="go" href="${PART[c.part]}">查看详情 →</a></div>`;
   }).join("");
-  concl("summary", d.summary);
   table("cal", [["时间", "date"], ["事件", "what", null, { cls: "l" }], ["会发生什么", "how", null, { cls: "l" }],
     ["详情", (r) => `<a href="${PART[r.part]}">看分析</a>`]], d.calendar);
-  const c = d.combo;
-  chart("combo", (T) => {
-    const H = [26, 12, 12, 13, 11, 9], gap = 2.2; let top = 5; const grids = [];
-    H.forEach((h) => { grids.push({ left: 84, right: 20, top: top + "%", height: h + "%" }); top += h + gap; });
-    const xa = grids.map((g, i) => ax(T, { type: "category", data: c.dates, gridIndex: i, boundaryGap: true,
-      axisLabel: { show: i === grids.length - 1, color: T.ink3, fontSize: 11 }, splitLine: { show: false } }));
-    const name = (s) => ({ name: s, nameLocation: "middle", nameGap: 58, nameTextStyle: { color: T.ink2, fontSize: 11 } });
-    const ya = [
-      ax(T, Object.assign({ gridIndex: 0, scale: true, splitNumber: 3 }, name("纳指"))),
-      ax(T, Object.assign({ gridIndex: 1, splitNumber: 2 }, name("养老金"))),
-      ax(T, Object.assign({ gridIndex: 2, splitNumber: 2 }, name("杠杆ETF"))),
-      ax(T, Object.assign({ gridIndex: 3, min: -1, max: 1.5, splitNumber: 2 }, name("量化"))),
-      ax(T, Object.assign({ gridIndex: 4, min: 0, max: 1, splitNumber: 2, axisLabel: { formatter: (v) => v * 100 + "%", color: T.ink3, fontSize: 11 } }, name("回购开窗"))),
-      ax(T, Object.assign({ gridIndex: 5, scale: true, splitNumber: 2 }, name("现金%"))),
-    ];
-    const bar = (data, i, nm) => ({ type: "bar", name: nm, xAxisIndex: i, yAxisIndex: i, data: data.map((v) => ({ value: v, itemStyle: { color: v >= 0 ? T.up : T.down } })), barMaxWidth: 6 });
-    return {
-      tooltip: tip(T, { axisPointer: { type: "line", link: [{ xAxisIndex: "all" }] }, valueFormatter: (v) => (isNum(v) ? (Math.abs(v) < 2 ? v.toFixed(2) : v.toFixed(0)) : "—") }),
-      axisPointer: { link: [{ xAxisIndex: "all" }] },
-      grid: grids, xAxis: xa, yAxis: ya,
-      series: [
-        { type: "line", name: "纳指", data: c.ndx, xAxisIndex: 0, yAxisIndex: 0, showSymbol: false, lineStyle: { width: 1.6, color: T.ink } },
-        bar(c.pension, 1, "养老金季末（亿美元）"),
-        bar(c.lev, 2, "杠杆ETF调仓（亿美元）"),
-        { type: "line", name: "CTA 信号", data: c.cta, xAxisIndex: 3, yAxisIndex: 3, showSymbol: false, step: "end", lineStyle: { width: 1.4, color: T.s2 } },
-        { type: "line", name: "波动率控制仓位", data: c.expo, xAxisIndex: 3, yAxisIndex: 3, showSymbol: false, lineStyle: { width: 1.4, color: T.s1 } },
-        { type: "line", name: "回购开窗比例", data: c.bb, xAxisIndex: 4, yAxisIndex: 4, showSymbol: false, step: "end", areaStyle: { color: T.s4, opacity: 0.25 }, lineStyle: { width: 1, color: T.s4 } },
-        { type: "line", name: "基金经理现金%", data: c.cash, xAxisIndex: 5, yAxisIndex: 5, connectNulls: true, symbolSize: 4, step: "end", lineStyle: { width: 1.4, color: T.s3 }, itemStyle: { color: T.s3 } },
-      ],
-      legend: legend(T, { data: ["CTA 信号", "波动率控制仓位"], top: 0, left: "auto", right: 20 }),
-    };
-  });
 });
 // 评论区：giscus（GitHub Discussions）
 (function () {
