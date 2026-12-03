@@ -21,15 +21,14 @@
   <div class="concl" id="concl"></div>
 
   <h2>本季末调仓估算（每个交易日更新）</h2>
-  <div class="concl" id="dsum"></div>
-  <h3>离季末还有一段时间：股市再涨跌，金额会怎么变</h3>
+  <h3>股债差距再拉开多少，才会对股市有明显影响</h3>
+  <div id="dneed"></div>
   <div class="tbl" id="dscen"></div>
-  <p class="note">假设债券不再涨跌，只改变股市从今天到季末的涨跌幅。正数 = 养老金要买股票、卖债券；负数 = 卖股票、买债券。</p>
-  <h3>谁来调：按养老金类型</h3>
-  <div class="tbl" id="dsub"></div>
+  <p class="note">表里是“纳指成分股部分的买入金额 · 占季末两天纳指成分股成交的比例”。负数表示反过来卖股票、买债券。股市大跌时成交量也会放大，实际比例会比表里更低。</p>
   <h3>买哪些股票：纳指成分股部分</h3>
   <p id="dstockn"></p>
   <div class="tbl" id="dstock"></div>
+  <div class="concl" id="dstockana"></div>
   <h3>卖哪些债券</h3>
   <p id="dbondn"></p>
   <div class="tbl" id="dbond"></div>
@@ -87,19 +86,31 @@ getJSON("pension").then((d) => {
   $("asof").textContent = asofLine(d.asof);
   concl("concl", d.concl);
   const D = d.detail;
-  concl("dsum", [
-    `${D.q} 到 ${d.asof}：股票（标普 500）${F.spct(D.rs)}，债券（美国综合债券指数）${F.spct(D.rb)}，股票比债券${D.gap < 0 ? "落后" : "领先"} ${F.num(Math.abs(D.gap) * 100, 1)} 个百分点。`,
-    `按今天的价格，季末养老金估算要<b>${D.act_s}约 ${F.num(D.stock_amt)} 亿美元股票</b>，同时<b>${D.act_b}约 ${F.num(D.bond_amt)} 亿美元债券</b>。`,
-    `股票里，纳指成分股约 ${F.num(D.ndx_amt)} 亿（占 ${F.pct(D.ndx_share, 0)}），其余约 ${F.num(D.other_amt)} 亿是纳指以外的美股和海外股票。`,
-  ]);
-  table("dscen", [["从今天到季末，股市再", "mv", (v) => (v === 0 ? "不涨不跌" : F.spct(v, 0)), { color: true }], ["季末股市本季累计", "rs", (v) => F.spct(v), { color: true }],
-    ["股债差距", "gap", (v) => F.snum(v * 100, 1) + " 点"], ["养老金估算（亿美元，正=买股票）", "est", (v) => F.snum(v), { color: true }], ["其中纳指成分股", "est_ndx", (v) => F.snum(v), { color: true }]], D.scen);
-  table("dsub", [["类型", "g", null, { cls: "l" }], ["股票（万亿）", "eq", (v) => F.num(v, 2)], ["债券（万亿）", "debt", (v) => F.num(v, 2)], ["股票占股债合计", "w", (v) => F.pct(v, 0)],
-    ["承担比例", "share", (v) => F.pct(v, 0)], [`估算${D.act_s}股票（亿美元）`, "amt", (v) => F.num(v)], ["特点", "note", null, { cls: "l" }]], D.subs);
+  const pc = (v) => F.pct(v, 1);
+  const N = D.need, n3 = N.find((x) => x.bmv === 0 && x.th === D.lo), n8 = N.find((x) => x.bmv === 0 && x.th === D.hi), n3b = N.find((x) => x.bmv > 0 && x.th === D.lo);
+  const auction = Math.abs(D.est_ndx) / (D.volq * 0.1);
+  const mvTxt = (x) => (x && x.smv !== null ? `股市再跌 ${F.num(-x.smv * 100, 1)}%（本季累计 ${F.spct(x.rs)}，股债差距 ${F.num(-x.gap * 100, 1)} 个百分点）` : "股市跌到 40% 也达不到");
+  $("dneed").innerHTML = `<p>现在股票比债券${D.gap < 0 ? "落后" : "领先"} ${F.num(Math.abs(D.gap) * 100, 1)} 个百分点，养老金季末要${D.act_s}约 ${F.num(D.stock_amt)} 亿美元股票、${D.act_b}等量债券，纳指成分股部分约 ${F.num(D.ndx_amt)} 亿，约占季末两天纳指成分股成交的 ${pc(D.share2)}。</p>
+    <p>按历史经验，养老金买盘占季末两天成交 <b>${F.pct(D.lo, 0)}</b> 以上，才可能在尾盘看出来；<b>${F.pct(D.hi, 0)}</b> 以上才可能形成明显支撑（历史上只有 2020 年一季度达到约 11%）。按今天的成交量算：</p>
+    <ul><li>到 ${F.pct(D.lo, 0)}：债券不动时，需要${mvTxt(n3)}；如果同时债券因避险再涨 2%，需要股市再跌 ${n3b && n3b.smv !== null ? F.num(-n3b.smv * 100, 1) + "%" : "—"}。</li>
+    <li>到 ${F.pct(D.hi, 0)}：需要${mvTxt(n8)}，相当于 2008 年、2020 年那样的暴跌。</li></ul>
+    <p>所以，<b>股市要在现在基础上再跌 ${n3 && n3.smv !== null ? F.num(-n3.smv * 100, 0) : "—"}% 左右（债券同时上涨的话，再跌 ${n3b && n3b.smv !== null ? F.num(-n3b.smv * 100, 0) : "—"}% 左右），养老金“卖债买股”才会在季末尾盘形成看得见的支撑</b>；要形成明显支撑，需要暴跌级别的行情。平时这笔钱只影响最后几分钟。
+    另外，如果大部分挂在最后一天的收盘集合竞价（一般占全天成交的一成左右），现在约占那次竞价的 ${pc(auction)}，所以收盘那几分钟可能会被拉一下。</p>`;
+  const cell = (j) => (v, r) => `${F.snum(r["ndx" + j])} 亿 · ${pc(r["sh" + j])}`;
+  table("dscen", [["从今天到季末，股市再", "mv", (v) => (v === 0 ? "不涨不跌" : F.spct(v, 0)), { color: true }], ["股市本季累计", "rs", (v) => F.spct(v), { color: true }],
+    ["债券不动", "ndx0", cell(0)], ["债券再涨 2%", "ndx1", cell(1)], ["债券再涨 4%", "ndx2", cell(2)]], D.scen);
   $("dstockn").textContent = `按 ${D.n_filers} 家在 13F 申报的美国公共养老金（加州公务员、纽约州共同退休基金、德州教师等）${D.w_period} 的纳指持仓比例分摊。` +
     `养老金大多按市值配置，所以买得多的就是权重最大的那几只。“占一天成交”越小，对股价影响越小。`;
   table("dstock", [["股票", "t"], ["名称", "name", null, { cls: "l" }], ["占养老金纳指持仓", "w", (v) => F.pct(v, 1)], [`估算${D.act_s}（亿美元）`, "amt", (v) => F.num(v, 1)],
     ["近 20 天日均成交（亿美元）", "adv", (v) => F.num(v)], ["占一天成交", "pct", (v) => F.pct(v, 1)]], D.stocks);
+  const st = D.stocks.filter((x) => x.t !== "其他" && isNum(x.pct));
+  const hiP = st.slice().sort((a, b) => b.pct - a.pct).slice(0, 5), loP = st.slice().sort((a, b) => a.pct - b.pct).slice(0, 3);
+  concl("dstockana", [
+    `金额确实集中在权重股：前 10 只占纳指部分的 ${F.pct(D.top10, 0)}，英伟达、苹果、微软三只就占约三成。`,
+    `但权重股的成交也最大，按“占一天成交”看，各股大多在 1%~5% 之间，<b>并不是权重越大，股价受的影响越大</b>。`,
+    `受影响相对大的是“权重高、但成交相对少”的股票：${hiP.map((x) => `${x.t}（${pc(x.pct)}）`).join("、")}；成交特别活跃的 ${loP.map((x) => `${x.t}（${pc(x.pct)}）`).join("、")} 影响最小。`,
+    `如果季末买盘放大几倍，每只股票的比例同步放大，排序不变：先感觉到的还是上面这几只。`,
+  ]);
   $("dbondn").textContent = `按养老金现有债券的种类比例分摊（美联储 Z.1，${D.z_asof}）。合计${D.act_b}约 ${F.num(D.bond_amt)} 亿美元。`;
   table("dbond", [["债券种类", "g", null, { cls: "l" }], ["养老金持有（万亿美元）", "hold", (v) => F.num(v, 2)], ["占比", "share", (v) => F.pct(v, 0)],
     [`估算${D.act_b}（亿美元）`, "amt", (v) => F.num(v)], ["大致是哪些", "how", null, { cls: "l" }]], D.bonds);

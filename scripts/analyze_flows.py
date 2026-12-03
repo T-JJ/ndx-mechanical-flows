@@ -170,7 +170,16 @@ def quarter_timeline(qend, est, est_ndx):
     return sorted(rows, key=key)
 
 
-def pension_detail(z, p, k, ndx_share):
+IMPACT_LO, IMPACT_HI = 0.03, 0.08  # 占季末两天纳指成分股成交额：<3% 看不出；3%~8% 可能影响尾盘；≥8% 可能明显
+
+
+def impact_word(sh, buy):
+    if sh < IMPACT_LO: return "预计不会产生明显影响"
+    if sh < IMPACT_HI: return "可能影响季末尾盘，但改变不了趋势"
+    return f"可能对股市形成明显{'支撑' if buy else '压力'}"
+
+
+def pension_detail(z, p, k, ndx_share, vol7):
     """当前季度的明细：买卖多少、按类型拆分、买哪些股票、卖哪些债券、情景、时间表。"""
     zl = z.iloc[-1]
     cur = p.iloc[-1]
@@ -187,7 +196,7 @@ def pension_detail(z, p, k, ndx_share):
                 note="股票比例更高，债券更接近综合债券指数")]
     # 股票：纳指部分按美国养老金 13F 持仓比例分到个股
     wp = os.path.join(FL, "pension_ndx_weights.csv")
-    stocks, w_period, n_filers = [], None, None
+    stocks, w_period, n_filers, top10 = [], None, None, None
     if os.path.exists(wp):
         w = pd.read_csv(wp)
         w_period, n_filers = str(w.period.iloc[0]), int(w.n_filers.iloc[0])
@@ -196,6 +205,7 @@ def pension_detail(z, p, k, ndx_share):
             b = abs(est_ndx) * x.weight
             stocks.append(dict(t=x.ticker, name=x["name"], w=x.weight, amt=b / 1e8, adv=x.adv / 1e8 if not pd.isna(x.adv) else None,
                                pct=b / x.adv if x.adv and not pd.isna(x.adv) else None))
+        top10 = w.head(10).weight.sum()
         rest = w.iloc[25:]
         stocks.append(dict(t="其他", name=f"其余 {len(rest)} 只纳指成分股", w=rest.weight.sum(), amt=abs(est_ndx) * rest.weight.sum() / 1e8, adv=None, pct=None))
     # 债券：按养老金债券持仓的种类比例
@@ -208,17 +218,35 @@ def pension_detail(z, p, k, ndx_share):
     for x in bonds:
         x["share"] = x["v"] / tb; x["amt"] = amt * x["v"] / tb / 1e8; x["hold"] = x.pop("v") / 1e12
     # 情景：离季末还有一段时间，股市再涨跌会怎样
+    def est_at(smv, bmv):
+        rs2 = (1 + cur.rs) * (1 + smv) - 1; rb2 = (1 + cur.rb) * (1 + bmv) - 1
+        full2 = cur.full_E0 * (1 + rs2) - cur.w0 * (cur.full_E0 * (1 + rs2) + cur.full_B0 * (1 + rb2))
+        return rs2, rb2, -full2 * k  # 正 = 买股票
     scen = []
-    for mv in [-0.10, -0.05, -0.03, 0.0, 0.03, 0.05, 0.10]:
-        rs2 = (1 + cur.rs) * (1 + mv) - 1
-        full2 = cur.full_E0 * (1 + rs2) - cur.w0 * (cur.full_E0 * (1 + rs2) + cur.full_B0 * (1 + cur.rb))
-        e2 = full2 * k
-        scen.append(dict(mv=mv, rs=rs2, gap=rs2 - cur.rb, est=-e2 / 1e8, est_ndx=-e2 * ndx_share / 1e8))
+    for smv in [-0.15, -0.10, -0.05, -0.03, 0.0, 0.03, 0.05, 0.10]:
+        row = dict(mv=smv)
+        for j, bmv in enumerate([0.0, 0.02, 0.04]):
+            rs2, rb2, e2 = est_at(smv, bmv)
+            row[f"est{j}"] = e2 / 1e8; row[f"ndx{j}"] = e2 * ndx_share / 1e8; row[f"sh{j}"] = abs(e2 * ndx_share) / (2 * vol7)
+            if j == 0: row["rs"] = rs2; row["gap"] = rs2 - rb2
+        scen.append(row)
+    # 要拉开多少，纳指部分才到两天成交的 3% 和 8%（债券不动 / 债券同时涨 2%）
+    need = []
+    for bmv in [0.0, 0.02]:
+        for th in [IMPACT_LO, IMPACT_HI]:
+            hit = None
+            for i in range(0, 81):
+                smv = -i * 0.005
+                rs2, rb2, e2 = est_at(smv, bmv)
+                if e2 > 0 and e2 * ndx_share / (2 * vol7) >= th:
+                    hit = dict(bmv=bmv, th=th, smv=smv, rs=rs2, gap=rs2 - rb2, est=e2 / 1e8, ndx=e2 * ndx_share / 1e8); break
+            need.append(hit or dict(bmv=bmv, th=th, smv=None))
     qend = pd.Timestamp(P_QEND(cur))
     return dict(q=cur.label, rs=cur.rs, rb=cur.rb, gap=cur.rs - cur.rb, est=est / 1e8, est_ndx=est_ndx / 1e8, act_s=act_s, act_b=act_b,
                 stock_amt=amt / 1e8, bond_amt=amt / 1e8, ndx_amt=abs(est_ndx) / 1e8, other_amt=(amt - abs(est_ndx)) / 1e8,
-                ndx_share=ndx_share, k=k, z_asof=f"{z.index[-1].year}Q{z.index[-1].quarter}", subs=sub, stocks=stocks, w_period=w_period,
-                n_filers=n_filers, bonds=bonds, scen=scen, timeline=quarter_timeline(qend, est, est_ndx))
+                top10=top10, ndx_share=ndx_share, k=k, z_asof=f"{z.index[-1].year}Q{z.index[-1].quarter}", subs=sub, stocks=stocks, w_period=w_period,
+                n_filers=n_filers, bonds=bonds, scen=scen, need=need, volq=vol7 / 1e8, share2=abs(est_ndx) / vol7 / 2,
+                lo=IMPACT_LO, hi=IMPACT_HI, timeline=quarter_timeline(qend, est, est_ndx))
 
 
 def P_QEND(row):
@@ -309,7 +337,19 @@ def pension():
         cs = CASES.get(x.label, {})
         crash.append(dict(q=x.label, rs=x.rs, ndx_q=qr, est=yi(x.est), est_ndx=yi(x.est_ndx), last2=x.ret_last2, next3=x.ret_next3,
                           expo=ss.expo[d5[1]], cta=ss.cta[d5[1]], what=cs.get("what", ""), why=cs.get("why", "暂无文字分析。"), days=days))
-    detail = pension_detail(z, p, k, ndx_share)
+    cv = hm["cons_dollar_vol"].dropna()
+    vol7 = float(cv.tail(7).mean())
+    # 季末最后两天的成交，相对前 3 个月平均的比例（按季末月份取历史中位数；12 月因假期明显偏低）
+    qm = (ASOF + pd.offsets.QuarterEnd(0)).month
+    rr = []
+    for qe_ in pd.date_range("2011-03-31", ASOF, freq="QE"):
+        if qe_.month != qm: continue
+        x = cv[cv.index <= qe_]
+        if len(x) > 70: rr.append(x.tail(2).mean() / x.iloc[-62:-2].mean())
+    qe_ratio = float(np.median(rr)) if rr else 1.0
+    volq = vol7 * qe_ratio
+    detail = pension_detail(z, p, k, ndx_share, volq)
+    detail.update(vol7=vol7 / 1e8, qe_ratio=qe_ratio)
     inst_f = inst.dropna(subset=["flow_pct"])[["flow_pct", "ret"]].reset_index()
     corr13 = float(inst_f["flow_pct"].corr(inst_f["ret"])) if len(inst_f) > 4 else None
     zl = z.iloc[-1]
@@ -317,8 +357,11 @@ def pension():
     mkt_cap = zl["us_equity_total"]
     concl = [
         f"美国养老金约 {zl['pension_total']/1e12:.1f} 万亿美元，直接持股 {zl['pension_equity']/1e12:.1f} 万亿，其中纳指成分股约 {zl['pension_equity']*ndx_share/1e12:.1f} 万亿。",
-        f"本季到 {ASOF:%m/%d}，股票 {cur.rs:+.1%}、债券 {cur.rb:+.1%}，估算季末要{'卖' if cur.est > 0 else '买'}约 {abs(cur.est)/1e8:.0f} 亿美元股票，纳指成分股约 {abs(cur.est_ndx)/1e8:.0f} 亿。",
-        f"这只相当于纳指成分股两天成交额的 {abs(cur.impact):.1%}，影响季末尾盘，改变不了趋势。" if not pd.isna(cur.impact) else "",
+        f"本季到 {ASOF:%m/%d}，股票 {cur.rs:+.1%}、债券 {cur.rb:+.1%}，估算季末要{'卖' if cur.est > 0 else '买'}约 {abs(cur.est)/1e8:.0f} 亿美元股票"
+        f"（同时{'买' if cur.est > 0 else '卖'}出等量债券），其中纳指成分股约 {abs(cur.est_ndx)/1e8:.0f} 亿。"
+        f"纳指成分股近 7 个交易日平均每天成交约 {vol7/1e8:,.0f} 亿美元，这笔钱只占一天成交的 {abs(cur.est_ndx)/vol7:.1%}；"
+        f"季末最后两天成交通常只有平时的 {qe_ratio:.0%}，按此算约占那两天成交的 {abs(cur.est_ndx)/volq/2:.1%}，"
+        + impact_word(abs(cur.est_ndx) / volq / 2, cur.est < 0) + "。",
     ]
     hist = [dict(q=x.label, rs=x.rs, rb=x.rb, w0=x.w0, full=yi(x.full), est=yi(x.est), est_ndx=yi(x.est_ndx),
                  impact=x.impact, last2=x.ret_last2, next3=x.ret_next3, partial=bool(x.partial))
