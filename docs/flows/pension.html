@@ -25,10 +25,14 @@
   <p id="dstockn"></p>
   <div class="tbl" id="dstock"></div>
   <div class="concl" id="dstockana"></div>
-  <h3>卖哪些债券</h3>
-  <p id="dbondn"></p>
-  <div class="tbl" id="dbond"></div>
   <p class="note" id="dnote"></p>
+  <h3>养老金持有的债券：按种类的历史变化</h3>
+  <div class="concl" id="bconcl"></div>
+  <div class="chart" id="bshare"></div>
+  <p class="note">全部养老金持有的债券，各种类占比（美联储 Z.1，季度）。</p>
+  <div class="chart short" id="bpriv"></div>
+  <p class="note">企业（私人）养老金持有的债券，各种类占比。</p>
+  <details><summary>历年数据（每年四季度末，万亿美元）</summary><div class="tbl" id="btab"></div></details>
 
   <h2>调仓时间表</h2>
   <p class="note">美股时间按纽约时间，北京时间已换算（冬令时差 13 小时，夏令时差 12 小时）。</p>
@@ -97,10 +101,20 @@ getJSON("pension").then((d) => {
     `对个股的影响集中在权重股：前 10 只占纳指部分的 ${F.pct(D.top10, 0)}，英伟达、苹果、微软三只就占约三成。`,
     `受影响相对大的是“权重高、但成交相对少”的股票：${hiP.map((x) => `${x.t}（${pc(x.pct)}）`).join("、")}；成交特别活跃的 ${loP.map((x) => `${x.t}（${pc(x.pct)}）`).join("、")} 影响最小。`,
   ]);
-  $("dbondn").textContent = `按养老金现有债券的种类比例分摊（美联储 Z.1，${D.z_asof}）。合计${D.act_b}约 ${F.num(D.bond_amt)} 亿美元。`;
-  table("dbond", [["债券种类", "g", null, { cls: "l" }], ["养老金持有（万亿美元）", "hold", (v) => F.num(v, 2)], ["占比", "share", (v) => F.pct(v, 0)],
-    [`估算${D.act_b}（亿美元）`, "amt", (v) => F.num(v)], ["大致是哪些", "how", null, { cls: "l" }]], D.bonds);
-  $("dnote").textContent = `说明：总金额 = 满额调仓 × 参与比例 ${F.pct(D.k, 0)}（用高盛三次公开估算校准）。个股和债券的拆分是按现有持仓比例推算，不是实际交易记录；` +
+  const BH = D.bonds_hist;
+  concl("bconcl", BH.concl);
+  const bchart = (id, rows) => chart(id, (T) => ({
+    tooltip: tip(T, { valueFormatter: (v) => F.pct(v, 0) }), legend: legend(T), grid: { left: 44, right: 16, top: 30, bottom: 28 },
+    xAxis: ax(T, { type: "category", data: rows.map((x) => x.q), splitLine: { show: false } }),
+    yAxis: ax(T, { min: 0, max: 1, axisLabel: { formatter: (v) => v * 100 + "%", color: T.ink3, fontSize: 11 } }),
+    series: [["s_tsy", "美国国债", T.s1], ["s_agency", "机构债和 MBS", T.s4], ["s_corp", "公司债和外国债", T.s2], ["s_other", "其他", T.ink3]].map(([k, n, col]) => ({
+      type: "line", name: n, stack: "a", data: rows.map((x) => Math.max(0, x[k])), showSymbol: false, areaStyle: { color: col, opacity: 0.6 }, lineStyle: { width: 0.6, color: col }, itemStyle: { color: col } })),
+  }));
+  bchart("bshare", BH.all); bchart("bpriv", BH.priv);
+  table("btab", [["年份", (r) => r.q.slice(0, 4)], ["债券合计", "total", (v) => F.num(v, 2)], ["国债", "tsy", (v) => F.num(v, 2)], ["占比", "s_tsy", (v) => F.pct(v, 0)],
+    ["机构债和 MBS", "agency", (v) => F.num(v, 2)], ["占比", "s_agency", (v) => F.pct(v, 0)], ["公司债和外国债", "corp", (v) => F.num(v, 2)], ["占比", "s_corp", (v) => F.pct(v, 0)]],
+    BH.all.filter((x) => x.q.endsWith("Q4") || x === BH.all[BH.all.length - 1]).reverse());
+  $("dnote").textContent = `说明：总金额 = 满额调仓 × 参与比例 ${F.pct(D.k, 0)}（用高盛三次公开估算校准）；个股拆分按现有持仓比例推算，不是实际交易记录。` +
     `不少大型养老金会先用股指期货（标普 500、纳指 100 期货）和国债期货快速调整，再慢慢换成现货，所以一部分买卖会先出现在期货市场。`;
   table("dtime", [["时间（纽约）", "when"], ["北京时间", "bj"], ["事件", "what", null, { cls: "l" }], ["会发生什么", "how", null, { cls: "l" }]], D.timeline);
   const s = d.sizes;

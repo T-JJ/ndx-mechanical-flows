@@ -249,6 +249,44 @@ def pension_detail(z, p, k, ndx_share, vol7):
                 lo=IMPACT_LO, hi=IMPACT_HI, timeline=quarter_timeline(qend, est, est_ndx))
 
 
+def bond_history(z):
+    """养老金持有的债券按种类的历史（季度，万亿美元和占比），全部养老金和企业养老金两组。"""
+    zz = z[z.index >= "2000-01-01"]
+    out = dict(all=[], priv=[])
+    for i, x in zz.iterrows():
+        q = f"{i.year}Q{i.quarter}"
+        o = x.pension_debt - x.debt_tsy - x.debt_agency - x.debt_corp
+        out["all"].append(dict(q=q, total=x.pension_debt / 1e12, tsy=x.debt_tsy / 1e12, agency=x.debt_agency / 1e12, corp=x.debt_corp / 1e12, other=o / 1e12,
+                               s_tsy=x.debt_tsy / x.pension_debt, s_agency=x.debt_agency / x.pension_debt, s_corp=x.debt_corp / x.pension_debt, s_other=o / x.pension_debt))
+        po = x.private_debt - x.private_tsy - x.private_agency - x.private_corp
+        out["priv"].append(dict(q=q, total=x.private_debt / 1e12, tsy=x.private_tsy / 1e12, agency=x.private_agency / 1e12, corp=x.private_corp / 1e12, other=po / 1e12,
+                                s_tsy=x.private_tsy / x.private_debt, s_agency=x.private_agency / x.private_debt, s_corp=x.private_corp / x.private_debt, s_other=po / x.private_debt))
+    # 结论：和 10 年前、20 年前同一季度比
+    a = out["all"]; now = a[-1]
+    def ago(n):
+        tq = f"{int(now['q'][:4]) - n}{now['q'][4:]}"
+        return next((r for r in a if r["q"] == tq), None)
+    c = []
+    for n in (10, 20):
+        r = ago(n)
+        if r:
+            c.append(f"和 {r['q'][:4]} 年同期比：国债占比 {r['s_tsy']:.0%} → {now['s_tsy']:.0%}，机构债和 MBS {r['s_agency']:.0%} → {now['s_agency']:.0%}，公司债和外国债 {r['s_corp']:.0%} → {now['s_corp']:.0%}。")
+    pr = out["priv"]; p0 = next((r for r in pr if r["q"] == f"{int(now['q'][:4]) - 20}{now['q'][4:]}"), None)
+    if p0:
+        c.append(f"企业养老金：20 年里国债 {p0['s_tsy']:.0%} → {pr[-1]['s_tsy']:.0%}，MBS {p0['s_agency']:.0%} → {pr[-1]['s_agency']:.0%}，公司债 {p0['s_corp']:.0%} → {pr[-1]['s_corp']:.0%}。"
+                 "常见解释是企业养老金为了匹配长期负债（负债驱动投资），多买长期国债，少买 MBS。")
+    r20 = ago(20)
+    if r20:
+        ch = {"国债": now["s_tsy"] - r20["s_tsy"], "机构债和 MBS": now["s_agency"] - r20["s_agency"], "公司债和外国债": now["s_corp"] - r20["s_corp"]}
+        up = max(ch, key=ch.get); dn = min(ch, key=ch.get)
+        c.insert(0, f"偏好有变化：过去 20 年养老金债券里，{up}的比重上升最多（{ch[up]*100:+.0f} 个百分点），{dn}下降最多（{ch[dn]*100:+.0f} 个百分点）。")
+    i_max = max(range(len(a)), key=lambda i: a[i]["s_tsy"]); i_min = min(range(len(a)), key=lambda i: a[i]["s_tsy"])
+    c.append(f"国债占比最低是 {a[i_min]['q']}（{a[i_min]['s_tsy']:.0%}），最高是 {a[i_max]['q']}（{a[i_max]['s_tsy']:.0%}）。")
+    out["concl"] = c
+    out["asof"] = now["q"]
+    return out
+
+
 def P_QEND(row):
     y, q = int(row.label[:4]), int(row.label[-1])
     return pd.Timestamp(y, q * 3, 1) + pd.offsets.MonthEnd(0)
@@ -349,7 +387,7 @@ def pension():
     qe_ratio = float(np.median(rr)) if rr else 1.0
     volq = vol7 * qe_ratio
     detail = pension_detail(z, p, k, ndx_share, volq)
-    detail.update(vol7=vol7 / 1e8, qe_ratio=qe_ratio)
+    detail.update(vol7=vol7 / 1e8, qe_ratio=qe_ratio, bonds_hist=bond_history(z))
     inst_f = inst.dropna(subset=["flow_pct"])[["flow_pct", "ret"]].reset_index()
     corr13 = float(inst_f["flow_pct"].corr(inst_f["ret"])) if len(inst_f) > 4 else None
     zl = z.iloc[-1]
