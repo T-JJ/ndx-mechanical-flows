@@ -190,6 +190,38 @@ def impact_word(sh, buy):
     return f"可能对股市形成明显{'支撑' if buy else '压力'}"
 
 
+def gap_conclusion(D, C):
+    """季末前股债差距拉大到多少会影响季末行情、怎么影响（按今天的成交量和价格每天重算）。"""
+    N = D["need"]
+    def f(bmv, th): return next((x for x in N if x.get("bmv") == bmv and x.get("th") == th), None)
+    n3, n8, n3b = f(0.0, IMPACT_LO), f(0.0, IMPACT_HI), f(0.02, IMPACT_LO)
+    zero = next((x for x in N if x.get("kind") == "zero"), {}); up3 = next((x for x in N if x.get("kind") == "up3"), {})
+    tl = next((x for x in D["timeline"] if x["what"] == "最关键的半小时"), None)
+    qe = pd.Timestamp(P_QEND_LABEL(D["q"]))
+    t = f"到 {qe.month}/{qe.day} 季末，"
+    if n3 and n3.get("smv") is not None:
+        t += (f"股市要在现在基础上再跌约 {abs(n3['smv']):.0%}（标普本季累计约 {n3['rs']:+.0%}，股债差距约 {abs(n3['gap'])*100:.0f} 个百分点，纳指大致在 {C*(1+n3['smv']):,.0f} 附近），"
+              f"养老金买盘才会占到季末两天成交的 {IMPACT_LO:.0%} 以上，尾盘才看得出来")
+        if n3b and n3b.get("smv") is not None:
+            t += f"（债券同时因避险上涨 2% 的话，股市再跌约 {abs(n3b['smv']):.0%} 就够）"
+        t += "；"
+    if n8 and n8.get("smv") is not None:
+        t += f"要形成明显支撑（{IMPACT_HI:.0%} 以上），股市要再跌约 {abs(n8['smv']):.0%}，相当于暴跌。"
+    t += ("<b>怎么影响：</b>“卖债买股”的买单集中在季末最后一天收盘前半小时" + (f"（北京时间 {tl['bj']}）" if tl else "") +
+          "，尾盘会被托起；新季度头几天这股买盘消失，容易回落。")
+    if zero.get("smv") is not None:
+        t += f"反过来，股市如果反弹约 {zero['smv']:.0%} 以上，养老金就不用调"
+        if up3.get("smv") is not None:
+            t += f"；反弹约 {up3['smv']:.0%} 以上会转为卖股票，季末尾盘承压"
+        t += "。"
+    return t
+
+
+def P_QEND_LABEL(q):
+    y, n = int(q[:4]), int(q[-1])
+    return pd.Timestamp(y, n * 3, 1) + pd.offsets.MonthEnd(0)
+
+
 def pension_detail(z, p, k, ndx_share, vol7):
     """当前季度的明细：买卖多少、按类型拆分、买哪些股票、卖哪些债券、情景、时间表。"""
     zl = z.iloc[-1]
@@ -252,6 +284,14 @@ def pension_detail(z, p, k, ndx_share, vol7):
                 if e2 > 0 and e2 * ndx_share / (2 * vol7) >= th:
                     hit = dict(bmv=bmv, th=th, smv=smv, rs=rs2, gap=rs2 - rb2, est=e2 / 1e8, ndx=e2 * ndx_share / 1e8); break
             need.append(hit or dict(bmv=bmv, th=th, smv=None))
+    zero = None; up3 = None
+    for i in range(0, 121):
+        smv = i * 0.005
+        rs2, rb2, e2 = est_at(smv, 0.0)
+        if zero is None and e2 <= 0: zero = dict(smv=smv, rs=rs2)
+        if e2 < 0 and abs(e2 * ndx_share) / (2 * vol7) >= IMPACT_LO:
+            up3 = dict(smv=smv, rs=rs2, gap=rs2 - rb2, est=e2 / 1e8); break
+    need.append(dict(kind="zero", **(zero or {}))); need.append(dict(kind="up3", **(up3 or {})))
     qend = pd.Timestamp(P_QEND(cur))
     return dict(q=cur.label, rs=cur.rs, rb=cur.rb, gap=cur.rs - cur.rb, est=est / 1e8, est_ndx=est_ndx / 1e8, act_s=act_s, act_b=act_b,
                 stock_amt=amt / 1e8, bond_amt=amt / 1e8, ndx_amt=abs(est_ndx) / 1e8, other_amt=(amt - abs(est_ndx)) / 1e8,
@@ -411,6 +451,7 @@ def pension():
         f"纳指成分股近 7 个交易日平均每天成交约 {vol7/1e8:,.0f} 亿美元，这笔钱只占一天成交的 {abs(cur.est_ndx)/vol7:.1%}；"
         f"季末最后两天成交通常只有平时的 {qe_ratio:.0%}，按此算约占那两天成交的 {abs(cur.est_ndx)/volq/2:.1%}，"
         + impact_word(abs(cur.est_ndx) / volq / 2, cur.est < 0) + "。",
+        gap_conclusion(detail, ndx.iloc[-1]),
     ]
     hist = [dict(q=x.label, rs=x.rs, rb=x.rb, w0=x.w0, full=yi(x.full), est=yi(x.est), est_ndx=yi(x.est_ndx),
                  impact=x.impact, last2=x.ret_last2, next3=x.ret_next3, partial=bool(x.partial))
