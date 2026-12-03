@@ -791,7 +791,7 @@ def buyback():
     st = "开窗期" if cur_share >= 0.5 else "静默期"
     win_txt = f"现在 {cur_share:.0%} 的回购额处于开窗期。"
     if nxt_blk is not None:
-        win_txt += f"下一次静默期：约 {nxt_blk:%m/%d} 起多数公司停止回购"
+        win_txt += f"下一次静默期：约 {nxt_blk:%m/%d} 起多数公司暂停或减少回购"
         win_txt += (f"，到 {nxt_open:%m/%d} 前后财报陆续公布后重新开窗。" if nxt_open is not None else "。")
     if last_blk:
         win_txt += f"上一次静默期是 {last_blk[0]:%m/%d} 到 {last_blk[1]:%m/%d}" + (f"，{last_blk[2]:%m/%d} 起开窗。" if last_blk[2] is not None else "。")
@@ -881,16 +881,24 @@ def fms():
         reads.append(("另一面", f"仓位处在中间水平（高于 2015 年以来 {pct:.0%} 的时间），往哪个方向调都有空间。"))
     cft["reads"] = [dict(k=k, v=v) for k, v in reads]
     concl = []
-    lc = m.dropna(subset=["cash_pct"])
-    if len(lc):
-        lm = lc.iloc[-1]; lowq = (lc.cash_pct <= lm.cash_pct).mean()
-        lvl = "偏少，仓位偏满" if lowq < 0.3 else "居中" if lowq < 0.7 else "偏多，比较谨慎"
-        concl.append(f"最新（{lm.month}）基金经理现金 {lm.cash_pct:.1f}%，只有 {lowq:.0%} 的月份不高于它，{lvl}。")
-    lt = m.dropna(subset=["tech_net_ow"])
-    if len(lt):
-        t0 = lt.iloc[-1]
-        chg = f"（上月 {lt.tech_net_ow.iloc[-2]:.0f}%）" if len(lt) > 1 else ""
-        concl.append(f"科技净超配 {t0.tech_net_ow:.0f}%{chg}，" + ("已降到低配，历史上这类时候常是买点。" if t0.tech_net_ow < 0 else "还没降到低配，还不算“卖光了”。"))
+    lc = m.dropna(subset=["cash_pct"]); lt = m.dropna(subset=["tech_net_ow"])
+    if len(lc) and len(lt):
+        lm = lc.iloc[-1]; lowq = float((lc.cash_pct <= lm.cash_pct).mean())
+        t0 = lt.iloc[-1]; tprev = lt[lt.month < t0.month]
+        dt = float(t0.tech_net_ow - tprev.tech_net_ow.iloc[-1]) if len(tprev) else 0.0
+        tch = (f"科技超配已经明显降低（{t0.month} 净超配 {t0.tech_net_ow:.0f}%，上月 {tprev.tech_net_ow.iloc[-1]:.0f}%）" if dt <= -10 else
+               f"科技超配明显上升（{t0.month} 净超配 {t0.tech_net_ow:.0f}%，上月 {tprev.tech_net_ow.iloc[-1]:.0f}%）" if dt >= 10 else
+               f"科技净超配 {t0.tech_net_ow:.0f}%，变化不大")
+        csh = f"现金 {lm.cash_pct:.1f}%（只有 {lowq:.0%} 的月份不高于它）"
+        if lowq < 0.3:
+            body = (f"，但{csh}仍然偏低。说明基金经理是把科技换成了别的股票，并没有把股票卖成现金，整体仓位还是偏满，还不算“卖光了”；一旦有坏消息，还有不少可以卖的。"
+                    if dt <= -10 else f"，同时{csh}偏低，仓位偏满，风险偏高。")
+        elif lowq > 0.7:
+            body = (f"，而且{csh}偏高。说明大家真的在撤、接近“卖光了”，按历史反着看，反而容易在利好刺激下反弹。"
+                    if dt <= -10 else f"，{csh}偏高，大家比较谨慎，按历史反着看偏正面。")
+        else:
+            body = f"，{csh}处在中间水平。"
+        concl.append(tch + body)
     if cash_g[0]["n"] and cash_g[2]["n"]:
         concl.append(f"历史上现金 ≤4% 时，之后 3 个月纳指平均 {cash_g[0]['f3']:+.1%}；现金 >5% 时平均 {cash_g[2]['f3']:+.1%}。")
     concl.append(f"每周更新的期货数据：资产管理人纳指期货净多占持仓 {cft['now']:.0f}%，高于 2015 年以来 {cft['pct']:.0%} 的时间。")
@@ -956,7 +964,7 @@ def home(P, Q, B, F):
              key=f"{K['zg']:,.0f}" if K["zg"] else "—", key_l="做市商 Gamma 分界点（纳指）"),
         dict(part="buyback", title="公司回购", dir=b_dir, text=B["concl"][-1],
              key=f"{B['window']['now']:.0%}", key_l="回购处于开窗期的比例"),
-        dict(part="fms", title="主动基金配置", dir=f_dir, text="".join(F["concl"][:2]) + F["cftc"]["reads"][0]["k"] + "：" + F["cftc"]["reads"][0]["v"],
+        dict(part="fms", title="主动基金配置", dir=f_dir, text=F["concl"][0] + F["cftc"]["reads"][0]["k"] + "：" + F["cftc"]["reads"][0]["v"],
              key=(f"{lc[-1]['cash_pct']:.1f}%" if lc else "—"), key_l="基金经理现金比例"),
     ]
     start = ASOF - pd.DateOffset(years=1)
