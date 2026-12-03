@@ -40,6 +40,13 @@
   <h2>牛市和熊市里它怎么做</h2>
   <div class="tbl" id="bull"></div>
   <p>股市大涨的季度，养老金季末平均要卖股票；大跌的季度平均要买。方向上是“削峰填谷”。</p>
+  <p>但表里大跌那一行有个反常：养老金在买，季末最后两天纳指平均反而跌了。下面把这几个季度逐个拆开看。</p>
+
+  <h3>大跌季度逐个看：养老金在买，纳指为什么还跌</h3>
+  <div class="tbl" id="crash"></div>
+  <p class="note">“季末仓位”是季末当天波动率控制模型的股票仓位，越低说明量化资金卖得越干净；“CTA”是四个周期趋势信号的平均（−1 全空，+1 全多）。</p>
+  <div class="concl" id="crashsum"></div>
+  <div id="cases"></div>
   <h3>会不会让纳指走势更平滑？</h3>
   <p id="smooth"></p>
   <div class="tbl" id="events"></div>
@@ -88,6 +95,25 @@ getJSON("pension").then((d) => {
   table("gs", [["季度", "q"], ["高盛估算卖出（亿美元）", "gs", (v) => F.num(v)], ["本站满额调仓（亿美元）", "full", (v) => F.num(v)], ["比例", (r) => r.gs / r.full, (v) => F.pct(v, 0)]], d.gs);
   $("k").textContent = `取中位数：实际参与比例约 ${F.pct(d.k, 0)}。也就是说，满额调仓的金额里大约只有 ${F.pct(d.k, 0)} 真的会在季末成交。`;
   table("bull", [["当季股市", "g", null, { cls: "l" }], ["季度数", "n"], ["季末平均调仓（亿美元，正=卖）", "est", (v) => F.snum(v)], ["最后两天纳指平均", "last2", (v) => F.spct(v, 2), { color: true }]], d.bull);
+  const K = d.crash;
+  table("crash", [["季度", (r) => `<a href="#case-${r.q}">${r.q}</a>`], ["当季标普", "rs", (v) => F.spct(v), { color: true }], ["当季纳指", "ndx_q", (v) => F.spct(v), { color: true }],
+    ["估算养老金买入（亿美元）", "est", (v) => F.num(Math.abs(v))], ["最后两天纳指", "last2", (v) => F.spct(v), { color: true }], ["新季度前三天", "next3", (v) => F.spct(v), { color: true }],
+    ["季末仓位", "expo", (v) => F.pct(v, 0)], ["CTA", "cta", (v) => (isNum(v) ? (v > 0 ? "+" : "") + v.toFixed(1) : "—")], ["当时发生了什么", "what", null, { cls: "l" }]], K);
+  const upN = K.filter((x) => x.last2 > 0).length, nxN = K.filter((x) => x.next3 > 0).length;
+  const avg = (a) => a.reduce((s, v) => s + v, 0) / a.length;
+  concl("crashsum", [
+    `${K.length} 次里有 ${upN} 次季末两天是涨的。平均数被几次危机拉低：雷曼倒闭后国会否决救市（2008Q3）、欧债危机（2010Q2）、美国国债降级后的欧洲危机（2011Q3）各跌了 4%~5%。`,
+    `量化资金已经卖完时（季末仓位很低，如 2008Q4、2020Q1），养老金买盘容易和反弹同时出现；季末正好碰上新的坏消息时，养老金买盘挡不住。`,
+    `新季度前三天，${K.length} 次里有 ${nxN} 次上涨，平均 ${F.spct(avg(K.map((x) => x.next3)))}。可能有养老金延迟买入和新季度新资金的作用，但样本太少，只能参考。`,
+    `结论：大跌时决定方向的是消息和量化资金的被迫卖出，养老金方向向上，但力量太小。`,
+  ]);
+  $("cases").innerHTML = K.map((c) => `<div class="case" id="case-${c.q}">
+    <h4>${c.q}　<span class="muted">标普 ${F.spct(c.rs)}，纳指 ${F.spct(c.ndx_q)}，估算养老金买入 ${F.num(Math.abs(c.est))} 亿美元（纳指成分股约 ${F.num(Math.abs(c.est_ndx))} 亿）</span></h4>
+    <p><b>背景：</b>${c.what}</p><p><b>分析：</b>${c.why}</p>
+    <details><summary>逐日数据</summary><div class="tbl" id="cd-${c.q}"></div></details></div>`).join("");
+  K.forEach((c) => table(`cd-${c.q}`, [["日期", "date"], ["", "tag"], ["纳指", "ret", (v) => F.spct(v, 2), { color: true }], ["VXN 波动率指数", "vxn", (v) => F.num(v, 1)],
+    ["波动率控制仓位", "expo", (v) => F.pct(v, 0)], ["仓位变化", "d_expo", (v) => F.pp(v, 1), { color: true }], ["CTA", "cta", (v) => (isNum(v) ? v.toFixed(1) : "—")],
+    ["杠杆 ETF 调仓（亿美元）", "lev", (v) => F.snum(v, 1), { color: true }]], c.days));
   const ev = d.events;
   $("smooth").textContent = `方向上会，但力度很小。养老金每季调仓只占美股市值的万分之一左右，和每天几千亿美元的成交比起来很小。` +
     `历史上，估算要卖股票的季末，最后两天纳指平均 ${F.spct(ev[1].last2, 2)}；要买股票的季末平均 ${F.spct(ev[2].last2, 2)}；` +

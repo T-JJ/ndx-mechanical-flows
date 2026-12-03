@@ -67,3 +67,6 @@ details .tbl { max-height: 460px; overflow: auto; }
 .calc b { font-size: 18px; }
 footer { margin-top: 50px; color: var(--ink3); font-size: 12.5px; border-top: 1px solid var(--line); padding-top: 12px; }
 #comments { margin-top: 10px; }
+.case { border-top: 1px dashed var(--line); padding: 10px 0 4px; scroll-margin-top: 60px; }
+.case h4 { margin: 6px 0; font-size: 15px; }
+.case h4 .muted { font-weight: 400; }

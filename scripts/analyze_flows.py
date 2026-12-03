@@ -46,6 +46,61 @@ def fwd_ret(s, day, n):
     return s.iloc[j] / s.iloc[i] - 1
 
 
+def sys_series():
+    """每天的量化资金状态：波动率控制仓位、CTA 信号、杠杆 ETF 收盘调仓（亿美元）、纳指波动率指数 VXN。"""
+    c = ndx; lr = np.log(c).diff()
+    expo = (0.15 / (pd.concat([lr.rolling(21).std(), lr.rolling(63).std()], axis=1).max(axis=1) * np.sqrt(252))).clip(upper=1.5)
+    cta = pd.concat([np.sign(c - c.shift(h)) for h in [21, 63, 126, 252]], axis=1).mean(axis=1)
+    lev = pd.read_csv(os.path.join(HF, "hf_lev_etf_daily.csv"), parse_dates=["date"])
+    piv = lev.pivot_table(index="date", columns="ticker", values="aum")
+    L = lev.groupby("ticker")["leverage"].first()
+    reb = (piv.shift(1) * L * (L - 1)).sum(axis=1, min_count=1) * ret.reindex(piv.index) / 1e8
+    hm = pd.read_csv(os.path.join(HF, "hf_market_daily.csv"), index_col="date", parse_dates=True)
+    return pd.DataFrame(dict(ret=ret, expo=expo, d_expo=expo.diff(), cta=cta, lev=reb.reindex(c.index), vxn=hm["vxn_close"].reindex(c.index)))
+
+
+# 大跌季度的背景和分析（历史事件，手写；数字来自下面的逐日数据）
+CASES = {
+    "2008Q1": dict(
+        what="贝尔斯登濒临倒闭，3 月 16 日被摩根大通接手。",
+        why="季末两天纳指基本持平（+0.2%）。新季度第一天（4/1）瑞银公布巨额减记并增资、雷曼完成融资，市场认为最坏的时候过去了，纳指单日 +4.1%。"
+            "养老金约 204 亿美元的买盘和这次反弹方向一致，但当天的大涨主要来自消息。"),
+    "2008Q3": dict(
+        what="9 月 15 日雷曼破产；9 月 29 日美国众议院否决 7000 亿美元救市法案，纳指单日 −10.5%，次日反弹 +6.6%。",
+        why="最后两天合计 −4.6%，完全由国会投票这条消息决定。按模型，9/29 波动率控制仓位一天降了约 11 个百分点，是当天卖压的一部分；"
+            "养老金约 133 亿美元的买盘相比之下很小。10 月 3 日救市法案通过，但市场继续下跌，新季度前三天 −7.8%：危机还没到底，季末买盘挡不住。"),
+    "2008Q4": dict(
+        what="雷曼破产后的全面金融危机，纳指当季 −24%，11 月 20 日跌到当时的低点。",
+        why="季末两天 +3.3%，新年第一个交易日再涨 4.3%。这时波动率控制模型仓位只剩 23%，量化资金基本卖完，卖盘枯竭；"
+            "养老金约 451 亿美元的买盘和年初新资金一起出现，与反弹同步。这是 9 次里养老金“托底”最明显的一次。"),
+    "2009Q1": dict(
+        what="3 月 9 日金融危机见底，之后快速反弹。标普当季 −11.7%，纳指反而 +2.1%。",
+        why="按标普算养老金要买 134 亿美元，但纳指当季已经涨了，纳指成分股实际被买的更少。3 月 30 日美国政府否决通用和克莱斯勒的重组方案，纳指 −2.5%，"
+            "最后两天合计 −1.2%。4 月 2 日 G20 峰会和会计准则放宽（按市值计价规则）带动大涨，新季度前三天 +6.4%。这一次决定方向的是政策消息。"),
+    "2010Q2": dict(
+        what="希腊债务危机爆发，5 月 6 日美股“闪崩”，纳指当季 −11.2%。",
+        why="6 月 29 日中国经济数据下修、美国消费者信心大跌，市场担心经济二次探底，纳指 −3.9%，最后两天合计 −5.3%，是 9 次里最差的。"
+            "季末收盘就是当季最低点，7 月初见底后才反弹。季末买盘没能挡住这轮下跌，只是出现在底部附近。"),
+    "2011Q3": dict(
+        what="8 月 5 日标普下调美国国债评级，8 月 8 日纳指 −6.1%；之后欧债危机反复。",
+        why="9 月 30 日、10 月 3 日连续大跌（希腊表示达不到减赤目标），最后两天 −3.7%。10 月 4 日尾盘传出欧盟考虑注资银行，纳指当天由跌转涨 +2.1%，此后进入反弹。"
+            "这段时间杠杆 ETF 每天调仓只有 2 亿美元左右，影响很小；决定方向的是欧洲的消息。"),
+    "2018Q4": dict(
+        what="美联储 12 月 19 日继续加息，并表示缩表“自动进行”，纳指当季 −17%，12 月 24 日跌到低点。",
+        why="12 月 26 日纳指单日 +6.2%，当时不少交易员认为年末养老金买入的预期是原因之一。真正的季末两天（12/28、12/31）合计只涨 0.7%，"
+            "说明买盘可能提前到了圣诞节后。新年第 2 个交易日苹果下调营收预期，纳指 −3.4%，杠杆 ETF 收盘卖约 11 亿美元；第二天鲍威尔说加息可以“耐心”，纳指 +4.5%。"),
+    "2020Q1": dict(
+        what="新冠疫情暴发，3 月 16 日纳指单日 −12.2%，3 月 23 日见底；美联储宣布无限量宽松后，3 月 24 日 +7.8%。",
+        why="这是模型估算买入最多的一次（594 亿美元，纳指成分股约 250 亿），当时华尔街也普遍预期季末有大额养老金买盘。最后两天合计 +3.0%，3 月 30 日涨 4%。"
+            "这时波动率控制模型仓位只剩 16%，量化资金早已卖完，养老金买盘和底部反弹叠加。但新季度第一天（4/1）纳指又跌 4.2%，杠杆 ETF 收盘卖约 19 亿美元："
+            "季末买盘一结束，市场又回到由疫情消息主导。"),
+    "2022Q2": dict(
+        what="通胀创 40 年新高，美联储 6 月 15 日加息 0.75 个百分点，纳指当季 −22.5%。",
+        why="最后两天 −1.2%，其中 6 月 30 日杠杆 ETF 收盘卖约 17 亿美元；CTA 四个周期信号全空，量化资金一直在卖。7 月初转涨，新季度前三天 +3.0%，"
+            "杠杆 ETF 跟着买回约 38 亿美元。养老金约 352 亿美元的买盘方向向上，但被持续的加息预期盖过。"),
+}
+
+
 # ---------------------------------------------------------------- 1 养老金
 def pension():
     z = pd.read_csv(os.path.join(FL, "z1_pension.csv"))
@@ -117,6 +172,18 @@ def pension():
     for b in ["大涨（>8%）", "上涨（0~8%）", "下跌（0~-8%）", "大跌（<-8%）"]:
         x = done[done.b == b]
         bull.append(dict(g=b, n=len(x), est=yi(x.est.mean()), last2=x.ret_last2.mean()))
+    # 大跌季度逐个看：季末前两天 + 新季度前三天的逐日数据
+    ss = sys_series()
+    crash = []
+    for q, x in done[done.rs < -0.08].iterrows():
+        pq = q - pd.offsets.QuarterEnd(1)
+        d5 = ndx.index[ndx.index <= q][-2:].append(ndx.index[ndx.index > q][:3])
+        qr = ndx[d5[1]] / ndx[ndx.index <= pq].iloc[-1] - 1
+        days = [dict(date=dd, tag="季末" if dd <= q else "新季度", ret=ss.ret[dd], expo=ss.expo[dd], d_expo=ss.d_expo[dd],
+                     cta=ss.cta[dd], lev=ss.lev[dd], vxn=ss.vxn[dd]) for dd in d5]
+        cs = CASES.get(x.label, {})
+        crash.append(dict(q=x.label, rs=x.rs, ndx_q=qr, est=yi(x.est), est_ndx=yi(x.est_ndx), last2=x.ret_last2, next3=x.ret_next3,
+                          expo=ss.expo[d5[1]], cta=ss.cta[d5[1]], what=cs.get("what", ""), why=cs.get("why", "暂无文字分析。"), days=days))
     inst_f = inst.dropna(subset=["flow_pct"])[["flow_pct", "ret"]].reset_index()
     corr13 = float(inst_f["flow_pct"].corr(inst_f["ret"])) if len(inst_f) > 4 else None
     zl = z.iloc[-1]
@@ -143,7 +210,7 @@ def pension():
                  pen_share=zl.pension_equity / mkt_cap)
     gs_tab = [dict(q=k2, gs=v / 1e8, full=yi(pl.loc[k2, "full"]) if k2 in pl.index else None) for k2, v in gs.items()]
     out = dict(asof=ASOF, concl=[c for c in concl if c], sizes=sizes, comp=comp, hist=hist, k=k, gs=gs_tab, events=ev,
-               bull=bull, inst13f=dict(rows=inst_f.to_dict("records"), corr=corr13),
+               bull=bull, crash=crash, inst13f=dict(rows=inst_f.to_dict("records"), corr=corr13),
                current=dict(q=cur.label, rs=cur.rs, rb=cur.rb, est=yi(cur.est), est_ndx=yi(cur.est_ndx), impact=cur.impact,
                             qend=str((ASOF + pd.offsets.QuarterEnd(0)).date())))
     dump("pension", out)
