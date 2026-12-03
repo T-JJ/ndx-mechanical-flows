@@ -796,6 +796,30 @@ def fms():
     cft = dict(dates=[str(x.date()) for x in cf.report_date], am=am.round(1).tolist(),
                ndx=ndx.reindex(cf.report_date, method="ffill").round(0).tolist(), now=float(am.iloc[-1]),
                pct=float((am <= am.iloc[-1]).mean()))
+    # 期货机构仓位的自动解读：看最近一轮下跌期间资产管理人有没有减仓，以及现在仓位的高低
+    amS = pd.Series(am.values, index=cf.report_date.values)
+    t_last = amS.index[-1]
+    win = ndx[(ndx.index > t_last - pd.Timedelta(weeks=8)) & (ndx.index <= t_last)]
+    peak_d = win.idxmax(); dd = float(win.iloc[-1] / win.max() - 1)
+    a0 = float(amS[amS.index <= peak_d].iloc[-1]) if (amS.index <= peak_d).any() else float(amS.iloc[-5])
+    a1 = float(amS.iloc[-1]); a4 = float(amS.iloc[-5]) if len(amS) > 5 else a0
+    med = float(amS.median()); pct = float((amS <= a1).mean())
+    reads = []
+    if dd <= -0.05 and a1 - a0 >= -2:
+        reads.append(("好的一面", f"长期资金没有恐慌离场：纳指从 {peak_d:%m/%d} 的高点跌了 {abs(dd):.0%}，同期资产管理人净多从 {a0:.0f}% 变成 {a1:.0f}%，"
+                                  "下跌主要是量化资金和杠杆 ETF 的机械卖出，不是机构在撤。"))
+    elif (dd <= -0.05 and a1 - a0 < -2) or a1 - a4 <= -3:
+        base, frm = (a0, f"纳指从 {peak_d:%m/%d} 的高点跌了 {abs(dd):.0%}，同期") if dd <= -0.05 else (a4, "近 4 周")
+        reads.append(("需要注意", f"机构在减仓：{frm}资产管理人净多从 {base:.0f}% 降到 {a1:.0f}%，期货上的长期资金也在撤，下跌可能不只是机械卖出。"))
+    else:
+        reads.append(("现在的状态", f"近 4 周资产管理人净多从 {a4:.0f}% 变为 {a1:.0f}%，变化不大，机构仓位比较稳定。"))
+    if pct >= 0.7:
+        reads.append(("风险的一面", f"仓位偏高（高于 2015 年以来 {pct:.0%} 的时间）。如果之后转向减仓，回到中位数 {med:.0f}% 还要减 {a1 - med:.0f} 个百分点，可以卖的空间不少。"))
+    elif pct <= 0.3:
+        reads.append(("另一面", f"仓位已经偏低（只高于 2015 年以来 {pct:.0%} 的时间），可以卖的空间不大，反而有回补买入的空间。"))
+    else:
+        reads.append(("另一面", f"仓位处在中间水平（高于 2015 年以来 {pct:.0%} 的时间），往哪个方向调都有空间。"))
+    cft["reads"] = [dict(k=k, v=v) for k, v in reads]
     concl = []
     lc = m.dropna(subset=["cash_pct"])
     if len(lc):

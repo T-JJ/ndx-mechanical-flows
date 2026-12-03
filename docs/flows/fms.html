@@ -26,10 +26,7 @@
   <p>美银调查每月一次，且原始报告收费。美国期货监管机构（CFTC）每周公布纳指期货里“资产管理人”的多空仓位，可以当作机构仓位的高频替代。</p>
   <div class="chart" id="cftc"></div>
   <p class="note" id="cftcn"></p>
-  <ul>
-    <li><b>好的一面：</b>长期资金没有恐慌离场，这次下跌主要是量化资金和杠杆 ETF 的机械卖出，不是机构在撤。</li>
-    <li><b>风险的一面：</b>如果之后真的转向减仓，现在的仓位还有不少可以卖的空间。</li>
-  </ul>
+  <ul id="cftcread"></ul>
 
   <h2>数据详情</h2>
   <details><summary>逐月数据（含来源链接）</summary><div class="tbl" id="rows"></div></details>
@@ -61,6 +58,7 @@ getJSON("fms").then((d) => {
       { type: "line", name: "纳指", data: f.ndx, yAxisIndex: 1, showSymbol: false, lineStyle: { color: T.ink, width: 1.1 }, itemStyle: { color: T.ink } }],
   }));
   $("cftcn").textContent = `现在 ${F.num(f.now, 0)}%，高于 2015 年以来 ${F.pct(f.pct, 0)} 的时间。数值越高说明机构在期货上越看多、仓位越满。`;
+  $("cftcread").innerHTML = (f.reads || []).map((x) => `<li><b>${x.k}：</b>${x.v}</li>`).join("");
   table("rows", [["月份", "month"], ["现金%", "cash_pct", (v) => F.num(v, 1)], ["科技净超配%", "tech_net_ow", (v) => F.num(v, 0)], ["美股净超配%", "us_eq_net_ow", (v) => F.num(v, 0)],
     ["股票净超配%", "equity_net_ow", (v) => F.num(v, 0)], ["之后 1 个月纳指", "f1", (v) => F.spct(v), { color: true }], ["最拥挤交易", "most_crowded", null, { cls: "l" }],
     ["备注", "note", null, { cls: "l" }], ["可信度", "confidence"], ["来源", "source_url", (v) => (v ? `<a href="${v}" target="_blank" rel="noopener">链接</a>` : "—")]], d.rows.slice().reverse());
