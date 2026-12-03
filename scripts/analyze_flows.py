@@ -522,6 +522,10 @@ def quant():
             concl.append(f"做市商 Gamma 分界点：纳指 {zg:,.0f}（现价低 {1 - C/zg:.1%}）。现价在它下方，做市商跌时跟着卖、涨时跟着买，放大波动；站回 {zg:,.0f} 以上才会转为压低波动。")
         else:
             concl.append(f"做市商 Gamma 分界点：纳指 {zg:,.0f}（距现价 {zg/C - 1:+.1%}）。现在在它上方，做市商低买高卖、压低波动；跌破 {zg:,.0f} 后会转为跟着卖，放大下跌。")
+        cw = o.call_wall * ratio
+        if cw > C:
+            concl[-1] += (f"上方阻力：纳指 {cw:,.0f} 附近（距现价 {cw/C - 1:+.1%}）。原因很简单：这个价位上，投资者卖给做市商的认购期权（看涨的权利）最多。"
+                          f"指数涨到这附近时，做市商手里这批期权越来越值钱，为了不赌方向，他们得一边涨一边卖股票，卖盘最集中，所以不容易涨过去。")
     below = sorted([x for x in levels if x["dist"] > 0], key=lambda x: x["dist"])
     above = sorted([x for x in levels if x["dist"] < 0], key=lambda x: -x["dist"])
     if below:
