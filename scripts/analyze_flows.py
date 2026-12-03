@@ -489,6 +489,11 @@ def quant():
     per1 = float((piv.ffill().iloc[-1] * L * (L - 1)).sum()) * 0.01
     aum_tab = [dict(t=t, L=int(L[t]), aum=yi(piv[t].dropna().iloc[-1]),
                     per1=yi(piv[t].dropna().iloc[-1] * L[t] * (L[t] - 1) * 0.01)) for t in piv.columns if piv[t].notna().any()]
+    lp = os.path.join(FL, "lev_etf_latest.csv")
+    if os.path.exists(lp):  # 每天更新的最新规模优先
+        ll = pd.read_csv(lp)
+        per1 = float((ll.aum * ll.leverage * (ll.leverage - 1)).sum()) * 0.01
+        aum_tab = [dict(t=x.ticker, L=int(x.leverage), aum=x.aum / 1e8, per1=x.aum * x.leverage * (x.leverage - 1) * 0.01 / 1e8, date=x.date) for x in ll.itertuples()]
     lev_top = levdf.reindex(levdf.reb.abs().sort_values(ascending=False).index).head(15)
     lev_tab = [dict(date=i, ret=x.ret, reb=yi(x.reb), share=x.share) for i, x in lev_top.iterrows()]
     # 期权 / Gamma

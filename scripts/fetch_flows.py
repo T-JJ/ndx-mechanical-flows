@@ -167,6 +167,9 @@ def options_snapshot():
                 rows.append([exp, kind, K, iv, oi, vol, T])
         time.sleep(0.3)
     ch = pd.DataFrame(rows, columns=["exp", "kind", "strike", "iv", "oi", "volume", "T"])
+    # Yahoo 在美股收盘后到次日开盘前，有时会把持仓量清零、隐含波动率乱填；这种快照不用，保留上一份
+    if ch["oi"].sum() < 1_000_000:
+        print(f"QQQ 期权：持仓量异常（合计 {ch['oi'].sum():,.0f} 张），沿用上一份快照"); return
     ch = ch[(ch["iv"] > 0.01) & (ch["iv"] < 3)]
 
     def gex_at(S):
@@ -202,6 +205,21 @@ def options_snapshot():
     pd.DataFrame(curve, columns=["spot", "gex"]).to_csv(os.path.join(OUT, "qqq_gex_curve.csv"), index=False)
     print("QQQ 期权", asof, "现价", round(spot, 2), "总 Gamma（每 1%，亿美元）", round(summ["total_gex"] / 1e8, 1), "翻转点", flip and round(flip, 1))
 
+LEV = {"TQQQ": 3, "QLD": 2, "SQQQ": -3, "QID": -2, "PSQ": -1}
+
+
+def lev_latest():
+    """ProShares 纳指杠杆/反向 ETF 最新规模（每天），用来算“纳指每涨跌 1% 要调多少”。"""
+    rows = []
+    for t, L in LEV.items():
+        req = urllib.request.Request(f"https://accounts.profunds.com/etfdata/ByFund/{t}-historical_nav.csv", headers={"User-Agent": UA})
+        d = pd.read_csv(io.BytesIO(urllib.request.urlopen(req, timeout=60).read()), nrows=5)
+        x = d.iloc[0]
+        rows.append(dict(ticker=t, leverage=L, date=pd.to_datetime(x["Date"]).strftime("%Y-%m-%d"), aum=float(x["Assets Under Management"])))
+    pd.DataFrame(rows).to_csv(os.path.join(OUT, "lev_etf_latest.csv"), index=False)
+    print("杠杆 ETF 最新规模", rows[0]["date"], f"合计 {sum(r['aum'] for r in rows)/1e8:,.0f} 亿美元")
+
+
 US_PENSION = r"RETIRE|PENSION|EMPLOYEES|STRS|PERS|INVESTMENT BOARD|BOARD OF ADMINISTRATION|TEACHER"
 NON_US = r"INSURANCE|ANNUITY|ONTARIO|CANADA|PROVIDA|SIEMENS|PDN|PUBLIC SECTOR PENSION|ALECTA|MENORA|BRITISH|AP-FONDEN|TJANSTEPENSION|AMF |TESCO|KERREN|KEREN|NATIONAL PENSION SERVICE|ATUDOT|CLAL|OPSEU|SABIC|RAILWAY PENSION|MIGDAL|LOCAL PENSIONS PARTNERSHIP|PFA |MEITAV|COLLEGES OF APPLIED|ADVISORS"
 
@@ -234,7 +252,7 @@ def pension_weights():
 
 
 if __name__ == "__main__":
-    steps = [("Z.1", fred), ("行情", market), ("期权", options_snapshot), ("养老金持仓权重", pension_weights)]
+    steps = [("Z.1", fred), ("行情", market), ("期权", options_snapshot), ("杠杆ETF", lev_latest), ("养老金持仓权重", pension_weights)]
     if "--no-sec" not in sys.argv:
         steps.append(("SEC 回购", sec_buybacks))
     bad = []
