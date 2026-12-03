@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>公司回购</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <script src="../echarts.min.js"></script>
 </head>
 <body>
@@ -34,7 +34,7 @@
   <details><summary>每季度合计</summary><div class="tbl" id="qt"></div></details>
   <p class="muted">来源：SEC XBRL 财报数据（PaymentsForRepurchaseOfCommonStock，年初至今金额逐季相减），SEC 8-K 2.02 公告日。只含当前纳指成分股中在美国按季申报的公司（ASML、PDD 等外国公司不按季报，不在内）。</p>
 </div>
-<script src="common.js?v=3"></script>
+<script src="common.js?v=4"></script>
 <script>
 getJSON("buyback").then((d) => {
   $("asof").textContent = asofLine(d.asof);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>养老金再平衡</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <script src="../echarts.min.js"></script>
 </head>
 <body>
@@ -83,7 +83,7 @@
   <details><summary>养老金资产构成（季度，万亿美元）</summary><div class="tbl" id="compt"></div></details>
   <p class="muted">来源：美联储 Z.1（FRED 序列 BOGZ1LM593064105Q 等）、Yahoo Finance（^GSPC、AGG、^NDX）、SEC 13F、高盛估算（Reuters、华尔街见闻报道）。</p>
 </div>
-<script src="common.js?v=3"></script>
+<script src="common.js?v=4"></script>
 <script>
 getJSON("pension").then((d) => {
   $("asof").textContent = asofLine(d.asof);

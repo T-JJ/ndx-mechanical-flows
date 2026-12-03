@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>主动基金配置</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <script src="../echarts.min.js"></script>
 </head>
 <body>
@@ -32,7 +32,7 @@
   <details><summary>逐月数据（含来源链接）</summary><div class="tbl" id="rows"></div></details>
   <p class="muted">美银基金经理调查原文收费，本页数字来自 Reuters、Bloomberg、CNBC、Investing.com 等的公开报道，按月手工整理（可信度列：high = 当月报道直接给出；medium = 后续报道回溯或推算）。每月调查发布后需要手动补一行。期货数据来自 CFTC 金融期货交易者报告，每周自动更新。</p>
 </div>
-<script src="common.js?v=3"></script>
+<script src="common.js?v=4"></script>
 <script>
 getJSON("fms").then((d) => {
   $("asof").textContent = asofLine(d.asof) + `调查数据覆盖 ${d.first} 至 ${d.last}，共 ${d.n} 个月。`;

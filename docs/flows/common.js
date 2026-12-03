@@ -1,6 +1,6 @@
 // 公共工具：导航、取数、格式化、表格、图表主题
 const PAGES = [["index.html", "总览"], ["pension.html", "① 养老金再平衡"], ["quant.html", "② 量化与做市商"],
-  ["buyback.html", "③ 公司回购"], ["fms.html", "④ 主动基金配置"]];
+  ["buyback.html", "③ 公司回购"], ["fms.html", "④ 主动基金配置"], ["cases.html", "案例复盘"]];
 
 function nav() {
   const cur = location.pathname.split("/").pop() || "index.html";
