@@ -512,15 +512,32 @@ def quant():
     cta_state = "偏多" if last.cta > 0.3 else "偏空" if last.cta < -0.3 else "多空各半"
     below = [x for x in levels if x["dist"] > 0]
     near = min(below, key=lambda x: x["dist"]) if below else min(levels, key=lambda x: abs(x["dist"]))
-    concl = [
-        f"波动率控制：纳指近一个月年化波动 {last.rv21:.0%}，模型仓位 {last.expo:.0%}；明天若再跌 3%，仓位还要降 {abs(scen(-0.03))*100:.0f} 个百分点。",
-        f"CTA：四个周期 {n_long} 个看多，整体{cta_state}。下方最近的止损线是{near['name']} {near['level']:,.0f}（距现价 {near['dist']:+.1%}）。",
-        f"杠杆 ETF：纳指每涨跌 1%，收盘前要同向买卖约 {per1/1e8:.0f} 亿美元。",
-    ]
+    # 结论：量化与做市商主要放大波动 → 列出各自会放大波动的点位
+    C = last.close
+    lead = "量化与做市商对市场的主要作用在于放大波动。"
+    concl = []
     if not pd.isna(o.zero_gamma):
-        concl.append(f"做市商：QQQ 期权 Gamma 为{'负' if o.total_gex < 0 else '正'}（每 1% 约 {o.total_gex/1e8:+.0f} 亿美元），"
-                     f"{'下跌时做市商跟着卖，会放大波动' if o.total_gex < 0 else '做市商低买高卖，会压低波动'}；分界点约纳指 {o.zero_gamma*ratio:,.0f}。")
-    out = dict(asof=ASOF, concl=concl, chart=chart, scen=scen_tab, cuts=cut_tab, target=TARGET, calm=calm_tab[-15:],
+        zg = o.zero_gamma * ratio
+        if C < zg:
+            concl.append(f"做市商 Gamma 分界点：纳指 {zg:,.0f}（现价低 {1 - C/zg:.1%}）。现价在它下方，做市商跌时跟着卖、涨时跟着买，放大波动；站回 {zg:,.0f} 以上才会转为压低波动。")
+        else:
+            concl.append(f"做市商 Gamma 分界点：纳指 {zg:,.0f}（距现价 {zg/C - 1:+.1%}）。现在在它上方，做市商低买高卖、压低波动；跌破 {zg:,.0f} 后会转为跟着卖，放大下跌。")
+    below = sorted([x for x in levels if x["dist"] > 0], key=lambda x: x["dist"])
+    above = sorted([x for x in levels if x["dist"] < 0], key=lambda x: -x["dist"])
+    if below:
+        x = below[0]
+        concl.append(f"CTA 止损线：{x['name']} {x['level']:,.0f}（距现价 {-(1 - x['level']/C):.1%}）。跌破后这个周期也转空，趋势基金加速卖出。")
+    else:
+        concl.append("CTA 止损线：四个周期和 50、200 日均线都已在现价上方，趋势基金基本已经看空，继续下跌时卖压来自已有空头加仓。")
+    if above:
+        nm = "、".join(f"{x['name']} {x['level']:,.0f}" for x in above[:2])
+        concl.append(f"CTA 翻多线：{nm}（需上涨 {-above[0]['dist']:.1%} 起）。站上后对应信号转多，趋势基金开始买回，放大反弹。")
+    concl.append(f"杠杆 ETF：以 {ASOF:%m/%d} 收盘 {C:,.0f} 为基准，单日跌到 {C*0.97:,.0f}（−3%），收盘前要卖约 {per1*3/1e8:.0f} 亿美元；"
+                 f"跌到 {C*0.95:,.0f}（−5%）要卖约 {per1*5/1e8:.0f} 亿。单日涨同样幅度则买入同样金额。")
+    rv63_now = float(rv63.iloc[-1])
+    back = min(1.5, TARGET / max(0.25, rv63_now))
+    concl.append(f"波动率控制：近一个月波动 {last.rv21:.0%}，模型仓位已降到 {last.expo:.0%}，再跌能卖的不多；近一个月波动回落到 25% 时，仓位约回到 {back:.0%}，变成买盘。")
+    out = dict(asof=ASOF, lead=lead, concl=concl, chart=chart, scen=scen_tab, cuts=cut_tab, target=TARGET, calm=calm_tab[-15:],
                calm_stat=dict(n=len(calm_tab), f5=float(np.nanmean([x["f5"] for x in calm_tab])) if calm_tab else None),
                now=dict(close=last.close, rv21=last.rv21, expo=last.expo, cta=last.cta, ma200=last.ma200, ma50=last.ma50, n_long=n_long),
                levels=levels, future=fut, brk=brk_tab,
@@ -775,7 +792,7 @@ def home(P, Q, B, F):
     cards = [
         dict(part="pension", title="养老金再平衡", dir=pen_dir, text=P["concl"][1],
              key=f"{abs(c['est']):.0f} 亿美元", key_l=f"本季末估算{'卖出' if c['est'] > 0 else '买入'}"),
-        dict(part="quant", title="量化与做市商", dir=q_dir, text=Q["concl"][0] + Q["concl"][1],
+        dict(part="quant", title="量化与做市商", dir=q_dir, text=Q["lead"] + Q["concl"][0],
              key=f"{Q['lev']['per1']:.0f} 亿美元", key_l="纳指每涨跌 1%，杠杆 ETF 收盘调仓"),
         dict(part="buyback", title="公司回购", dir=b_dir, text=B["concl"][-1] + B["concl"][0],
              key=f"{B['window']['now']:.0%}", key_l="回购处于开窗期的比例"),

@@ -72,7 +72,7 @@
 <script>
 getJSON("quant").then((d) => {
   $("asof").textContent = asofLine(d.asof);
-  concl("concl", d.concl);
+  $("concl").innerHTML = `<p><b>${d.lead}</b></p><p>目前关注以下几个点位：</p><ol>${d.concl.map((x) => `<li>${x}</li>`).join("")}</ol>`;
   const c = d.chart, n = c.dates.length;
   chart("vc", (T) => ({
     tooltip: tip(T, { axisPointer: { link: [{ xAxisIndex: "all" }] } }), axisPointer: { link: [{ xAxisIndex: "all" }] }, legend: legend(T, { top: "52%", left: 50 }),
