@@ -10,3 +10,7 @@ __pycache__/
 *.pyc
 data/raw/market/stock_volume_daily.csv
 data/raw/hf/
+
+# 机械性资金网站：SEC 原始 JSON 很大，可随时重下
+data/raw/flows/sec/
+.claude/

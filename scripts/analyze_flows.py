@@ -1,0 +1,543 @@
+"""“机械性资金”四部分分析 → docs/flows/data/{home,pension,quant,buyback,fms}.json
+每部分：结论（短句，数据驱动）、图表数据、分析表、数据详情。"""
+import os, sys, json, math, datetime as dt
+import numpy as np, pandas as pd
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from common import RAW, PROC, DOCS
+
+FL = os.path.join(RAW, "flows")
+HF = os.path.join(PROC, "hf")
+OUT = os.path.join(DOCS, "flows", "data")
+os.makedirs(OUT, exist_ok=True)
+
+
+def r(x, n=2):
+    if x is None or (isinstance(x, float) and (math.isnan(x) or math.isinf(x))):
+        return None
+    return round(float(x), n)
+
+
+def dump(name, obj):
+    def fix(o):
+        if isinstance(o, dict): return {str(k): fix(v) for k, v in o.items()}
+        if isinstance(o, (list, tuple)): return [fix(v) for v in o]
+        if isinstance(o, (np.bool_,)): return bool(o)
+        if isinstance(o, (np.floating, float)): return r(o, 4)
+        if isinstance(o, np.integer): return int(o)
+        if isinstance(o, (pd.Timestamp, dt.date)): return str(o)[:10]
+        return o
+    json.dump(fix(obj), open(os.path.join(OUT, name + ".json"), "w", encoding="utf-8"),
+              ensure_ascii=False, separators=(",", ":"))
+
+
+mk = pd.read_csv(os.path.join(FL, "market_flows.csv"), index_col="date")
+mk.index = pd.to_datetime(mk.index)
+ndx = mk["close"]
+ASOF = mk.index[-1]
+ret = ndx.pct_change()
+
+
+def yi(x):  # 美元 → 亿美元
+    return None if x is None or pd.isna(x) else x / 1e8
+
+
+def fwd_ret(s, day, n):
+    i = s.index.get_loc(day); j = min(i + n, len(s) - 1)
+    return s.iloc[j] / s.iloc[i] - 1
+
+
+# ---------------------------------------------------------------- 1 养老金
+def pension():
+    z = pd.read_csv(os.path.join(FL, "z1_pension.csv"))
+    z["q_end"] = pd.to_datetime(z["q_end"])
+    z = z.dropna(subset=["pension_equity", "pension_debt"]).set_index("q_end")
+    for c in z.columns: z[c] = z[c] * 1e6  # 百万 → 美元
+    spx, agg = mk["spx"].dropna(), mk["agg_tr"].dropna()
+
+    def qret(s, a, b):
+        x = s[s.index <= a]; y = s[s.index <= b]
+        return y.iloc[-1] / x.iloc[-1] - 1 if len(x) and len(y) else np.nan
+
+    gm = pd.DataFrame(json.load(open(os.path.join(DOCS, "data", "group_metrics.json"), encoding="utf-8")))
+    inst = gm[(gm.type == "institution") & (gm.tier == "全部")].set_index("q")
+    ndx_share = float(inst["ndx_weight"].iloc[-1])
+
+    qe = pd.date_range("2004-03-31", ASOF + pd.offsets.QuarterEnd(0), freq="QE")
+    rows = []
+    for q in qe:
+        prev = q - pd.offsets.QuarterEnd(1)
+        hold = z[z.index <= prev]
+        if not len(hold): continue
+        h = hold.iloc[-1]
+        lag = (prev - hold.index[-1]).days > 10  # 持仓数据还没出来，用最近一期按行情推算
+        end = min(q, ASOF)
+        rs, rb = qret(spx, prev, end), qret(agg, prev, end)
+        E0, B0 = h["pension_equity"], h["pension_debt"]
+        if lag:
+            E0 *= 1 + qret(spx, hold.index[-1], prev); B0 *= 1 + qret(agg, hold.index[-1], prev)
+        w0 = E0 / (E0 + B0)
+        E1, B1 = E0 * (1 + rs), B0 * (1 + rb)
+        full = E1 - w0 * (E1 + B1)  # 正 = 要卖股票
+        rows.append(dict(q=q, label=f"{q.year}Q{q.quarter}", rs=rs, rb=rb, w0=w0, full=full, partial=q > ASOF))
+    p = pd.DataFrame(rows).set_index("q")
+    # 用高盛公开估算校准“实际参与比例”（不是每家都满额、按季调仓）
+    gs = {"2024Q1": 32e9, "2025Q2": 28e9, "2026Q3": 22e9}  # 2026Q3 取季度部分（另有月度 110 亿）
+    pl = p.set_index("label")
+    ratios = [gs[k] / pl.loc[k, "full"] for k in gs if k in pl.index and pl.loc[k, "full"] > 0]
+    k = float(np.median(ratios)) if ratios else 0.12
+    p["est"] = p["full"] * k
+    p["est_ndx"] = p["est"] * ndx_share
+    hm = pd.read_csv(os.path.join(HF, "hf_market_daily.csv"), index_col="date", parse_dates=True)
+    vol2 = (hm["cons_dollar_vol"].rolling(60).mean() * 2).dropna()
+
+    def last2(q):
+        d = ndx.index[ndx.index <= q]
+        if len(d) < 4 or q > ASOF: return np.nan, np.nan
+        e, s = d[-1], d[-3]
+        nxt = ndx.index[ndx.index > q][:3]
+        return ndx[e] / ndx[s] - 1, (ndx[nxt[-1]] / ndx[e] - 1) if len(nxt) == 3 else np.nan
+
+    lr = [last2(q) for q in p.index]
+    p["ret_last2"] = [a for a, b in lr]; p["ret_next3"] = [b for a, b in lr]
+    p["impact"] = [p.loc[q, "est_ndx"] / vol2[vol2.index <= q].iloc[-1] if len(vol2[vol2.index <= q]) else np.nan for q in p.index]
+    base2 = (ndx / ndx.shift(2) - 1)[ndx.index >= "2004-01-01"].mean()
+    done = p[~p.partial].dropna(subset=["ret_last2"])
+    sell, buy = done[done.est > 0], done[done.est < 0]
+    big_sell = done[done.est >= done.est.quantile(0.8)]
+    big_buy = done[done.est <= done.est.quantile(0.2)]
+    ev = [dict(g="任意两天（对照）", n=None, last2=base2, next3=None)]
+    for g, x in [("估算要卖股票的季末", sell), ("估算要买股票的季末", buy),
+                 ("卖得最多的 20% 季末", big_sell), ("买得最多的 20% 季末", big_buy)]:
+        ev.append(dict(g=g, n=len(x), last2=x.ret_last2.mean(), next3=x.ret_next3.mean(), up=(x.ret_last2 > 0).mean()))
+
+    def bucket(x):
+        return "大涨（>8%）" if x > .08 else "上涨（0~8%）" if x > 0 else "下跌（0~-8%）" if x > -.08 else "大跌（<-8%）"
+    done = done.assign(b=done.rs.apply(bucket))
+    bull = []
+    for b in ["大涨（>8%）", "上涨（0~8%）", "下跌（0~-8%）", "大跌（<-8%）"]:
+        x = done[done.b == b]
+        bull.append(dict(g=b, n=len(x), est=yi(x.est.mean()), last2=x.ret_last2.mean()))
+    inst_f = inst.dropna(subset=["flow_pct"])[["flow_pct", "ret"]].reset_index()
+    corr13 = float(inst_f["flow_pct"].corr(inst_f["ret"])) if len(inst_f) > 4 else None
+    zl = z.iloc[-1]
+    cur = p.iloc[-1]
+    mkt_cap = zl["us_equity_total"]
+    concl = [
+        f"美国养老金约 {zl['pension_total']/1e12:.1f} 万亿美元，直接持股 {zl['pension_equity']/1e12:.1f} 万亿，其中纳指成分股约 {zl['pension_equity']*ndx_share/1e12:.1f} 万亿。",
+        f"本季到 {ASOF:%m/%d}，股票 {cur.rs:+.1%}、债券 {cur.rb:+.1%}，估算季末要{'卖' if cur.est > 0 else '买'}约 {abs(cur.est)/1e8:.0f} 亿美元股票，纳指成分股约 {abs(cur.est_ndx)/1e8:.0f} 亿。",
+        f"这只相当于纳指成分股两天成交额的 {abs(cur.impact):.1%}，影响季末尾盘，改变不了趋势。" if not pd.isna(cur.impact) else "",
+        f"牛市卖、熊市买，方向上是“削峰填谷”；但每季金额平均只占美股市值的 {abs(done.est).mean()/mkt_cap:.2%}，平滑作用很小。",
+        f"2004 年以来，估算要卖股票的季末，最后两天纳指平均 {sell.ret_last2.mean():+.2%}，和平时（{base2:+.2%}）几乎一样，看不出明显压价。",
+    ]
+    hist = [dict(q=x.label, rs=x.rs, rb=x.rb, w0=x.w0, full=yi(x.full), est=yi(x.est), est_ndx=yi(x.est_ndx),
+                 impact=x.impact, last2=x.ret_last2, next3=x.ret_next3, partial=bool(x.partial))
+            for _, x in p.iterrows()]
+    comp = [dict(q=f"{i.year}Q{i.quarter}", equity=x.pension_equity / 1e12, funds=x.pension_fund_shares / 1e12,
+                 debt=x.pension_debt / 1e12,
+                 other=(x.pension_total - x.pension_equity - x.pension_fund_shares - x.pension_debt) / 1e12)
+            for i, x in z[z.index >= "2000-01-01"].iterrows()]
+    sizes = dict(total=zl.pension_total / 1e12, equity=zl.pension_equity / 1e12, funds=zl.pension_fund_shares / 1e12,
+                 debt=zl.pension_debt / 1e12, private=zl.private_db_dc_total / 1e12, state=zl.state_local_total / 1e12,
+                 federal=zl.federal_total / 1e12, ndx_share=ndx_share, ndx_equity=zl.pension_equity * ndx_share / 1e12,
+                 asof=f"{z.index[-1].year}Q{z.index[-1].quarter}", us_equity=mkt_cap / 1e12,
+                 pen_share=zl.pension_equity / mkt_cap)
+    gs_tab = [dict(q=k2, gs=v / 1e8, full=yi(pl.loc[k2, "full"]) if k2 in pl.index else None) for k2, v in gs.items()]
+    out = dict(asof=ASOF, concl=[c for c in concl if c], sizes=sizes, comp=comp, hist=hist, k=k, gs=gs_tab, events=ev,
+               bull=bull, inst13f=dict(rows=inst_f.to_dict("records"), corr=corr13),
+               current=dict(q=cur.label, rs=cur.rs, rb=cur.rb, est=yi(cur.est), est_ndx=yi(cur.est_ndx), impact=cur.impact,
+                            qend=str((ASOF + pd.offsets.QuarterEnd(0)).date())))
+    dump("pension", out)
+    return out
+
+
+# ---------------------------------------------------------------- 2 量化与做市商
+def quant():
+    d = mk[mk.index >= "1990-01-01"].copy()
+    lr = np.log(d.close).diff()
+    rv21 = lr.rolling(21).std() * np.sqrt(252)
+    rv63 = lr.rolling(63).std() * np.sqrt(252)
+    TARGET = 0.15
+    expo = (TARGET / pd.concat([rv21, rv63], axis=1).max(axis=1)).clip(upper=1.5)
+    d["rv21"], d["expo"] = rv21, expo
+    d["d_expo"] = expo.diff()
+    dret = d.close.pct_change()
+
+    def scen(x):
+        l2 = pd.concat([lr.iloc[-62:], pd.Series([math.log(1 + x)])], ignore_index=True)
+        v21, v63 = l2.iloc[-21:].std() * math.sqrt(252), l2.iloc[-63:].std() * math.sqrt(252)
+        return min(1.5, TARGET / max(v21, v63)) - expo.iloc[-1]
+    scen_tab = [dict(move=x, d_expo=scen(x)) for x in [-0.05, -0.03, -0.02, -0.01, 0.01, 0.02, 0.03]]
+    cuts = d.dropna(subset=["d_expo"]).nsmallest(15, "d_expo")
+    cut_tab = [dict(date=i, ret=dret.get(i), rv21=x.rv21, d_expo=x.d_expo, expo=x.expo,
+                    f5=fwd_ret(d.close, i, 5), f20=fwd_ret(d.close, i, 20)) for i, x in cuts.iterrows()]
+    # “平静后突然大跌”：前一天仓位已满（≥100%）且当天跌超 3%
+    calm = d[(d.expo.shift(1) >= 1.0) & (dret <= -0.03)]
+    calm_tab = [dict(date=i, ret=dret.get(i), d_expo=x.d_expo, f5=fwd_ret(d.close, i, 5)) for i, x in calm.iterrows()]
+    # CTA：四个周期“现价 vs N 天前”
+    H = [21, 63, 126, 252]
+    HN = {21: "1 个月", 63: "3 个月", 126: "6 个月", 252: "1 年"}
+    sig = pd.concat([np.sign(d.close - d.close.shift(h)) for h in H], axis=1).mean(axis=1)
+    d["cta"] = sig
+    d["ma50"], d["ma200"] = d.close.rolling(50).mean(), d.close.rolling(200).mean()
+    closes = d.close.values
+    fut_dates = pd.bdate_range(ASOF + pd.Timedelta(days=1), periods=15)
+    fut = []
+    for k, fd in enumerate(fut_dates, start=1):
+        row = dict(k=k, date=str(fd.date()))
+        for h in H:
+            idx = len(closes) - 1 + k - h
+            row[f"h{h}"] = closes[idx] if 0 <= idx < len(closes) else None
+        fut.append(row)
+    last = d.iloc[-1]
+    levels = [dict(name=f"{HN[h]}趋势线", level=closes[-h], dist=last.close / closes[-h] - 1,
+                   state="多" if last.close > closes[-h] else "空", how=f"{h} 个交易日前的收盘价") for h in H]
+    levels += [dict(name="50 日均线", level=last.ma50, dist=last.close / last.ma50 - 1,
+                    state="上方" if last.close > last.ma50 else "下方", how="最近 50 天收盘价平均"),
+               dict(name="200 日均线", level=last.ma200, dist=last.close / last.ma200 - 1,
+                    state="上方" if last.close > last.ma200 else "下方", how="最近 200 天收盘价平均")]
+    above = d.close > d.ma200
+    brk = d[(~above) & (above.shift(1).rolling(20).min() == 1)]
+    brk = brk[brk.index >= "2000-01-01"]
+
+    def mdd(day, n=20):
+        i = d.index.get_loc(day); seg = d.close.iloc[i:i + n + 1]
+        return seg.min() / d.close.iloc[i] - 1
+    brk_tab = [dict(date=i, close=x.close, ma200=x.ma200, f5=fwd_ret(d.close, i, 5), f20=fwd_ret(d.close, i, 20),
+                    dd20=mdd(i)) for i, x in brk.iterrows()]
+    brk_df = pd.DataFrame(brk_tab)
+    # 杠杆 ETF
+    lev = pd.read_csv(os.path.join(HF, "hf_lev_etf_daily.csv"), parse_dates=["date"])
+    piv = lev.pivot_table(index="date", columns="ticker", values="aum")
+    L = lev.groupby("ticker")["leverage"].first()
+    fac = (piv.shift(1) * L * (L - 1)).sum(axis=1, min_count=1)
+    rr = ret.reindex(fac.index)
+    hm = pd.read_csv(os.path.join(HF, "hf_market_daily.csv"), index_col="date", parse_dates=True)
+    levdf = pd.DataFrame(dict(reb=fac * rr, ret=rr, vol=hm["cons_dollar_vol"].reindex(fac.index))).dropna(subset=["reb"])
+    levdf["share"] = levdf.reb / levdf.vol
+    per1 = float((piv.ffill().iloc[-1] * L * (L - 1)).sum()) * 0.01
+    aum_tab = [dict(t=t, L=int(L[t]), aum=yi(piv[t].dropna().iloc[-1]),
+                    per1=yi(piv[t].dropna().iloc[-1] * L[t] * (L[t] - 1) * 0.01)) for t in piv.columns if piv[t].notna().any()]
+    lev_top = levdf.reindex(levdf.reb.abs().sort_values(ascending=False).index).head(15)
+    lev_tab = [dict(date=i, ret=x.ret, reb=yi(x.reb), share=x.share) for i, x in lev_top.iterrows()]
+    # 期权 / Gamma
+    oh = pd.read_csv(os.path.join(FL, "qqq_options_history.csv"))
+    prof = pd.read_csv(os.path.join(FL, "qqq_gex_latest.csv"))
+    curve = pd.read_csv(os.path.join(FL, "qqq_gex_curve.csv"))
+    o = oh.iloc[-1]
+    ratio = last.close / o.spot  # QQQ → 纳指点位换算
+    c3 = d[d.index >= ASOF - pd.DateOffset(years=3)]
+    chart = dict(dates=[str(i.date()) for i in c3.index], ohlc=c3[["open", "close", "low", "high"]].round(1).values.tolist(),
+                 ma200=c3.ma200.round(1).tolist(), ma50=c3.ma50.round(1).tolist(), expo=c3.expo.round(3).tolist(),
+                 rv=c3.rv21.round(3).tolist(), cta=c3.cta.round(2).tolist())
+    l3 = levdf[levdf.index >= ASOF - pd.DateOffset(years=3)]
+    levc = dict(dates=[str(i.date()) for i in l3.index], reb=(l3.reb / 1e8).round(1).tolist(), ret=l3.ret.round(4).tolist())
+    n_long = int(sum(closes[-1] > closes[-h] for h in H))
+    cta_state = "偏多" if last.cta > 0.3 else "偏空" if last.cta < -0.3 else "多空各半"
+    below = [x for x in levels if x["dist"] > 0]
+    near = min(below, key=lambda x: x["dist"]) if below else min(levels, key=lambda x: abs(x["dist"]))
+    concl = [
+        f"波动率控制：纳指近一个月年化波动 {last.rv21:.0%}，模型仓位 {last.expo:.0%}；明天若再跌 3%，仓位还要降 {abs(scen(-0.03))*100:.0f} 个百分点。",
+        f"CTA：四个周期 {n_long} 个看多，整体{cta_state}。下方最近的止损线是{near['name']} {near['level']:,.0f}（距现价 {near['dist']:+.1%}）。",
+        f"杠杆 ETF：纳指每涨跌 1%，收盘前要同向买卖约 {per1/1e8:.0f} 亿美元。",
+    ]
+    if not pd.isna(o.zero_gamma):
+        concl.append(f"做市商：QQQ 期权 Gamma 为{'负' if o.total_gex < 0 else '正'}（每 1% 约 {o.total_gex/1e8:+.0f} 亿美元），"
+                     f"{'下跌时做市商跟着卖，会放大波动' if o.total_gex < 0 else '做市商低买高卖，会压低波动'}；分界点约纳指 {o.zero_gamma*ratio:,.0f}。")
+    out = dict(asof=ASOF, concl=concl, chart=chart, scen=scen_tab, cuts=cut_tab, target=TARGET, calm=calm_tab[-15:],
+               calm_stat=dict(n=len(calm_tab), f5=float(np.nanmean([x["f5"] for x in calm_tab])) if calm_tab else None),
+               now=dict(close=last.close, rv21=last.rv21, expo=last.expo, cta=last.cta, ma200=last.ma200, ma50=last.ma50, n_long=n_long),
+               levels=levels, future=fut, brk=brk_tab,
+               brk_stat=dict(n=len(brk_df), f20=brk_df.f20.mean() if len(brk_df) else None,
+                             dd20=brk_df.dd20.median() if len(brk_df) else None, win=(brk_df.f20 > 0).mean() if len(brk_df) else None),
+               lev=dict(per1=yi(per1), aum=aum_tab, top=lev_tab, chart=levc,
+                        share_med=float(levdf.share.abs().median()), p98=float(levdf.reb.abs().quantile(0.98)) / 1e8),
+               gamma=dict(asof=o.date, spot=o.spot, ndx_ratio=ratio, total=yi(o.total_gex),
+                          zero=None if pd.isna(o.zero_gamma) else o.zero_gamma, pc_oi=o.pc_oi, pc_vol=o.pc_vol,
+                          call_wall=o.call_wall, put_wall=o.put_wall,
+                          hist=oh.assign(total_gex=oh.total_gex / 1e8).where(oh.notna(), None).to_dict("records"),
+                          prof=prof.assign(gex=prof.gex / 1e8).to_dict("records"),
+                          curve=curve.assign(gex=curve.gex / 1e8).to_dict("records")))
+    dump("quant", out)
+    return out
+
+
+# ---------------------------------------------------------------- 3 公司回购
+def quarterize(f):
+    """年初至今（YTD）的现金流 → 单季度。返回 {(start, end): 值}。"""
+    f = f.copy(); f["start"] = pd.to_datetime(f["start"]); f["end"] = pd.to_datetime(f["end"])
+    f = f.sort_values("filed").drop_duplicates(["start", "end"], keep="last")
+    f["days"] = (f.end - f.start).dt.days
+    q = {}
+    for _, x in f[(f.days > 75) & (f.days < 105)].iterrows():
+        q[(x.start, x.end)] = x.val
+    for st, g in f.groupby("start"):
+        g = g.sort_values("end")
+        prev_end = prev_val = None
+        for _, x in g.iterrows():
+            if x.days < 75: continue
+            if x.days < 105:
+                prev_end, prev_val = x.end, x.val; continue
+            if prev_end is not None and 75 < (x.end - prev_end).days < 105:
+                q.setdefault((prev_end + pd.Timedelta(days=1), x.end), x.val - prev_val)
+            prev_end, prev_val = x.end, x.val
+    return q
+
+
+def buyback():
+    f = pd.read_csv(os.path.join(FL, "buyback_facts.csv"))
+    mem = pd.read_csv(os.path.join(FL, "ndx_members.csv")).set_index("ticker")
+    rows = []
+    for t, g in f.groupby("ticker"):
+        bb = g[g.concept == "PaymentsForRepurchaseOfCommonStock"]
+        alt = g[g.concept == "PaymentsForRepurchaseOfEquity"]
+        if len(alt) and (not len(bb) or pd.to_datetime(alt.end).max() > pd.to_datetime(bb.end).max() + pd.Timedelta(days=200)):
+            bb = alt
+        for kind, src in (("bb", bb), ("ni", g[g.concept == "NetIncomeLoss"])):
+            if not len(src): continue
+            for (st, en), v in quarterize(src).items():
+                mid = st + (en - st) / 2
+                rows.append(dict(ticker=t, kind=kind, start=st, end=en, cq=f"{mid.year}Q{mid.quarter}", y=mid.year, qn=mid.quarter, val=v))
+    q = pd.DataFrame(rows).sort_values("end").drop_duplicates(["ticker", "kind", "cq"], keep="last")
+    bbq = q[q.kind == "bb"]
+    tot = bbq.groupby("cq").agg(val=("val", "sum"), n=("ticker", "nunique"))
+    tot = tot[tot.index >= "2012Q1"]
+    recent_n = tot.n.iloc[-8:].max()
+    last_cq = tot[tot.n >= recent_n * 0.85].index[-1]
+    tot = tot[tot.index <= last_cq]
+    tt = tot.copy(); tt["y"] = tt.index.str[:4].astype(int); tt["qn"] = tt.index.str[-1].astype(int)
+    cnt = tt.groupby("y").qn.count(); full_years = list(cnt[cnt == 4].index)
+    sh = tt[tt.y.isin(full_years)].copy(); sh["share"] = sh.val / sh.groupby("y").val.transform("sum")
+    season = sh.groupby("qn").share.agg(["mean", "min", "max"]).reset_index()
+    p = q.pivot_table(index=["ticker", "y"], columns=["kind", "qn"], values="val")
+    test = []
+    for (t, y), x in p.iterrows():
+        try:
+            pv = p.loc[(t, y - 1)]
+            ni3, ni3p, b4, b4p = x[("ni", 3)], pv[("ni", 3)], x[("bb", 4)], pv[("bb", 4)]
+        except KeyError:
+            continue
+        if any(pd.isna(v) for v in (ni3, ni3p, b4, b4p)) or ni3p <= 0 or b4p <= 0: continue
+        test.append(dict(t=t, y=y, ni_g=ni3 / ni3p - 1, bb_g=b4 / b4p - 1))
+    test = pd.DataFrame(test)
+    good, weak = test[test.ni_g > 0.15], test[test.ni_g <= 0.15]
+    rank_corr = float(test.ni_g.rank().corr(test.bb_g.rank())) if len(test) > 10 else None
+    by_year = [dict(y=int(y), n=len(x), ni=x.ni_g.median(), bb=x.bb_g.median()) for y, x in test.groupby("y")]
+    ann = tt.groupby("y").val.sum()
+    y_now, qn_now = int(last_cq[:4]), int(last_cq[-1])
+    ytd = tt[tt.y == y_now].val.sum(); ytd_prev = tt[(tt.y == y_now - 1) & (tt.qn <= qn_now)].val.sum()
+    # 静默期日历：季末前 14 天 → 财报发布后 1 天
+    er = pd.read_csv(os.path.join(FL, "earnings_dates.csv"), parse_dates=["filed", "report_date"])
+    w = bbq[bbq.end >= bbq.end.max() - pd.Timedelta(days=400)].groupby("ticker").val.sum().clip(lower=0)
+    days = pd.bdate_range("2015-01-01", ASOF + pd.Timedelta(days=100))
+    open_w = pd.Series(0.0, index=days); tot_w = 0.0
+    yr = pd.Timedelta(days=364)
+    for t, g in er.groupby("ticker"):
+        wt = float(w.get(t, 0))
+        if wt <= 0: continue
+        ends = sorted(set(g[g.kind.isin(["10-Q", "10-K"])].report_date.dropna()))
+        earn = sorted(set(g[g.kind == "earnings"].filed))
+        if len(ends) < 4 or len(earn) < 4: continue
+        ends_f = sorted(set(ends + [e + yr for e in ends if e > ASOF - yr]))
+        earn_f = sorted(set(earn + [e + yr for e in earn if e > ASOF - yr and e + yr > max(earn) + pd.Timedelta(days=30)]))
+        blk = np.zeros(len(days), dtype=bool)
+        for e in ends_f:
+            after = [x for x in earn_f if e < x <= e + pd.Timedelta(days=75)]
+            stop = after[0] + pd.Timedelta(days=1) if after else e + pd.Timedelta(days=35)
+            blk |= (days >= e - pd.Timedelta(days=14)) & (days <= stop)
+        open_w += (~blk).astype(float) * wt; tot_w += wt
+    share = open_w / tot_w
+    dd = pd.DataFrame(dict(share=share, ret=ret.reindex(share.index))).dropna()
+    hi, lo = dd[dd.share >= 0.7], dd[dd.share <= 0.3]
+    perf = [dict(g="开窗公司 ≥70%（回购买盘足）", n=len(hi), avg=hi.ret.mean() * 252, vol=hi.ret.std() * math.sqrt(252), up=(hi.ret > 0).mean()),
+            dict(g="开窗公司 ≤30%（多数在静默期）", n=len(lo), avg=lo.ret.mean() * 252, vol=lo.ret.std() * math.sqrt(252), up=(lo.ret > 0).mean())]
+    mo = dd.groupby(dd.index.month).share.mean()
+    cur_share = float(share[share.index <= ASOF].iloc[-1])
+    fut = share[share.index > ASOF]
+    nxt_blk = fut[fut < 0.5].index[0] if (fut < 0.5).any() else None
+    after = fut[(fut.index > nxt_blk) & (fut >= 0.5)] if nxt_blk is not None else pd.Series(dtype=float)
+    nxt_open = after.index[0] if len(after) else None
+    qs = sorted(tot.index)[-8:]
+    comp = []
+    for t, g in bbq.groupby("ticker"):
+        s = g.set_index("cq").val
+        l4 = s[s.index.isin(qs[-4:])].sum(); p4 = s[s.index.isin(qs[:4])].sum()
+        if l4 <= 0 and p4 <= 0: continue
+        comp.append(dict(t=t, last=yi(s.get(qs[-1])), l4=yi(l4), p4=yi(p4), g=(l4 / p4 - 1) if p4 > 0 else None,
+                         wt=float(mem.weight.get(t, np.nan))))
+    comp = sorted(comp, key=lambda x: -(x["l4"] or 0))
+    top5 = sum(x["l4"] for x in comp[:5]) / sum(x["l4"] for x in comp)
+    q4s = float(season[season.qn == 4]["mean"].iloc[0])
+    # 同比变化最大的公司（前 3 季合计，今年 vs 去年）
+    cy = bbq[bbq.y == y_now]; cy = cy[cy.qn <= qn_now].groupby("ticker").val.sum()
+    py = bbq[(bbq.y == y_now - 1) & (bbq.qn <= qn_now)].groupby("ticker").val.sum()
+    delta = cy.reindex(py.index.union(cy.index)).fillna(0) - py.reindex(py.index.union(cy.index)).fillna(0)
+    movers = dict(down=[dict(t=t, d=v / 1e8, now=cy.get(t, 0) / 1e8, prev=py.get(t, 0) / 1e8) for t, v in delta.nsmallest(5).items()],
+                  up=[dict(t=t, d=v / 1e8, now=cy.get(t, 0) / 1e8, prev=py.get(t, 0) / 1e8) for t, v in delta.nlargest(5).items()])
+    win_txt = f"现在 {cur_share:.0%} 的回购额处于开窗期"
+    if nxt_blk is not None: win_txt += f"；约 {nxt_blk:%m/%d} 起多数公司进入静默期"
+    if nxt_open is not None: win_txt += f"，{nxt_open:%m/%d} 前后陆续恢复"
+    concl = [
+        f"纳指成分股 {y_now-1} 年回购 {ann.get(y_now-1, np.nan)/1e8:,.0f} 亿美元；{y_now} 年前 {qn_now} 季 {ytd/1e8:,.0f} 亿，比去年同期 {(ytd/ytd_prev-1):+.0%}"
+        + (f"，主要是{'、'.join(x['t'] for x in movers['down'][:2])}少买了。" if ytd < ytd_prev else "。"),
+        f"按季度看，四季度平均占全年 {q4s:.0%}（平均分是 25%），季节差别不大；回购集中在巨头，前 5 家占 {top5:.0%}。",
+        f"三季度利润同比增 15% 以上的公司，四季度回购同比中位数 {good.bb_g.median():+.0%}；其他公司 {weak.bb_g.median():+.0%}。" if len(good) > 5 else "",
+        win_txt + "。",
+    ]
+    s_chart = share[share.index >= ASOF - pd.DateOffset(years=2)]
+    out = dict(asof=ASOF, concl=[c for c in concl if c],
+               quarters=[dict(q=i, val=yi(x.val), n=int(x.n)) for i, x in tot.iterrows()],
+               season=season.to_dict("records"),
+               annual=[dict(y=int(k2), val=yi(v), full=int(k2) in full_years) for k2, v in ann.items()],
+               ytd=dict(y=y_now, q=qn_now, now=yi(ytd), prev=yi(ytd_prev)), last_cq=last_cq,
+               test=dict(n=len(test), good_n=len(good), weak_n=len(weak), good=good.bb_g.median() if len(good) else None,
+                         weak=weak.bb_g.median() if len(weak) else None, good_up=(good.bb_g > 0).mean() if len(good) else None,
+                         weak_up=(weak.bb_g > 0).mean() if len(weak) else None, rank_corr=rank_corr, by_year=by_year),
+               window=dict(now=cur_share, next_blk=str(nxt_blk.date()) if nxt_blk is not None else None,
+                           next_open=str(nxt_open.date()) if nxt_open is not None else None,
+                           dates=[str(i.date()) for i in s_chart.index], share=s_chart.round(3).tolist(),
+                           ndx=[None if pd.isna(v) else round(v, 0) for v in ndx.reindex(s_chart.index)],
+                           perf=perf, month=[dict(m=int(k2), share=v) for k2, v in mo.items()]),
+               companies=comp, n_companies=int(bbq.ticker.nunique()), movers=movers)
+    dump("buyback", out)
+    return out
+
+
+# ---------------------------------------------------------------- 4 主动基金
+def fms():
+    fp = os.path.join(FL, "fms_manual.csv")
+    m = pd.read_csv(fp) if os.path.exists(fp) else pd.DataFrame(columns=["month", "cash_pct", "tech_net_ow"])
+    m = m.sort_values("month").reset_index(drop=True)
+    mo = pd.DataFrame(dict(open=mk["open"].resample("ME").first(), close=ndx.resample("ME").last(),
+                           low=mk["low"].resample("ME").min(), high=mk["high"].resample("ME").max()))
+    mo.index = mo.index.strftime("%Y-%m")
+    f1 = mo.close.shift(-1) / mo.close - 1; f3 = mo.close.shift(-3) / mo.close - 1
+    f1[mo.index[-1]] = np.nan
+    m["f1"] = m.month.map(f1); m["f3"] = m.month.map(f3)
+
+    def grp(col, cuts, labels):
+        x = m.dropna(subset=[col]); res = []
+        for (a, b), lab in zip(cuts, labels):
+            y = x[(x[col] > a) & (x[col] <= b)]
+            y3 = y.dropna(subset=["f3"])
+            res.append(dict(g=lab, n=len(y3), f1=y.f1.mean() if len(y) else None, f3=y3.f3.mean() if len(y3) else None,
+                            up3=(y3.f3 > 0).mean() if len(y3) else None))
+        return res
+    cash_g = grp("cash_pct", [(-1, 4.0), (4.0, 5.0), (5.0, 99)], ["现金 ≤4%（仓位偏满）", "现金 4%~5%", "现金 >5%（比较谨慎）"])
+    tech_g = grp("tech_net_ow", [(20, 999), (0, 20), (-999, 0)], ["科技超配 >20%", "科技超配 0~20%", "科技低配（负数）"])
+    first = m.month.iloc[0] if len(m) else "2018-01"
+    k = mo[mo.index >= first]
+    mi = m.set_index("month")
+    chart = dict(months=list(k.index), ohlc=k[["open", "close", "low", "high"]].round(0).values.tolist(),
+                 cash=[mi.cash_pct.get(x) if len(m) else None for x in k.index],
+                 tech=[mi.tech_net_ow.get(x) if len(m) else None for x in k.index])
+    cf = pd.read_csv(os.path.join(HF, "hf_cftc.csv"), parse_dates=["report_date"])
+    cf = cf[cf.report_date >= "2015-01-01"]
+    am = cf.am_net_pct_oi * 100
+    cft = dict(dates=[str(x.date()) for x in cf.report_date], am=am.round(1).tolist(),
+               ndx=ndx.reindex(cf.report_date, method="ffill").round(0).tolist(), now=float(am.iloc[-1]),
+               pct=float((am <= am.iloc[-1]).mean()))
+    concl = []
+    lc = m.dropna(subset=["cash_pct"])
+    if len(lc):
+        lm = lc.iloc[-1]; lowq = (lc.cash_pct <= lm.cash_pct).mean()
+        lvl = "偏少，仓位偏满" if lowq < 0.3 else "居中" if lowq < 0.7 else "偏多，比较谨慎"
+        concl.append(f"最新（{lm.month}）基金经理现金 {lm.cash_pct:.1f}%，只有 {lowq:.0%} 的月份不高于它，{lvl}。")
+    lt = m.dropna(subset=["tech_net_ow"])
+    if len(lt):
+        t0 = lt.iloc[-1]
+        chg = f"（上月 {lt.tech_net_ow.iloc[-2]:.0f}%）" if len(lt) > 1 else ""
+        concl.append(f"科技净超配 {t0.tech_net_ow:.0f}%{chg}，" + ("已降到低配，历史上这类时候常是买点。" if t0.tech_net_ow < 0 else "还没降到低配，还不算“卖光了”。"))
+    if cash_g[0]["n"] and cash_g[2]["n"]:
+        concl.append(f"历史上现金 ≤4% 时，之后 3 个月纳指平均 {cash_g[0]['f3']:+.1%}；现金 >5% 时平均 {cash_g[2]['f3']:+.1%}。")
+    concl.append(f"每周更新的期货数据：资产管理人纳指期货净多占持仓 {cft['now']:.0f}%，高于 2015 年以来 {cft['pct']:.0%} 的时间。")
+    rows = m.drop(columns=["f1", "f3"]).astype(object).where(m.drop(columns=["f1", "f3"]).notna(), None).to_dict("records")
+    for rr_, (_, x) in zip(rows, m.iterrows()):
+        rr_["f1"] = None if pd.isna(x.f1) else x.f1; rr_["f3"] = None if pd.isna(x.f3) else x.f3
+    out = dict(asof=ASOF, concl=concl, rows=rows, cash_g=cash_g, tech_g=tech_g, chart=chart, cftc=cft,
+               n=len(m), first=first, last=m.month.iloc[-1] if len(m) else None)
+    dump("fms", out)
+    return out
+
+
+# ---------------------------------------------------------------- 主页
+def third_fri(y, m):
+    d = pd.Timestamp(y, m, 15)
+    return d + pd.Timedelta(days=(4 - d.weekday()) % 7)
+
+
+def home(P, Q, B, F):
+    cal = []
+    qend = pd.Timestamp(P["current"]["qend"])
+    td = pd.bdate_range(qend - pd.Timedelta(days=7), qend)
+    c = P["current"]
+    cal.append(dict(date=f"{td[-2]:%m/%d}–{td[-1]:%m/%d}", sort=str(td[-2].date()), what="季末养老金调仓", part="pension",
+                    how=f"估算{'卖' if c['est'] > 0 else '买'}约 {abs(c['est']):.0f} 亿美元股票，纳指成分股约 {abs(c['est_ndx']):.0f} 亿，集中在尾盘"))
+    if B["window"]["next_blk"]:
+        nb = pd.Timestamp(B["window"]["next_blk"])
+        cal.append(dict(date=f"{nb:%m/%d} 起", sort=str(nb.date()), what="多数公司进入回购静默期", part="buyback",
+                        how="回购买盘减少" + (f"，约 {pd.Timestamp(B['window']['next_open']):%m/%d} 前后恢复" if B["window"]["next_open"] else "")))
+    for i in range(2):
+        mm = (ASOF.month - 1 + i) % 12 + 1; yy = ASOF.year + (ASOF.month - 1 + i) // 12
+        tf = third_fri(yy, mm)
+        if tf > ASOF:
+            big = mm in (3, 6, 9, 12)
+            cal.append(dict(date=f"{tf:%m/%d}", sort=str(tf.date()), part="quant",
+                            what="期权到期" + ("（四巫日" + ("，纳指年度调仓生效）" if mm == 12 else "）") if big else ""),
+                            how="期权集中到期，做市商的对冲仓位重置，当天成交放大"))
+    below = [x for x in Q["levels"] if x["dist"] > 0]
+    near = min(below, key=lambda x: x["dist"]) if below else Q["levels"][0]
+    cal.append(dict(date="随时", sort="9999", what=f"CTA 止损线：{near['name']}", part="quant",
+                    how=f"纳指 {near['level']:,.0f}（距现价 {near['dist']:+.1%}），跌破后趋势基金会减仓"))
+    cal = sorted(cal, key=lambda x: x["sort"])
+    pen_dir = -1 if c["est"] > 0 else 1
+    vc, cta = Q["now"]["expo"], Q["now"]["cta"]
+    q_dir = 1 if (cta > 0.3 and vc >= 0.8) else -1 if (cta < -0.3 or vc < 0.5) else 0
+    b_dir = 1 if B["window"]["now"] >= 0.6 else -1 if B["window"]["now"] <= 0.3 else 0
+    lc = [x for x in F["rows"] if x.get("cash_pct") is not None]
+    f_dir = (-1 if lc[-1]["cash_pct"] <= 4.0 else 1 if lc[-1]["cash_pct"] >= 5.0 else 0) if lc else 0
+    cards = [
+        dict(part="pension", title="养老金再平衡", dir=pen_dir, text=P["concl"][1],
+             key=f"{abs(c['est']):.0f} 亿美元", key_l=f"本季末估算{'卖出' if c['est'] > 0 else '买入'}"),
+        dict(part="quant", title="量化与做市商", dir=q_dir, text=Q["concl"][0] + Q["concl"][1],
+             key=f"{Q['lev']['per1']:.0f} 亿美元", key_l="纳指每涨跌 1%，杠杆 ETF 收盘调仓"),
+        dict(part="buyback", title="公司回购", dir=b_dir, text=B["concl"][-1] + B["concl"][0],
+             key=f"{B['window']['now']:.0%}", key_l="回购处于开窗期的比例"),
+        dict(part="fms", title="主动基金配置", dir=f_dir, text="".join(F["concl"][:2]),
+             key=(f"{lc[-1]['cash_pct']:.1f}%" if lc else "—"), key_l="基金经理现金比例"),
+    ]
+    start = ASOF - pd.DateOffset(years=1)
+    dts = ndx[ndx.index >= start].index
+    qc = Q["chart"]; qi = pd.to_datetime(qc["dates"])
+    expo = pd.Series(qc["expo"], index=qi); ctas = pd.Series(qc["cta"], index=qi)
+    lv = pd.Series(Q["lev"]["chart"]["reb"], index=pd.to_datetime(Q["lev"]["chart"]["dates"]))
+    bw = pd.Series(B["window"]["share"], index=pd.to_datetime(B["window"]["dates"]))
+    pen = {h["q"]: h["est"] for h in P["hist"]}
+    pen_s = []
+    for d0 in dts:
+        qe = d0 + pd.offsets.QuarterEnd(0)
+        lastd = ndx.index[(ndx.index <= qe)][-2:] if qe <= ASOF else []
+        pen_s.append(-(pen.get(f"{qe.year}Q{qe.quarter}") or 0) / 2 if d0 in lastd else 0)
+    fms_m = {x["month"]: x.get("cash_pct") for x in F["rows"]}
+    combo = dict(dates=[str(x.date()) for x in dts], ndx=ndx.reindex(dts).round(0).tolist(),
+                 pension=[round(v, 0) for v in pen_s], cta=ctas.reindex(dts).tolist(), expo=expo.reindex(dts).tolist(),
+                 lev=lv.reindex(dts).fillna(0).tolist(), bb=bw.reindex(dts).tolist(),
+                 cash=[fms_m.get(f"{x:%Y-%m}") for x in dts],
+                 qend_next=dict(date=P["current"]["qend"], est=-c["est"]))
+    dirs = [x["dir"] for x in cards]
+    nb, ns = dirs.count(1), dirs.count(-1)
+    summary = [
+        f"四股力量现在：{nb} 股偏买、{ns} 股偏卖、{4-nb-ns} 股中性。",
+        "养老金和杠杆 ETF 是按日历、按涨跌下的机械单，金额算得出来，主要影响季末或当天尾盘。",
+        "最能放大行情的是量化资金：波动一升，波动率控制、CTA、杠杆 ETF、做市商一起卖；波动回落后又一起买回。",
+        "回购和主动基金决定底子：回购开窗期有稳定买盘；基金经理现金越少，遇到坏消息越容易集中卖。",
+    ]
+    out = dict(asof=ASOF, cards=cards, calendar=cal, combo=combo, summary=summary, ndx=float(ndx.iloc[-1]), ndx_chg=float(ret.iloc[-1]))
+    dump("home", out)
+
+
+if __name__ == "__main__":
+    P = pension(); print("养老金", *P["concl"], sep="\n  ")
+    Q = quant(); print("量化", *Q["concl"], sep="\n  ")
+    B = buyback(); print("回购", *B["concl"], sep="\n  ")
+    F = fms(); print("主动", *F["concl"], sep="\n  ")
+    home(P, Q, B, F); print("主页 ok")

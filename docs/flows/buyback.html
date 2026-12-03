@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>公司回购</title>
+<link rel="stylesheet" href="style.css">
+<script src="../echarts.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <h1>③ 公司回购</h1>
+  <p class="sub" id="asof"></p>
+  <div class="concl" id="concl"></div>
+  <p>公司赚了钱，除了发分红，还可以从市场买回自家股票。股票数变少，每股分到的利润就变多。
+  公布财报前大约两周起，公司要暂停或减少回购（静默期），等财报公布后再恢复（开窗期）。所以回购买盘有固定的时间规律。</p>
+
+  <h2>纳指成分股每季度回购多少</h2>
+  <div class="chart" id="q"></div>
+  <p class="note" id="qn"></p>
+
+  <h2>四季度回购是不是更多</h2>
+  <div class="chart short" id="season"></div>
+  <div class="tbl" id="seasont"></div>
+  <p id="seasonn"></p>
+
+  <h2>三季报好，四季度回购会更强吗</h2>
+  <p id="testn"></p>
+  <div class="tbl" id="testt"></div>
+  <details><summary>按年份看</summary><div class="tbl" id="testy"></div></details>
+
+  <h2>回购开窗期和静默期</h2>
+  <p>每家公司的静默期按“财季结束前 14 天 → 财报发布后 1 天”估算（财报日来自 SEC 8-K 公告），再按各公司近一年回购金额加权，得出每天有多少比例的回购处在开窗期。未来的日期用去年同期财报日推算。</p>
+  <div class="chart" id="win"></div>
+  <p class="note">阴影：回购处于开窗期的比例（左轴）。线：纳指（右轴）。最右边是未来约 3 个月的推算。</p>
+  <div class="tbl" id="perf"></div>
+  <p id="perfn"></p>
+  <details><summary>各月份平均开窗比例（2015 年至今）</summary><div class="tbl" id="month"></div></details>
+
+  <h2>今年的数据意味着什么</h2>
+  <div class="tbl" id="ytd"></div>
+  <h3>同比变化最大的公司（今年前几季合计 vs 去年同期）</h3>
+  <div class="tbl" id="movers"></div>
+
+  <h2>应该追踪哪些数据</h2>
+  <ol>
+    <li><b>每季度回购金额</b>：财报现金流量表里的“回购股票支出”（本页已自动抓取）。</li>
+    <li><b>新宣布的回购额度</b>：公司公告的授权金额，代表未来一两年的弹药。</li>
+    <li><b>财报日历</b>：决定静默期什么时候开始和结束（本页已自动推算）。</li>
+    <li><b>巨头的现金流和资本开支</b>：苹果、英伟达、微软、Alphabet、Meta 占了大部分回购；AI 投入加大时回购可能被挤掉。</li>
+    <li><b>股本变化</b>：总股数每季度减少多少，是回购的结果检验。</li>
+  </ol>
+
+  <h2>数据详情</h2>
+  <details><summary>各公司回购（近 4 个季度 vs 之前 4 个季度，亿美元）</summary><div class="tbl" id="comp"></div></details>
+  <details><summary>每季度合计</summary><div class="tbl" id="qt"></div></details>
+  <p class="muted">来源：SEC XBRL 财报数据（PaymentsForRepurchaseOfCommonStock，年初至今金额逐季相减），SEC 8-K 2.02 公告日。只含当前纳指成分股中在美国按季申报的公司（ASML、PDD 等外国公司不按季报，不在内）。</p>
+</div>
+<script src="common.js"></script>
+<script>
+getJSON("buyback").then((d) => {
+  $("asof").textContent = asofLine(d.asof);
+  concl("concl", d.concl);
+  chart("q", (T) => ({
+    tooltip: tip(T, { valueFormatter: (v) => F.num(v) + " 亿美元" }), grid: { left: 56, right: 16, top: 16, bottom: 30 },
+    xAxis: ax(T, { type: "category", data: d.quarters.map((x) => x.q), splitLine: { show: false } }), yAxis: ax(T, { name: "亿美元", nameTextStyle: { color: T.ink3 } }),
+    series: [{ type: "bar", data: d.quarters.map((x) => ({ value: x.val, itemStyle: { color: x.q.endsWith("Q4") ? T.s2 : T.s1 } })), barMaxWidth: 14 }],
+  }));
+  $("qn").textContent = `橙色为四季度。按公司财季的中间日期归入日历季度；最新完整季度是 ${d.last_cq}，共 ${d.n_companies} 家公司。`;
+  const S = d.season;
+  chart("season", (T) => ({
+    tooltip: tip(T, { valueFormatter: (v) => F.pct(v) }), grid: { left: 50, right: 16, top: 16, bottom: 30 },
+    xAxis: ax(T, { type: "category", data: S.map((x) => "Q" + x.qn), splitLine: { show: false } }),
+    yAxis: ax(T, { axisLabel: { formatter: (v) => (v * 100).toFixed(0) + "%", color: T.ink3, fontSize: 11 } }),
+    series: [{ type: "bar", data: S.map((x) => ({ value: x.mean, itemStyle: { color: x.qn === 4 ? T.s2 : T.s1 } })), barMaxWidth: 40,
+      markLine: { symbol: "none", silent: true, data: [{ yAxis: 0.25 }], lineStyle: { type: "dashed", color: T.ink3 }, label: { formatter: "平均 25%", color: T.ink3 } } }],
+  }));
+  table("seasont", [["季度", (r) => "Q" + r.qn], ["占全年平均", "mean", (v) => F.pct(v)], ["最低", "min", (v) => F.pct(v)], ["最高", "max", (v) => F.pct(v)]], S);
+  const q4 = S.find((x) => x.qn === 4);
+  $("seasonn").textContent = `按季度合计，四季度平均占全年 ${F.pct(q4.mean)}，和平均分（25%）差不多。“年底回购多”主要体现在 11 月到 12 月上旬这段开窗期集中执行，而不是整个四季度金额更大。`;
+  const t = d.test;
+  $("testn").textContent = `按公司逐年对比：三季度利润同比增长超过 15% 的公司，四季度回购同比中位数 ${F.spct(t.good, 0)}，${F.pct(t.good_up, 0)} 的公司比去年多回购；其他公司中位数 ${F.spct(t.weak, 0)}，${F.pct(t.weak_up, 0)} 比去年多。` +
+    `利润增速和回购增速的排序相关系数 ${isNum(t.rank_corr) ? t.rank_corr.toFixed(2) : "—"}。结论：三季报好的公司四季度回购略多，但关系很弱，不能单靠财报好坏判断回购力度。`;
+  table("testt", [["分组", "g", null, { cls: "l" }], ["样本（公司·年）", "n"], ["四季度回购同比中位数", "m", (v) => F.spct(v, 0), { color: true }], ["回购增加的比例", "u", (v) => F.pct(v, 0)]], [
+    { g: "三季度利润增长 >15%", n: t.good_n, m: t.good, u: t.good_up }, { g: "其他", n: t.weak_n, m: t.weak, u: t.weak_up }]);
+  table("testy", [["年份", "y"], ["样本", "n"], ["三季度利润同比中位数", "ni", (v) => F.spct(v, 0), { color: true }], ["四季度回购同比中位数", "bb", (v) => F.spct(v, 0), { color: true }]], t.by_year);
+  const W = d.window;
+  chart("win", (T) => ({
+    tooltip: tip(T), grid: { left: 50, right: 60, top: 16, bottom: 30 },
+    xAxis: ax(T, { type: "category", data: W.dates, splitLine: { show: false } }),
+    yAxis: [ax(T, { min: 0, max: 1, axisLabel: { formatter: (v) => v * 100 + "%", color: T.ink3, fontSize: 11 } }), ax(T, { scale: true, splitLine: { show: false } })],
+    series: [{ type: "line", name: "开窗比例", data: W.share, step: "end", showSymbol: false, lineStyle: { width: 0.8, color: T.s4 }, areaStyle: { color: T.s4, opacity: 0.3 },
+        markLine: { symbol: "none", silent: true, data: [{ xAxis: d.asof }], lineStyle: { color: T.ink3, type: "dashed" }, label: { formatter: "今天", color: T.ink2 } } },
+      { type: "line", name: "纳指", data: W.ndx, yAxisIndex: 1, showSymbol: false, lineStyle: { color: T.ink, width: 1.3 } }],
+  }));
+  table("perf", [["分组", "g", null, { cls: "l" }], ["交易日", "n"], ["纳指年化收益", "avg", (v) => F.spct(v), { color: true }], ["年化波动", "vol", (v) => F.pct(v)], ["上涨天数比例", "up", (v) => F.pct(v, 0)]], W.perf);
+  const [hi, lo] = W.perf;
+  $("perfn").textContent = `2015 年以来，开窗比例高的日子纳指年化 ${F.spct(hi.avg)}、波动 ${F.pct(hi.vol)}；静默期为主的日子年化 ${F.spct(lo.avg)}、波动 ${F.pct(lo.vol)}。` +
+    (hi.avg > lo.avg ? "开窗期表现更好、更稳，和“回购托底”的说法一致；但差别也受财报季本身影响，不全是回购的功劳。" : "两者差别不明显，回购托底的作用在指数层面不突出。");
+  table("month", [["月份", (r) => r.m + " 月"], ["平均开窗比例", "share", (v) => F.pct(v, 0)]], W.month);
+  const y = d.ytd;
+  table("ytd", [["项目", "k", null, { cls: "l" }], ["亿美元", "v", (v) => F.num(v)]], [
+    { k: `${y.y} 年前 ${y.q} 季`, v: y.now }, { k: `${y.y - 1} 年同期`, v: y.prev }, { k: "变化", v: y.now - y.prev },
+    ...d.annual.filter((x) => x.full).slice(-5).map((x) => ({ k: `${x.y} 年全年`, v: x.val }))]);
+  const mv = d.movers.down.concat(d.movers.up);
+  table("movers", [["公司", "t"], ["今年", "now", (v) => F.num(v)], ["去年同期", "prev", (v) => F.num(v)], ["变化", "d", (v) => F.snum(v), { color: true }]], mv);
+  table("comp", [["公司", "t"], ["纳指权重", "wt", (v) => F.pct(v, 2)], ["最新一季", "last", (v) => F.num(v, 1)], ["近 4 季", "l4", (v) => F.num(v, 1)], ["之前 4 季", "p4", (v) => F.num(v, 1)], ["变化", "g", (v) => F.spct(v, 0), { color: true }]], d.companies);
+  table("qt", [["季度", "q"], ["回购（亿美元）", "val", (v) => F.num(v)], ["公司数", "n"]], d.quarters.slice().reverse());
+});
+</script>
+</body>
+</html>

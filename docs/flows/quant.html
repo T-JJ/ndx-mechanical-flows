@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>量化与做市商</title>
+<link rel="stylesheet" href="style.css">
+<script src="../echarts.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <h1>② 量化基金和做市商</h1>
+  <p class="sub" id="asof"></p>
+  <div class="concl" id="concl"></div>
+  <p>这一部分有四类资金：波动率控制基金、CTA 趋势基金、杠杆 ETF、做市商。规则各不相同，但下跌时方向一样，都是卖；所以它们是<b>下跌的放大器</b>。波动回落后，它们又会一起买回来。</p>
+
+  <h2>1. 波动率控制基金</h2>
+  <p><b>规则：</b>股票仓位 = 目标波动率 ÷ 最近的实际波动率。市场越颠簸，仓位越低。多数基金用 1 个月和 3 个月两种波动率，取较大的那个，目标一般在 10%~15%（这里用 15%，按纳指计算，最高 150%）。</p>
+  <div class="box">例：目标 15%。纳指波动 15% 时仓位 100%；波动升到 30% 时只能留 50%，要卖掉一半；波动回落后再买回。</div>
+  <p><b>什么时候放大波动：</b>市场平静了很久、仓位已经加满时，突然一两天大跌。波动率从很低的位置跳上去，仓位要大幅砍，卖单最集中。已经很颠簸时再跌，仓位已经很低，可卖的不多。</p>
+  <div class="chart" id="vc"></div>
+  <p class="note">上：纳指收盘。下：近一个月年化波动率和模型仓位。近三年。</p>
+  <h3>明天涨跌不同幅度，仓位会怎么变</h3>
+  <div class="tbl" id="scen"></div>
+  <h3>历史上仓位降得最多的 15 天</h3>
+  <div class="tbl" id="cuts"></div>
+  <h3>“平静后突然大跌”的日子</h3>
+  <p id="calmn"></p>
+  <details><summary>明细（最近 15 次）</summary><div class="tbl" id="calm"></div></details>
+
+  <h2>2. CTA 趋势基金</h2>
+  <p><b>规则：</b>只看价格。现价高于 N 天前就做多，低于就做空；同时看 1 个月、3 个月、6 个月、1 年四个周期，四个都看多时仓位最满。另外很多交易员把 50 日、200 日均线当止损线。</p>
+  <p><b>所以关键点位能提前算出来：</b>“N 天前的收盘价”是已知的，今天就知道未来每一天的翻转点在哪。</p>
+  <div class="chart tall" id="cta"></div>
+  <p class="note">上：纳指日K线，叠加 50 日、200 日均线，虚线是四个周期的当前翻转点。下：CTA 信号（−1 全空，+1 全多）。近三年。</p>
+  <h3>现在的关键点位</h3>
+  <div class="tbl" id="levels"></div>
+  <h3>未来 15 个交易日的翻转点位</h3>
+  <p class="note">纳指收在这些点位下方，对应周期的信号就会转空（上方则转多）。点位会随时间移动。</p>
+  <div class="tbl" id="future"></div>
+  <h3>历史：跌破 200 日均线之后</h3>
+  <p id="brkn"></p>
+  <details><summary>2000 年以来每次跌破（此前 20 天都在均线上方）</summary><div class="tbl" id="brk"></div></details>
+
+  <h2>3. 杠杆 ETF</h2>
+  <p><b>规则：</b>“3 倍做多纳指”要保证每天涨跌是纳指的 3 倍。纳指跌了，它的借钱比例变高，收盘前必须卖股票把杠杆调回 3 倍；纳指涨了则要买。反向 ETF（如 −3 倍）也一样：纳指涨时要买，跌时要卖。</p>
+  <p><b>公式：</b>收盘调仓金额 ≈ 前一天规模 × 杠杆 × (杠杆 − 1) × 当天纳指涨跌。这里统计 ProShares 的 5 只纳指杠杆/反向 ETF（TQQQ、QLD、SQQQ、QID、PSQ）。</p>
+  <div class="calc">纳指今天涨跌 <input id="mv" type="number" step="0.5" value="-3">% → 收盘前要<span id="act"></span>约 <b id="amt"></b> 亿美元</div>
+  <div class="tbl" id="aum"></div>
+  <div class="chart" id="lev"></div>
+  <p class="note">每天收盘调仓估算（亿美元，正 = 买入，负 = 卖出）。近三年。</p>
+  <h3>调仓最多的 15 天</h3>
+  <div class="tbl" id="levtop"></div>
+  <p class="note" id="levn"></p>
+
+  <h2>4. 做市商的 Gamma</h2>
+  <p><b>规则：</b>做市商卖出期权后不想赌方向，会用股票或期货对冲。投资者大量买“下跌保险”（认沽期权）时，做市商处在<b>负 Gamma</b>：越跌越要卖，越涨越要买，放大波动。投资者大量卖认购期权时，做市商处在<b>正 Gamma</b>：低买高卖，压低波动。</p>
+  <p><b>估算方法：</b>用 QQQ 一年内到期的全部期权的持仓量和隐含波动率，按行业惯例假设做市商持有认购期权、卖出认沽期权，算出纳指每变动 1% 时做市商要买卖多少美元。
+  免费数据看不到每笔成交是谁主动买、谁主动卖，所以只能用认沽/认购的持仓和成交比例来看“买保险”的热度。</p>
+  <div class="tbl" id="gstat"></div>
+  <div class="chart" id="gcurve"></div>
+  <p class="note">如果纳指到了横轴的位置，做市商的总 Gamma 会是多少（亿美元/1%）。曲线穿过 0 的地方就是“分界点”：在它下方，做市商会跟着卖。横轴已换算成纳指点位。</p>
+  <div class="chart" id="gprof"></div>
+  <p class="note">按行权价分布（亿美元/1%）。正的柱子大多来自认购期权，负的来自认沽期权。横轴为纳指点位。</p>
+  <details><summary>每日记录（从 2026-12-02 开始逐日积累）</summary><div class="tbl" id="ghist"></div></details>
+
+  <p class="muted">来源：Yahoo Finance（^NDX 日K、QQQ 期权链），ProShares 基金净值与规模。模型参数是常见的行业做法，实际基金的规则各不相同。</p>
+</div>
+<script src="common.js"></script>
+<script>
+getJSON("quant").then((d) => {
+  $("asof").textContent = asofLine(d.asof);
+  concl("concl", d.concl);
+  const c = d.chart, n = c.dates.length;
+  chart("vc", (T) => ({
+    tooltip: tip(T, { axisPointer: { link: [{ xAxisIndex: "all" }] } }), axisPointer: { link: [{ xAxisIndex: "all" }] }, legend: legend(T, { top: "52%", left: 50 }),
+    grid: [{ left: 56, right: 16, top: 10, height: "40%" }, { left: 56, right: 16, top: "60%", height: "32%" }],
+    xAxis: [ax(T, { type: "category", data: c.dates, axisLabel: { show: false }, splitLine: { show: false } }), ax(T, { type: "category", data: c.dates, gridIndex: 1, splitLine: { show: false } })],
+    yAxis: [ax(T, { scale: true }), ax(T, { gridIndex: 1, axisLabel: { formatter: (v) => v * 100 + "%", color: T.ink3, fontSize: 11 } })],
+    series: [{ type: "line", name: "纳指", data: c.ohlc.map((x) => x[1]), showSymbol: false, lineStyle: { color: T.ink, width: 1.4 } },
+      { type: "line", name: "近一个月波动率", data: c.rv, xAxisIndex: 1, yAxisIndex: 1, showSymbol: false, lineStyle: { color: T.s2, width: 1.4 }, itemStyle: { color: T.s2 } },
+      { type: "line", name: "模型仓位", data: c.expo, xAxisIndex: 1, yAxisIndex: 1, showSymbol: false, lineStyle: { color: T.s1, width: 1.6 }, itemStyle: { color: T.s1 } }],
+  }));
+  table("scen", [["明天纳指", "move", (v) => F.spct(v, 0), { color: true }], ["模型仓位变化", "d_expo", (v) => F.pp(v, 1), { color: true }]], d.scen);
+  table("cuts", [["日期", "date"], ["当天纳指", "ret", (v) => F.spct(v), { color: true }], ["波动率", "rv21", (v) => F.pct(v, 0)], ["仓位变化", "d_expo", (v) => F.pp(v, 0), { color: true }],
+    ["变化后仓位", "expo", (v) => F.pct(v, 0)], ["之后 5 天", "f5", (v) => F.spct(v), { color: true }], ["之后 20 天", "f20", (v) => F.spct(v), { color: true }]], d.cuts);
+  $("calmn").textContent = `1990 年以来，前一天模型仓位已满（≥100%）、当天纳指跌超 3% 的日子共 ${d.calm_stat.n} 次，之后 5 天纳指平均 ${F.spct(d.calm_stat.f5)}。这类日子是波动率控制基金卖得最集中的时候。`;
+  table("calm", [["日期", "date"], ["当天纳指", "ret", (v) => F.spct(v), { color: true }], ["仓位变化", "d_expo", (v) => F.pp(v, 0), { color: true }], ["之后 5 天", "f5", (v) => F.spct(v), { color: true }]], d.calm.slice().reverse());
+  // CTA
+  const lv = d.levels.slice(0, 4);
+  chart("cta", (T) => ({
+    tooltip: tip(T, { axisPointer: { type: "cross", link: [{ xAxisIndex: "all" }] } }), axisPointer: { link: [{ xAxisIndex: "all" }] },
+    legend: legend(T, { data: ["50 日均线", "200 日均线"] }),
+    grid: [{ left: 60, right: 70, top: 30, height: "62%" }, { left: 60, right: 70, top: "76%", height: "17%" }],
+    dataZoom: [{ type: "inside", xAxisIndex: [0, 1], start: 60, end: 100 }],
+    xAxis: [ax(T, { type: "category", data: c.dates, axisLabel: { show: false }, splitLine: { show: false } }), ax(T, { type: "category", data: c.dates, gridIndex: 1, splitLine: { show: false } })],
+    yAxis: [ax(T, { scale: true }), ax(T, { gridIndex: 1, min: -1, max: 1, splitNumber: 2 })],
+    series: [{ type: "candlestick", name: "纳指", data: c.ohlc, itemStyle: { color: T.up, color0: T.down, borderColor: T.up, borderColor0: T.down },
+        markLine: { symbol: "none", silent: true, data: lv.map((x) => ({ yAxis: x.level, name: x.name })), lineStyle: { type: "dashed", color: T.s3, width: 1 },
+          label: { formatter: (p) => p.name.replace("趋势线", "") + " " + Math.round(p.value), color: T.ink2, fontSize: 10, position: "end" } } },
+      { type: "line", name: "50 日均线", data: c.ma50, showSymbol: false, lineStyle: { color: T.s2, width: 1.2 }, itemStyle: { color: T.s2 } },
+      { type: "line", name: "200 日均线", data: c.ma200, showSymbol: false, lineStyle: { color: T.s1, width: 1.4 }, itemStyle: { color: T.s1 } },
+      { type: "line", name: "CTA 信号", data: c.cta, xAxisIndex: 1, yAxisIndex: 1, step: "end", showSymbol: false, lineStyle: { color: T.s3, width: 1.4 }, areaStyle: { color: T.s3, opacity: 0.15 } }],
+  }));
+  table("levels", [["点位", "name", null, { cls: "l" }], ["纳指", "level", (v) => F.num(v)], ["现价相对它", "dist", (v) => F.spct(v), { color: true }], ["状态", "state"], ["怎么算", "how", null, { cls: "l" }]], d.levels);
+  table("future", [["第几天", "k"], ["日期", "date"], ["1 个月", "h21", (v) => F.num(v)], ["3 个月", "h63", (v) => F.num(v)], ["6 个月", "h126", (v) => F.num(v)], ["1 年", "h252", (v) => F.num(v)]], d.future);
+  const b = d.brk_stat;
+  $("brkn").textContent = `2000 年以来纳指跌破 200 日均线（此前 20 天都在上方）共 ${b.n} 次。之后 20 天平均 ${F.spct(b.f20)}，上涨的占 ${F.pct(b.win, 0)}；20 天内从跌破当天再往下的最大跌幅中位数 ${F.spct(b.dd20)}。跌破后不一定继续大跌，但多半还会再往下探一段。`;
+  table("brk", [["日期", "date"], ["收盘", "close", (v) => F.num(v)], ["200 日均线", "ma200", (v) => F.num(v)], ["之后 5 天", "f5", (v) => F.spct(v), { color: true }], ["之后 20 天", "f20", (v) => F.spct(v), { color: true }], ["20 天内最大再跌", "dd20", (v) => F.spct(v), { color: true }]], d.brk.slice().reverse());
+  // 杠杆 ETF
+  const L = d.lev;
+  const calc = () => { const m = parseFloat($("mv").value) || 0; const a = L.per1 * m; $("act").textContent = a >= 0 ? "买入" : "卖出"; $("amt").textContent = F.num(Math.abs(a), 0); };
+  $("mv").addEventListener("input", calc); calc();
+  table("aum", [["基金", "t"], ["杠杆", "L", (v) => v + " 倍"], ["规模（亿美元）", "aum", (v) => F.num(v)], ["纳指每 1% 调仓（亿美元）", "per1", (v) => F.num(v, 1)]], L.aum);
+  chart("lev", (T) => ({
+    tooltip: tip(T, { formatter: (p) => `${p[0].axisValue}<br>纳指 ${F.spct(L.chart.ret[p[0].dataIndex], 2)}<br>调仓 ${F.snum(p[0].value, 1)} 亿美元` }),
+    grid: { left: 50, right: 16, top: 16, bottom: 30 }, dataZoom: [{ type: "inside" }],
+    xAxis: ax(T, { type: "category", data: L.chart.dates, splitLine: { show: false } }), yAxis: ax(T, {}),
+    series: [{ type: "bar", data: L.chart.reb.map((v) => ({ value: v, itemStyle: { color: v >= 0 ? T.up : T.down } })), barMaxWidth: 4 }],
+  }));
+  table("levtop", [["日期", "date"], ["纳指", "ret", (v) => F.spct(v, 2), { color: true }], ["调仓（亿美元）", "reb", (v) => F.snum(v), { color: true }], ["占成分股成交额", "share", (v) => F.pct(Math.abs(v), 1)]], L.top);
+  $("levn").textContent = `平时这笔调仓只占纳指成分股当天成交额的 ${F.pct(L.share_med, 2)} 左右；排在最大 2% 的日子超过 ${F.num(L.p98)} 亿美元，基本都是纳指单日大涨大跌的时候。`;
+  // Gamma
+  const g = d.gamma, R = g.ndx_ratio;
+  table("gstat", [["指标", "k", null, { cls: "l" }], ["数值", "v", null], ["意思", "n", null, { cls: "l" }]], [
+    { k: "做市商总 Gamma（QQQ）", v: F.snum(g.total, 0) + " 亿美元/1%", n: g.total < 0 ? "负：跌时要卖、涨时要买，放大波动" : "正：跌时买、涨时卖，压低波动" },
+    { k: "分界点（零 Gamma）", v: g.zero ? "纳指 " + F.num(g.zero * R) : "—", n: "纳指在它下方时，做市商处在负 Gamma" },
+    { k: "最大认购持仓行权价", v: "纳指 " + F.num(g.call_wall * R), n: "上方的“墙”，常有压力" },
+    { k: "最大认沽持仓行权价", v: "纳指 " + F.num(g.put_wall * R), n: "下方的“墙”，常有支撑或加速" },
+    { k: "认沽/认购 持仓比", v: g.pc_oi.toFixed(2), n: "大于 1 说明买保险的多" },
+    { k: "认沽/认购 成交比", v: g.pc_vol.toFixed(2), n: "当天的热度" },
+  ]);
+  chart("gcurve", (T) => ({
+    tooltip: tip(T, { valueFormatter: (v) => F.snum(v, 0) + " 亿/1%" }), grid: { left: 56, right: 16, top: 16, bottom: 30 },
+    xAxis: ax(T, { type: "category", data: g.curve.map((x) => Math.round(x.spot * R)), splitLine: { show: false } }), yAxis: ax(T, {}),
+    series: [{ type: "line", data: g.curve.map((x) => x.gex), showSymbol: false, lineStyle: { color: T.s1, width: 1.8 },
+      areaStyle: { color: T.s1, opacity: 0.12 }, markLine: { symbol: "none", silent: true, data: [{ yAxis: 0 }], lineStyle: { color: T.ink3 }, label: { show: false } } }],
+  }));
+  chart("gprof", (T) => ({
+    tooltip: tip(T, { valueFormatter: (v) => F.snum(v, 1) + " 亿/1%" }), grid: { left: 56, right: 16, top: 16, bottom: 30 },
+    xAxis: ax(T, { type: "category", data: g.prof.map((x) => Math.round(x.strike * R)), splitLine: { show: false } }), yAxis: ax(T, {}),
+    series: [{ type: "bar", data: g.prof.map((x) => ({ value: x.gex, itemStyle: { color: x.gex >= 0 ? T.up : T.down } })), barMaxWidth: 6 }],
+  }));
+  table("ghist", [["日期", "date"], ["QQQ", "spot", (v) => F.num(v, 2)], ["总 Gamma（亿/1%）", "total_gex", (v) => F.snum(v)], ["分界点（QQQ）", "zero_gamma", (v) => F.num(v, 1)],
+    ["认沽/认购持仓", "pc_oi", (v) => (isNum(v) ? v.toFixed(2) : "—")], ["认沽/认购成交", "pc_vol", (v) => (isNum(v) ? v.toFixed(2) : "—")]], g.hist.slice().reverse());
+});
+</script>
+</body>
+</html>

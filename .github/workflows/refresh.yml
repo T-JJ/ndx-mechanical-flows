@@ -5,6 +5,9 @@ on:
   schedule:
     - cron: "0 2 * * 1"
   workflow_dispatch:
+concurrency:
+  group: repo-writer
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
@@ -24,6 +27,6 @@ jobs:
         run: |
           git config user.name "ndx-rotation-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add -A data/processed docs data/raw/nport data/raw/market/index_daily.csv data/raw/market/splits.csv
+          git add -A data/processed docs data/raw/nport data/raw/market/index_daily.csv data/raw/market/splits.csv data/raw/flows
           git diff --cached --quiet || git commit -m "auto refresh $(date -u +%F)"
           git push

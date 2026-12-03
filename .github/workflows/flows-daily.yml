@@ -1,0 +1,33 @@
+name: flows-daily
+# “机械性资金”网站（docs/flows）：每个交易日美股收盘后更新行情、QQQ 期权快照和各部分结论。
+# 养老金（美联储 Z.1）、回购（SEC 财报）等慢数据由每周一的 refresh-data 更新。
+on:
+  schedule:
+    - cron: "30 22 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: repo-writer
+  cancel-in-progress: false
+jobs:
+  flows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: update flows site
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python -I scripts/run_all.py --flows-only
+      - name: commit & push
+        run: |
+          git config user.name "ndx-rotation-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A docs/flows data/raw/flows
+          git diff --cached --quiet || git commit -m "flows daily $(date -u +%F)"
+          git pull --rebase -q || true
+          git push

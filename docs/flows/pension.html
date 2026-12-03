@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>养老金再平衡</title>
+<link rel="stylesheet" href="style.css">
+<script src="../echarts.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <h1>① 养老金再平衡</h1>
+  <p class="sub" id="asof"></p>
+  <div class="concl" id="concl"></div>
+
+  <h2>它是怎么运作的</h2>
+  <p>养老金给自己定了股票和债券的目标比例。股票涨多了，比例就超了，季末要卖掉一些股票、买债券；股票跌多了，就反过来买股票。</p>
+  <div class="box">例：目标 60% 股票、40% 债券，共 100 元。一个季度后股票从 60 元涨到 70 元，债券还是 40 元，合计 110 元，股票占了 64%。
+    要回到 60%，股票只能留 66 元，所以季末要卖掉 4 元股票。</div>
+  <p>60/40 只是好算的简化说法，每家比例不一样，原理相同：<b>比例跑偏就调回去，不看行情好坏</b>。</p>
+
+  <h2>美国养老金有多少钱</h2>
+  <div class="tbl" id="sizes"></div>
+  <div class="chart" id="comp"></div>
+  <p class="note">美联储资金流量表（Z.1），季度末市值，万亿美元。“基金份额”主要是员工自选的 401(k) 等计划持有的共同基金，一般不做季末机械调仓。</p>
+
+  <h2>每个季末要调多少</h2>
+  <div class="chart" id="est"></div>
+  <p class="note">向上 = 季末要买股票，向下 = 要卖股票（亿美元）。最右边一根是本季到今天为止的估算，季末前还会变。</p>
+  <h3>计算方法</h3>
+  <ol>
+    <li>取上季末养老金的股票和债券金额（美联储 Z.1，最新一期还没出时按行情推算）。</li>
+    <li>按本季标普 500 和美国综合债券指数（AGG）的涨跌，算出季末两者的新金额。</li>
+    <li>算出要回到季初比例需要买卖多少，这是“满额调仓”的金额。</li>
+    <li>实际上很多计划只在偏离超过一定幅度才调，或按月、半年调，所以再乘一个参与比例。这个比例用高盛三次公开估算来校准：</li>
+  </ol>
+  <div class="tbl" id="gs"></div>
+  <p id="k" class="note"></p>
+  <p>纳指部分 = 估算金额 × 养老及机构类持仓中纳指成分股的占比（来自 13F，见下）。</p>
+
+  <h2>牛市和熊市里它怎么做</h2>
+  <div class="tbl" id="bull"></div>
+  <p>股市大涨的季度，养老金季末平均要卖股票；大跌的季度平均要买。方向上是“削峰填谷”。</p>
+  <h3>会不会让纳指走势更平滑？</h3>
+  <p id="smooth"></p>
+  <div class="tbl" id="events"></div>
+  <p class="note">“最后两天”= 季末前两个交易日的纳指涨跌；“之后三天”= 新季度前三个交易日。2004 年至今。</p>
+
+  <h3>13F 看到的真实动作：养老及机构类投资者</h3>
+  <div class="chart short" id="inst"></div>
+  <p class="note" id="instn"></p>
+
+  <h2>数据详情</h2>
+  <details><summary>每季估算明细（2004 年至今）</summary><div class="tbl" id="hist"></div></details>
+  <details><summary>养老金资产构成（季度，万亿美元）</summary><div class="tbl" id="compt"></div></details>
+  <p class="muted">来源：美联储 Z.1（FRED 序列 BOGZ1LM593064105Q 等）、Yahoo Finance（^GSPC、AGG、^NDX）、SEC 13F、高盛估算（Reuters、华尔街见闻报道）。</p>
+</div>
+<script src="common.js"></script>
+<script>
+getJSON("pension").then((d) => {
+  $("asof").textContent = asofLine(d.asof);
+  concl("concl", d.concl);
+  const s = d.sizes;
+  table("sizes", [["项目", "k", null, { cls: "l" }], ["金额（万亿美元）", "v", (v) => F.num(v, 1)], ["说明", "n", null, { cls: "l" }]], [
+    { k: "养老金资产合计", v: s.total, n: `${s.asof}，含企业、州和地方政府、联邦` },
+    { k: "　企业（私人）养老金", v: s.private, n: "" },
+    { k: "　州和地方政府养老金", v: s.state, n: "" },
+    { k: "　联邦政府养老金", v: s.federal, n: "" },
+    { k: "直接持有的股票", v: s.equity, n: `占全美股票市值 ${F.pct(s.pen_share)}` },
+    { k: "　其中纳指成分股（估算）", v: s.ndx_equity, n: `按 13F 养老及机构类持仓的纳指占比 ${F.pct(s.ndx_share)}` },
+    { k: "共同基金份额", v: s.funds, n: "多为 401(k) 等员工自选" },
+    { k: "债券", v: s.debt, n: "" },
+  ]);
+  chart("comp", (T) => ({
+    tooltip: tip(T, { valueFormatter: (v) => F.num(v, 1) + " 万亿" }), legend: legend(T),
+    grid: { left: 46, right: 16, top: 34, bottom: 30 },
+    xAxis: ax(T, { type: "category", data: d.comp.map((x) => x.q), splitLine: { show: false } }), yAxis: ax(T, { type: "value" }),
+    series: [["equity", "直接持股", T.s1], ["funds", "基金份额", T.s4], ["debt", "债券", T.s2], ["other", "其他", T.ink3]].map(([k, n, col]) => ({
+      type: "line", name: n, stack: "a", data: d.comp.map((x) => x[k]), showSymbol: false, areaStyle: { color: col, opacity: 0.55 }, lineStyle: { width: 0.8, color: col }, itemStyle: { color: col } })),
+  }));
+  const h = d.hist.filter((x) => x.q >= "2010");
+  chart("est", (T) => ({
+    tooltip: tip(T, { formatter: (p) => { const x = h[p[0].dataIndex]; return `${x.q}${x.partial ? "（进行中）" : ""}<br>股票 ${F.spct(x.rs)}，债券 ${F.spct(x.rb)}<br>估算${x.est > 0 ? "卖出" : "买入"} ${F.num(Math.abs(x.est))} 亿美元<br>其中纳指成分股 ${F.num(Math.abs(x.est_ndx))} 亿`; } }),
+    grid: { left: 54, right: 16, top: 20, bottom: 30 },
+    xAxis: ax(T, { type: "category", data: h.map((x) => x.q), splitLine: { show: false } }),
+    yAxis: ax(T, { type: "value", name: "亿美元", nameTextStyle: { color: T.ink3 } }),
+    series: [{ type: "bar", barMaxWidth: 12, data: h.map((x) => ({ value: -x.est, itemStyle: { color: -x.est >= 0 ? T.up : T.down, opacity: x.partial ? 0.45 : 1 } })) }],
+  }));
+  table("gs", [["季度", "q"], ["高盛估算卖出（亿美元）", "gs", (v) => F.num(v)], ["本站满额调仓（亿美元）", "full", (v) => F.num(v)], ["比例", (r) => r.gs / r.full, (v) => F.pct(v, 0)]], d.gs);
+  $("k").textContent = `取中位数：实际参与比例约 ${F.pct(d.k, 0)}。也就是说，满额调仓的金额里大约只有 ${F.pct(d.k, 0)} 真的会在季末成交。`;
+  table("bull", [["当季股市", "g", null, { cls: "l" }], ["季度数", "n"], ["季末平均调仓（亿美元，正=卖）", "est", (v) => F.snum(v)], ["最后两天纳指平均", "last2", (v) => F.spct(v, 2), { color: true }]], d.bull);
+  const ev = d.events;
+  $("smooth").textContent = `方向上会，但力度很小。养老金每季调仓只占美股市值的万分之一左右，和每天几千亿美元的成交比起来很小。` +
+    `历史上，估算要卖股票的季末，最后两天纳指平均 ${F.spct(ev[1].last2, 2)}；要买股票的季末平均 ${F.spct(ev[2].last2, 2)}；` +
+    `任意两天的平均是 ${F.spct(ev[0].last2, 2)}。差别不大，说明这笔钱主要影响尾盘几十分钟的价格，不改变季度走势。`;
+  table("events", [["分组", "g", null, { cls: "l" }], ["季度数", "n", F.raw], ["最后两天纳指", "last2", (v) => F.spct(v, 2), { color: true }],
+    ["上涨的比例", "up", (v) => F.pct(v, 0)], ["新季度前三天", "next3", (v) => F.spct(v, 2), { color: true }]], ev);
+  const I = d.inst13f.rows;
+  chart("inst", (T) => ({
+    tooltip: tip(T, { valueFormatter: (v) => F.spct(v, 1) }), legend: legend(T),
+    grid: { left: 50, right: 16, top: 34, bottom: 30 },
+    xAxis: ax(T, { type: "category", data: I.map((x) => x.q), splitLine: { show: false } }),
+    yAxis: ax(T, { type: "value", axisLabel: { formatter: (v) => (v * 100).toFixed(0) + "%", color: T.ink3, fontSize: 11 } }),
+    series: [{ type: "bar", name: "养老及机构季度净增减仓（占持仓）", data: I.map((x) => x.flow_pct), itemStyle: { color: T.s1 }, barMaxWidth: 14 },
+      { type: "line", name: "当季纳指涨跌", data: I.map((x) => x.ret), itemStyle: { color: T.s2 }, lineStyle: { color: T.s2 } }],
+  }));
+  $("instn").textContent = `13F 里“养老及机构”类（养老金、大学基金、保险等）的季度净增减仓。和当季纳指涨跌的相关系数 ${isNum(d.inst13f.corr) ? d.inst13f.corr.toFixed(2) : "—"}` +
+    `（负数说明涨了就减、跌了就加）。`;
+  table("hist", [["季度", (r) => r.q + (r.partial ? "（进行中）" : "")], ["标普500", "rs", (v) => F.spct(v), { color: true }], ["债券", "rb", (v) => F.spct(v), { color: true }],
+    ["季初股票占比", "w0", (v) => F.pct(v)], ["满额调仓", "full", (v) => F.snum(v)], ["估算（正=卖）", "est", (v) => F.snum(v)], ["纳指部分", "est_ndx", (v) => F.snum(v)],
+    ["占两天成交", "impact", (v) => F.pct(Math.abs(v), 2)], ["最后两天纳指", "last2", (v) => F.spct(v, 2), { color: true }]], d.hist.slice().reverse());
+  table("compt", [["季度", "q"], ["直接持股", "equity", (v) => F.num(v, 2)], ["基金份额", "funds", (v) => F.num(v, 2)], ["债券", "debt", (v) => F.num(v, 2)], ["其他", "other", (v) => F.num(v, 2)]], d.comp.slice().reverse());
+});
+</script>
+</body>
+</html>

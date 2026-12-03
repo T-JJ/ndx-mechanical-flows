@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>主动基金配置</title>
+<link rel="stylesheet" href="style.css">
+<script src="../echarts.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <h1>④ 主动基金经理的仓位</h1>
+  <p class="sub" id="asof"></p>
+  <div class="concl" id="concl"></div>
+  <p>美国银行每个月问全球几百位基金经理：手里留了多少现金？哪些板块比平时买得多（超配）、哪些买得少（低配）？</p>
+  <p><b>要反着看：</b>大家都买满了（现金少、超配高），后面就没人能再买，一有坏消息就一起卖；大家都卖光了（现金多、低配），后面没人能再卖，有点好消息就容易反弹。</p>
+  <div class="box">“科技净超配 37%”不是说 37% 的钱在科技股，而是“说买多了的人”比“说买少了的人”多出 37 个百分点。</div>
+
+  <h2>逐月数据和纳指走势</h2>
+  <div class="chart tall" id="k"></div>
+  <p class="note">上：纳指月K线。中：基金经理现金比例（%）。下：科技净超配（%），空白的月份是媒体没有报道具体数字。</p>
+
+  <h2>历史复盘：现金和超配高低，之后纳指怎么走</h2>
+  <div class="tbl" id="cashg"></div>
+  <div class="tbl" id="techg"></div>
+  <p id="gn"></p>
+
+  <h2>每周更新的替代指标：期货里的机构仓位</h2>
+  <p>美银调查每月一次，且原始报告收费。美国期货监管机构（CFTC）每周公布纳指期货里“资产管理人”的多空仓位，可以当作机构仓位的高频替代。</p>
+  <div class="chart" id="cftc"></div>
+  <p class="note" id="cftcn"></p>
+
+  <h2>数据详情</h2>
+  <details><summary>逐月数据（含来源链接）</summary><div class="tbl" id="rows"></div></details>
+  <p class="muted">美银基金经理调查原文收费，本页数字来自 Reuters、Bloomberg、CNBC、Investing.com 等的公开报道，按月手工整理（可信度列：high = 当月报道直接给出；medium = 后续报道回溯或推算）。每月调查发布后需要手动补一行。期货数据来自 CFTC 金融期货交易者报告，每周自动更新。</p>
+</div>
+<script src="common.js"></script>
+<script>
+getJSON("fms").then((d) => {
+  $("asof").textContent = asofLine(d.asof) + `调查数据覆盖 ${d.first} 至 ${d.last}，共 ${d.n} 个月。`;
+  concl("concl", d.concl);
+  const c = d.chart;
+  chart("k", (T) => ({
+    tooltip: tip(T, { axisPointer: { type: "line", link: [{ xAxisIndex: "all" }] } }), axisPointer: { link: [{ xAxisIndex: "all" }] },
+    grid: [{ left: 56, right: 16, top: 10, height: "46%" }, { left: 56, right: 16, top: "60%", height: "15%" }, { left: 56, right: 16, top: "80%", height: "14%" }],
+    xAxis: [0, 1, 2].map((i) => ax(T, { type: "category", data: c.months, gridIndex: i, axisLabel: { show: i === 2, color: T.ink3, fontSize: 11 }, splitLine: { show: false } })),
+    yAxis: [ax(T, { scale: true, name: "纳指", nameTextStyle: { color: T.ink3 } }), ax(T, { gridIndex: 1, scale: true, splitNumber: 2, name: "现金%", nameTextStyle: { color: T.ink3 } }),
+      ax(T, { gridIndex: 2, splitNumber: 2, name: "科技超配%", nameTextStyle: { color: T.ink3 } })],
+    series: [{ type: "candlestick", name: "纳指", data: c.ohlc, itemStyle: { color: T.up, color0: T.down, borderColor: T.up, borderColor0: T.down } },
+      { type: "line", name: "现金比例", data: c.cash, xAxisIndex: 1, yAxisIndex: 1, connectNulls: true, symbolSize: 4, lineStyle: { color: T.s3, width: 1.5 }, itemStyle: { color: T.s3 },
+        markLine: { symbol: "none", silent: true, data: [{ yAxis: 4 }, { yAxis: 5 }], lineStyle: { type: "dashed", color: T.ink3 }, label: { formatter: "{c}%", color: T.ink3, fontSize: 10 } } },
+      { type: "bar", name: "科技净超配", data: c.tech.map((v) => (v === null ? null : { value: v, itemStyle: { color: v >= 0 ? T.s2 : T.s1 } })), xAxisIndex: 2, yAxisIndex: 2, barMaxWidth: 6 }],
+  }));
+  const cols = [["分组", "g", null, { cls: "l" }], ["月数", "n"], ["之后 1 个月纳指", "f1", (v) => F.spct(v), { color: true }], ["之后 3 个月纳指", "f3", (v) => F.spct(v), { color: true }], ["3 个月后上涨的比例", "up3", (v) => F.pct(v, 0)]];
+  table("cashg", cols, d.cash_g);
+  table("techg", cols, d.tech_g);
+  const a = d.cash_g, b = d.tech_g;
+  $("gn").textContent = `现金 ≤4% 的月份，之后 3 个月纳指平均 ${F.spct(a[0].f3)}；现金 >5% 的月份平均 ${F.spct(a[2].f3)}。` +
+    (a[2].f3 > a[0].f3 ? "现金多（大家谨慎）之后表现更好，和“反着看”一致。" : "这段样本里“反着看”并不明显。") +
+    ` 科技低配的月份只有 ${b[2].n} 个，样本太少，结论参考意义有限。整体看，这个指标适合判断“风险大不大”，不适合判断具体哪天见顶见底。`;
+  const f = d.cftc;
+  chart("cftc", (T) => ({
+    tooltip: tip(T), legend: legend(T), grid: { left: 50, right: 60, top: 34, bottom: 30 },
+    xAxis: ax(T, { type: "category", data: f.dates, splitLine: { show: false } }),
+    yAxis: [ax(T, { axisLabel: { formatter: (v) => v + "%", color: T.ink3, fontSize: 11 } }), ax(T, { scale: true, splitLine: { show: false } })],
+    series: [{ type: "line", name: "资产管理人净多（占总持仓）", data: f.am, showSymbol: false, lineStyle: { color: T.s1, width: 1.4 }, itemStyle: { color: T.s1 }, areaStyle: { color: T.s1, opacity: 0.1 } },
+      { type: "line", name: "纳指", data: f.ndx, yAxisIndex: 1, showSymbol: false, lineStyle: { color: T.ink, width: 1.1 }, itemStyle: { color: T.ink } }],
+  }));
+  $("cftcn").textContent = `现在 ${F.num(f.now, 0)}%，高于 2015 年以来 ${F.pct(f.pct, 0)} 的时间。数值越高说明机构在期货上越看多、仓位越满。`;
+  table("rows", [["月份", "month"], ["现金%", "cash_pct", (v) => F.num(v, 1)], ["科技净超配%", "tech_net_ow", (v) => F.num(v, 0)], ["美股净超配%", "us_eq_net_ow", (v) => F.num(v, 0)],
+    ["股票净超配%", "equity_net_ow", (v) => F.num(v, 0)], ["之后 1 个月纳指", "f1", (v) => F.spct(v), { color: true }], ["最拥挤交易", "most_crowded", null, { cls: "l" }],
+    ["备注", "note", null, { cls: "l" }], ["可信度", "confidence"], ["来源", "source_url", (v) => (v ? `<a href="${v}" target="_blank" rel="noopener">链接</a>` : "—")]], d.rows.slice().reverse());
+});
+</script>
+</body>
+</html>
