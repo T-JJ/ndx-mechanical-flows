@@ -31,14 +31,16 @@
   <details><summary>明细（最近 15 次）</summary><div class="tbl" id="calm"></div></details>
 
   <h2>2. CTA 趋势基金</h2>
-  <p><b>规则：</b>只看价格。现价高于 N 天前就做多，低于就做空；同时看 1 个月、3 个月、6 个月、1 年四个周期，四个都看多时仓位最满。另外很多交易员把 50 日、200 日均线当止损线。</p>
-  <p><b>所以关键点位能提前算出来：</b>“N 天前的收盘价”是已知的，今天就知道未来每一天的翻转点在哪。</p>
+  <p><b>多数趋势基金的共识：</b>只看价格，分三档时间：短期（约 1 个月）、中期（约 3 个月）、长期（约 1 年）。学术研究（如 AQR 的百年趋势研究用 1、3、12 个月）和投行的 CTA 模型（如高盛的短期、中期、长期阈值）都是这样分档。每档用两种最常见的判断：<b>现价比那时高还是低</b>，以及<b>现价在均线（20、60、200 日）上方还是下方</b>。两个都看多，这一档就看多；都看空就看空；一多一空算中性。三档合起来就是 CTA 的整体仓位方向。</p>
+  <p><b>所以关键点位能提前算出来：</b>“那时的收盘价”和均线今天都已知，每一档的翻转点位就是这两个价格。跌破的档数越多，趋势基金卖得越多；涨过的档数越多，买回得越多。</p>
   <div class="chart tall" id="cta"></div>
-  <p class="note">上：纳指日K线，叠加 50 日、200 日均线，虚线是四个周期的当前翻转点。下：CTA 信号（−1 全空，+1 全多）。近三年。</p>
+  <p class="note">上：纳指日K线，叠加 50 日、200 日均线，虚线是三档的当前翻转点位。下：CTA 信号（−1 全空，+1 全多）。近三年。</p>
+  <h3>三档现在的状态</h3>
+  <div class="tbl" id="hz"></div>
   <h3>现在的关键点位</h3>
   <div class="tbl" id="levels"></div>
   <h3>未来 15 个交易日的翻转点位</h3>
-  <p class="note">纳指收在这些点位下方，对应周期的信号就会转空（上方则转多）。点位会随时间移动。</p>
+  <p class="note">只列“比那时高还是低”这一半（均线每天会变，提前算不准）。纳指收在这些点位下方，对应档的这一半就转空。</p>
   <div class="tbl" id="future"></div>
   <h3>历史：跌破 200 日均线之后</h3>
   <p id="brkn"></p>
@@ -89,7 +91,7 @@ getJSON("quant").then((d) => {
   $("calmn").textContent = `1990 年以来，前一天模型仓位已满（≥100%）、当天纳指跌超 3% 的日子共 ${d.calm_stat.n} 次，之后 5 天纳指平均 ${F.spct(d.calm_stat.f5)}。这类日子是波动率控制基金卖得最集中的时候。`;
   table("calm", [["日期", "date"], ["当天纳指", "ret", (v) => F.spct(v), { color: true }], ["仓位变化", "d_expo", (v) => F.pp(v, 0), { color: true }], ["之后 5 天", "f5", (v) => F.spct(v), { color: true }]], d.calm.slice().reverse());
   // CTA
-  const lv = d.levels.slice(0, 4);
+  const lv = d.levels;
   chart("cta", (T) => ({
     tooltip: tip(T, { axisPointer: { type: "cross", link: [{ xAxisIndex: "all" }] } }), axisPointer: { link: [{ xAxisIndex: "all" }] },
     legend: legend(T, { data: ["50 日均线", "200 日均线"] }),
@@ -99,13 +101,15 @@ getJSON("quant").then((d) => {
     yAxis: [ax(T, { scale: true }), ax(T, { gridIndex: 1, min: -1, max: 1, splitNumber: 2 })],
     series: [{ type: "candlestick", name: "纳指", data: c.ohlc, itemStyle: { color: T.up, color0: T.down, borderColor: T.up, borderColor0: T.down },
         markLine: { symbol: "none", silent: true, data: lv.map((x) => ({ yAxis: x.level, name: x.name })), lineStyle: { type: "dashed", color: T.s3, width: 1 },
-          label: { formatter: (p) => p.name.replace("趋势线", "") + " " + Math.round(p.value), color: T.ink2, fontSize: 10, position: "end" } } },
+          label: { formatter: (p) => p.name + " " + Math.round(p.value), color: T.ink2, fontSize: 10, position: "end" } } },
       { type: "line", name: "50 日均线", data: c.ma50, showSymbol: false, lineStyle: { color: T.s2, width: 1.2 }, itemStyle: { color: T.s2 } },
       { type: "line", name: "200 日均线", data: c.ma200, showSymbol: false, lineStyle: { color: T.s1, width: 1.4 }, itemStyle: { color: T.s1 } },
       { type: "line", name: "CTA 信号", data: c.cta, xAxisIndex: 1, yAxisIndex: 1, step: "end", showSymbol: false, lineStyle: { color: T.s3, width: 1.4 }, areaStyle: { color: T.s3, opacity: 0.15 } }],
   }));
+  table("hz", [["档", "hz"], ["时间", "span"], ["那时的收盘价", "mom", (v) => F.num(v)], ["均线", (r) => r.ma, (v, r) => `${F.num(v)}（${r.m} 日）`], ["状态", "state"],
+    ["跌破转空", "lo", (v, r) => (r.state === "看空" ? "—" : F.num(v))], ["涨过转多", "hi", (v, r) => (r.state === "看多" ? "—" : F.num(v))]], d.hz);
   table("levels", [["点位", "name", null, { cls: "l" }], ["纳指", "level", (v) => F.num(v)], ["现价相对它", "dist", (v) => F.spct(v), { color: true }], ["状态", "state"], ["怎么算", "how", null, { cls: "l" }]], d.levels);
-  table("future", [["第几天", "k"], ["日期", "date"], ["1 个月", "h21", (v) => F.num(v)], ["3 个月", "h63", (v) => F.num(v)], ["6 个月", "h126", (v) => F.num(v)], ["1 年", "h252", (v) => F.num(v)]], d.future);
+  table("future", [["第几天", "k"], ["日期", "date"], ["短期（1 个月前）", "h21", (v) => F.num(v)], ["中期（3 个月前）", "h63", (v) => F.num(v)], ["长期（1 年前）", "h252", (v) => F.num(v)]], d.future);
   const b = d.brk_stat;
   $("brkn").textContent = `2000 年以来纳指跌破 200 日均线（此前 20 天都在上方）共 ${b.n} 次。之后 20 天平均 ${F.spct(b.f20)}，上涨的占 ${F.pct(b.win, 0)}；20 天内从跌破当天再往下的最大跌幅中位数 ${F.spct(b.dd20)}。跌破后不一定继续大跌，但多半还会再往下探一段。`;
   table("brk", [["日期", "date"], ["收盘", "close", (v) => F.num(v)], ["200 日均线", "ma200", (v) => F.num(v)], ["之后 5 天", "f5", (v) => F.spct(v), { color: true }], ["之后 20 天", "f20", (v) => F.spct(v), { color: true }], ["20 天内最大再跌", "dd20", (v) => F.spct(v), { color: true }]], d.brk.slice().reverse());

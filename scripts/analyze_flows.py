@@ -46,11 +46,22 @@ def fwd_ret(s, day, n):
     return s.iloc[j] / s.iloc[i] - 1
 
 
+HZ = [("短期", "1 个月", 21, 20), ("中期", "3 个月", 63, 60), ("长期", "1 年", 252, 200)]
+
+
+def cta_signal(c):
+    """三档趋势、每档“动量 + 均线”两个信号的平均：−1 全空，+1 全多。"""
+    sig = []
+    for _, _, n, m in HZ:
+        sig.append(np.sign(c - c.shift(n))); sig.append(np.sign(c - c.rolling(m).mean()))
+    return pd.concat(sig, axis=1).mean(axis=1)
+
+
 def sys_series():
     """每天的量化资金状态：波动率控制仓位、CTA 信号、杠杆 ETF 收盘调仓（亿美元）、纳指波动率指数 VXN。"""
     c = ndx; lr = np.log(c).diff()
     expo = (0.15 / (pd.concat([lr.rolling(21).std(), lr.rolling(63).std()], axis=1).max(axis=1) * np.sqrt(252))).clip(upper=1.5)
-    cta = pd.concat([np.sign(c - c.shift(h)) for h in [21, 63, 126, 252]], axis=1).mean(axis=1)
+    cta = cta_signal(c)
     lev = pd.read_csv(os.path.join(HF, "hf_lev_etf_daily.csv"), parse_dates=["date"])
     piv = lev.pivot_table(index="date", columns="ticker", values="aum")
     L = lev.groupby("ticker")["leverage"].first()
@@ -445,28 +456,29 @@ def quant():
     # “平静后突然大跌”：前一天仓位已满（≥100%）且当天跌超 3%
     calm = d[(d.expo.shift(1) >= 1.0) & (dret <= -0.03)]
     calm_tab = [dict(date=i, ret=dret.get(i), d_expo=x.d_expo, f5=fwd_ret(d.close, i, 5)) for i, x in calm.iterrows()]
-    # CTA：四个周期“现价 vs N 天前”
-    H = [21, 63, 126, 252]
-    HN = {21: "1 个月", 63: "3 个月", 126: "6 个月", 252: "1 年"}
-    sig = pd.concat([np.sign(d.close - d.close.shift(h)) for h in H], axis=1).mean(axis=1)
-    d["cta"] = sig
+    # CTA：多数趋势基金的共识——短期（约 1 个月）、中期（约 3 个月）、长期（约 1 年）三档趋势，
+    # 每档同时看两种最常用的判断：现价比 N 天前高还是低（动量）、现价在均线上方还是下方（均线）
+    d["cta"] = cta_signal(d.close)
     d["ma50"], d["ma200"] = d.close.rolling(50).mean(), d.close.rolling(200).mean()
     closes = d.close.values
     fut_dates = pd.bdate_range(ASOF + pd.Timedelta(days=1), periods=15)
     fut = []
     for k, fd in enumerate(fut_dates, start=1):
         row = dict(k=k, date=str(fd.date()))
-        for h in H:
-            idx = len(closes) - 1 + k - h
-            row[f"h{h}"] = closes[idx] if 0 <= idx < len(closes) else None
+        for _, _, n, _ in HZ:
+            idx = len(closes) - 1 + k - n
+            row[f"h{n}"] = closes[idx] if 0 <= idx < len(closes) else None
         fut.append(row)
     last = d.iloc[-1]
-    levels = [dict(name=f"{HN[h]}趋势线", level=closes[-h], dist=last.close / closes[-h] - 1,
-                   state="多" if last.close > closes[-h] else "空", how=f"{h} 个交易日前的收盘价") for h in H]
-    levels += [dict(name="50 日均线", level=last.ma50, dist=last.close / last.ma50 - 1,
-                    state="上方" if last.close > last.ma50 else "下方", how="最近 50 天收盘价平均"),
-               dict(name="200 日均线", level=last.ma200, dist=last.close / last.ma200 - 1,
-                    state="上方" if last.close > last.ma200 else "下方", how="最近 200 天收盘价平均")]
+    C0 = last.close
+    levels, hz_tab = [], []
+    for nm, span, n, m in HZ:
+        mom = float(closes[-1 - n]); ma = float(d.close.rolling(m).mean().iloc[-1])
+        lo, hi = min(mom, ma), max(mom, ma)
+        state = "看多" if C0 > hi else "看空" if C0 < lo else "中性"
+        hz_tab.append(dict(hz=nm, span=span, mom=mom, ma=ma, m=m, lo=lo, hi=hi, state=state))
+        levels.append(dict(name=f"{nm}：{span}前收盘", level=mom, dist=C0 / mom - 1, state="多" if C0 > mom else "空", how=f"{n} 个交易日前的收盘价"))
+        levels.append(dict(name=f"{nm}：{m} 日均线", level=ma, dist=C0 / ma - 1, state="多" if C0 > ma else "空", how=f"最近 {m} 天收盘价平均"))
     above = d.close > d.ma200
     brk = d[(~above) & (above.shift(1).rolling(20).min() == 1)]
     brk = brk[brk.index >= "2000-01-01"]
@@ -508,7 +520,7 @@ def quant():
                  rv=c3.rv21.round(3).tolist(), cta=c3.cta.round(2).tolist())
     l3 = levdf[levdf.index >= ASOF - pd.DateOffset(years=3)]
     levc = dict(dates=[str(i.date()) for i in l3.index], reb=(l3.reb / 1e8).round(1).tolist(), ret=l3.ret.round(4).tolist())
-    n_long = int(sum(closes[-1] > closes[-h] for h in H))
+    n_long = sum(1 for x in hz_tab if x["state"] == "看多")
     cta_state = "偏多" if last.cta > 0.3 else "偏空" if last.cta < -0.3 else "多空各半"
     below = [x for x in levels if x["dist"] > 0]
     near = min(below, key=lambda x: x["dist"]) if below else min(levels, key=lambda x: abs(x["dist"]))
@@ -526,16 +538,23 @@ def quant():
         if cw > C:
             concl[-1] += (f"上方阻力：纳指 {cw:,.0f} 附近（距现价 {cw/C - 1:+.1%}）。原因很简单：这个价位上，投资者卖给做市商的认购期权（看涨的权利）最多。"
                           f"指数涨到这附近时，做市商手里这批期权越来越值钱，为了不赌方向，他们得一边涨一边卖股票，卖盘最集中，所以不容易涨过去。")
-    below = sorted([x for x in levels if x["dist"] > 0], key=lambda x: x["dist"])
-    above = sorted([x for x in levels if x["dist"] < 0], key=lambda x: -x["dist"])
-    if below:
-        x = below[0]
-        concl.append(f"CTA 止损线：{x['name']} {x['level']:,.0f}（距现价 {-(1 - x['level']/C):.1%}）。跌破后这个周期也转空，趋势基金加速卖出。")
+    st = "、".join(f"{x['hz']}{x['state']}" for x in hz_tab)
+    concl.append(f"CTA（多数趋势基金的共识）：看短期（1 个月）、中期（3 个月）、长期（1 年）三档趋势，每档同时看“现价比那时高还是低”和“现价在均线上方还是下方”。现在{st}。")
+    downs, ups = [], []
+    for x in hz_tab:
+        if x["state"] == "看多":
+            downs.append((x["hi"], f"{x['hz']} {x['hi']:,.0f}（转中性）")); downs.append((x["lo"], f"{x['hz']} {x['lo']:,.0f}（转空）"))
+        elif x["state"] == "中性":
+            downs.append((x["lo"], f"{x['hz']} {x['lo']:,.0f}（转空）")); ups.append((x["hi"], f"{x['hz']} {x['hi']:,.0f}（转多）"))
+        else:
+            ups.append((x["lo"], f"{x['hz']} {x['lo']:,.0f}（转中性）")); ups.append((x["hi"], f"{x['hz']} {x['hi']:,.0f}（转多）"))
+    downs.sort(key=lambda t: -t[0]); ups.sort(key=lambda t: t[0])
+    if downs:
+        concl.append("CTA 下方止损线：" + "；".join(f"{t[1]}，距现价 {t[0]/C - 1:+.1%}" for t in downs) + "。跌破的档数越多，趋势基金卖得越多。")
     else:
-        concl.append("CTA 止损线：四个周期和 50、200 日均线都已在现价上方，趋势基金基本已经看空，继续下跌时卖压来自已有空头加仓。")
-    if above:
-        nm = "、".join(f"{x['name']} {x['level']:,.0f}" for x in above[:2])
-        concl.append(f"CTA 翻多线：{nm}（需上涨 {-above[0]['dist']:.1%} 起）。站上后对应信号转多，趋势基金开始买回，放大反弹。")
+        concl.append("CTA 下方止损线：三档都已看空，趋势基金基本已经卖完，继续下跌时的卖压来自空头加仓。")
+    if ups:
+        concl.append("CTA 上方翻多线：" + "；".join(f"{t[1]}，距现价 {t[0]/C - 1:+.1%}" for t in ups[:3]) + "。涨过后趋势基金开始买回，放大反弹。")
     concl.append(f"杠杆 ETF：以 {ASOF:%m/%d} 收盘 {C:,.0f} 为基准，单日跌到 {C*0.97:,.0f}（−3%），收盘前要卖约 {per1*3/1e8:.0f} 亿美元；"
                  f"跌到 {C*0.95:,.0f}（−5%）要卖约 {per1*5/1e8:.0f} 亿。单日涨同样幅度则买入同样金额。")
     rv63_now = float(rv63.iloc[-1])
@@ -544,7 +563,7 @@ def quant():
     out = dict(asof=ASOF, lead=lead, concl=concl, chart=chart, scen=scen_tab, cuts=cut_tab, target=TARGET, calm=calm_tab[-15:],
                calm_stat=dict(n=len(calm_tab), f5=float(np.nanmean([x["f5"] for x in calm_tab])) if calm_tab else None),
                now=dict(close=last.close, rv21=last.rv21, expo=last.expo, cta=last.cta, ma200=last.ma200, ma50=last.ma50, n_long=n_long),
-               levels=levels, future=fut, brk=brk_tab,
+               levels=levels, hz=hz_tab, future=fut, brk=brk_tab,
                brk_stat=dict(n=len(brk_df), f20=brk_df.f20.mean() if len(brk_df) else None,
                              dd20=brk_df.dd20.median() if len(brk_df) else None, win=(brk_df.f20 > 0).mean() if len(brk_df) else None),
                lev=dict(per1=yi(per1), aum=aum_tab, top=lev_tab, chart=levc,
