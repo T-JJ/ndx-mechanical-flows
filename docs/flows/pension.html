@@ -21,10 +21,6 @@
   <div class="concl" id="concl"></div>
 
   <h2>本季末调仓估算（每个交易日更新）</h2>
-  <h3>股债差距再拉开多少，才会对股市有明显影响</h3>
-  <div id="dneed"></div>
-  <div class="tbl" id="dscen"></div>
-  <p class="note">表里是“纳指成分股部分的买入金额 · 占季末两天纳指成分股成交的比例”。负数表示反过来卖股票、买债券。股市大跌时成交量也会放大，实际比例会比表里更低。</p>
   <h3>买哪些股票：纳指成分股部分</h3>
   <p id="dstockn"></p>
   <div class="tbl" id="dstock"></div>
@@ -87,17 +83,10 @@ getJSON("pension").then((d) => {
   concl("concl", d.concl);
   const D = d.detail;
   const pc = (v) => F.pct(v, 1);
-  const N = D.need, n3 = N.find((x) => x.bmv === 0 && x.th === D.lo), n8 = N.find((x) => x.bmv === 0 && x.th === D.hi), n3b = N.find((x) => x.bmv > 0 && x.th === D.lo);
-  const auction = Math.abs(D.est_ndx) / (D.volq * 0.1);
-  const mvTxt = (x) => (x && x.smv !== null ? `股市再跌 ${F.num(-x.smv * 100, 1)}%（本季累计 ${F.spct(x.rs)}，股债差距 ${F.num(-x.gap * 100, 1)} 个百分点）` : "股市跌到 40% 也达不到");
-  $("dneed").innerHTML = `<p>按历史经验，养老金买盘占季末两天成交 <b>${F.pct(D.lo, 0)}</b> 以上，才可能在尾盘看出来；<b>${F.pct(D.hi, 0)}</b> 以上才可能形成明显支撑（历史上只有 2020 年一季度达到约 11%）。按今天的成交量，不同涨跌情况下的比例见下表。</p>`;
-  const cell = (j) => (v, r) => `${F.snum(r["ndx" + j])} 亿 · ${pc(r["sh" + j])}`;
-  table("dscen", [["从今天到季末，股市再", "mv", (v) => (v === 0 ? "不涨不跌" : F.spct(v, 0)), { color: true }], ["股市本季累计", "rs", (v) => F.spct(v), { color: true }],
-    ["债券不动", "ndx0", cell(0)], ["债券再涨 2%", "ndx1", cell(1)], ["债券再涨 4%", "ndx2", cell(2)]], D.scen);
-  $("dstockn").textContent = `按 ${D.n_filers} 家在 13F 申报的美国公共养老金（加州公务员、纽约州共同退休基金、德州教师等）${D.w_period} 的纳指持仓比例分摊。` +
-    `养老金大多按市值配置，所以买得多的就是权重最大的那几只。“占一天成交”越小，对股价影响越小。`;
-  table("dstock", [["股票", "t"], ["名称", "name", null, { cls: "l" }], ["占养老金纳指持仓", "w", (v) => F.pct(v, 1)], [`估算${D.act_s}（亿美元）`, "amt", (v) => F.num(v, 1)],
-    ["近 20 天日均成交（亿美元）", "adv", (v) => F.num(v)], ["占一天成交", "pct", (v) => F.pct(v, 1)]], D.stocks);
+  $("dstockn").textContent = `按 ${D.n_filers} 家在 13F 申报的美国公共养老金（加州公务员、纽约州共同退休基金、德州教师等）${D.w_period} 的纳指持仓比例分摊。` +
+    `养老金大多按市值配置，所以买得多的就是权重最大的那几只。“占一天成交”越小，对股价影响越小。`;
+  table("dstock", [["股票", "t"], ["名称", "name", null, { cls: "l" }], ["占养老金纳指持仓", "w", (v) => F.pct(v, 1)], [`估算${D.act_s}（亿美元）`, "amt", (v) => F.num(v, 1)],
+    ["近 20 天日均成交（亿美元）", "adv", (v) => F.num(v)], ["占一天成交", "pct", (v) => F.pct(v, 1)]], D.stocks);
   const st = D.stocks.filter((x) => x.t !== "其他" && isNum(x.pct));
   const hiP = st.slice().sort((a, b) => b.pct - a.pct).slice(0, 5), loP = st.slice().sort((a, b) => a.pct - b.pct).slice(0, 3);
   concl("dstockana", [
