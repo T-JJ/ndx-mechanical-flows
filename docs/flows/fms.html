@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>主动基金配置</title>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <script src="../echarts.min.js"></script>
 </head>
 <body>
@@ -15,6 +15,7 @@
   <p>美国银行每个月第一、二周（大约 6 日到 13 日）调查全球约 170~200 位基金经理，他们合计管理约 4,500~5,500 亿美元；结果在当月中旬（大约 15~18 日）公布。问的是：手里留了多少现金？哪些板块比平时买得多（超配）、哪些买得少（低配）？</p>
   <p><b>要反着看：</b>大家都买满了（现金少、超配高），后面就没人能再买，一有坏消息就一起卖；大家都卖光了（现金多、低配），后面没人能再卖，有点好消息就容易反弹。</p>
   <div class="box">“科技净超配 37%”不是说 37% 的钱在科技股，而是“说买多了的人”比“说买少了的人”多出 37 个百分点。</div>
+  <div class="box size" data-size="fms"></div>
 
   <h2>当前结论</h2>
   <div class="concl" id="concl"></div>
@@ -32,7 +33,7 @@
   <details><summary>逐月数据（含来源链接）</summary><div class="tbl" id="rows"></div></details>
   <p class="muted">美银基金经理调查原文收费，本页数字来自 Reuters、Bloomberg、CNBC、Investing.com 等的公开报道，按月手工整理（可信度列：high = 当月报道直接给出；medium = 后续报道回溯或推算）。每月调查发布后需要手动补一行。期货数据来自 CFTC 金融期货交易者报告，每周自动更新。</p>
 </div>
-<script src="common.js?v=4"></script>
+<script src="common.js?v=5"></script>
 <script>
 getJSON("fms").then((d) => {
   $("asof").textContent = asofLine(d.asof) + `调查数据覆盖 ${d.first} 至 ${d.last}，共 ${d.n} 个月。`;

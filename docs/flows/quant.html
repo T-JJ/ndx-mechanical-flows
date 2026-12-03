@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>量化与做市商</title>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <script src="../echarts.min.js"></script>
 </head>
 <body>
@@ -13,6 +13,7 @@
 
   <h2>机制简介</h2>
   <p>这一部分有四类资金：波动率控制基金、CTA 趋势基金、杠杆 ETF、做市商。规则各不相同，但下跌时方向一样，都是卖；所以它们是<b>下跌的放大器</b>。波动回落后，它们又会一起买回来。</p>
+  <div class="box size" data-size="quant"></div>
 
   <h2>当前结论</h2>
   <div class="concl" id="concl"></div>
@@ -74,7 +75,7 @@
 
   <p class="muted">来源：Yahoo Finance（^NDX 日K、QQQ 期权链），ProShares 基金净值与规模。模型参数是常见的行业做法，实际基金的规则各不相同。</p>
 </div>
-<script src="common.js?v=4"></script>
+<script src="common.js?v=5"></script>
 <script>
 getJSON("quant").then((d) => {
   $("asof").textContent = asofLine(d.asof);

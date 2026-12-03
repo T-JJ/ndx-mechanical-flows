@@ -80,3 +80,11 @@ function legend(T, extra = {}) {
 }
 function asofLine(d) { return `数据截至 ${d}。行情和期权每个交易日收盘后更新，其余数据每周一更新。`; }
 nav();
+
+// 机制简介里的体量（每天更新）
+document.querySelectorAll("[data-size]").forEach(async (el) => {
+  try {
+    const S = await getJSON("size"); const L = S[el.dataset.size] || [];
+    el.innerHTML = L.map((x) => `<p>${x.replace(/^(体量|对比)：/, "<b>$1：</b>")}</p>`).join("");
+  } catch (e) { el.remove(); }
+});

@@ -251,8 +251,27 @@ def pension_weights():
     print("养老金纳指持仓权重", p, "机构", h.cik.nunique(), "股票", len(g))
 
 
+def market_size():
+    """美股总市值（威尔希尔 5000 指数点位 ≈ 十亿美元）和纳指 100 成分股总市值，每天一行。"""
+    import yfinance as yf
+    w = yf.Ticker("^W5000").history(period="10d").Close.dropna()
+    mem = pd.read_csv(os.path.join(OUT, "ndx_members.csv")).ticker.tolist()
+    cap = 0.0; n = 0
+    for t in mem:
+        try:
+            v = yf.Ticker(t.replace(".", "-")).fast_info["marketCap"]
+            if v: cap += float(v); n += 1
+        except Exception:
+            pass
+    row = pd.DataFrame([dict(date=str(w.index[-1].date()), w5000=float(w.iloc[-1]), ndx_cap=cap / 1e9, n=n)])
+    fp = os.path.join(OUT, "market_size.csv")
+    if os.path.exists(fp):
+        old = pd.read_csv(fp); row = pd.concat([old[old.date != row.date.iloc[0]], row])
+    row.to_csv(fp, index=False)
+    print("市值", row.iloc[-1].to_dict())
+
 if __name__ == "__main__":
-    steps = [("Z.1", fred), ("行情", market), ("期权", options_snapshot), ("杠杆ETF", lev_latest), ("养老金持仓权重", pension_weights)]
+    steps = [("Z.1", fred), ("行情", market), ("期权", options_snapshot), ("杠杆ETF", lev_latest), ("养老金持仓权重", pension_weights), ("市值", market_size)]
     if "--no-sec" not in sys.argv:
         steps.append(("SEC 回购", sec_buybacks))
     bad = []

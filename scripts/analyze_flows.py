@@ -1051,9 +1051,37 @@ def home(P, Q, B, F):
     dump("home", out)
 
 
+def sizes(P, Q, B, F):
+    """四个分页“机制简介”里的体量，和美股市场对比（每天更新）。"""
+    fp = os.path.join(RAW, "flows", "market_size.csv")
+    ms = pd.read_csv(fp).iloc[-1] if os.path.exists(fp) else None
+    us = float(ms.w5000) / 1000 if ms is not None else None      # 万亿美元（威尔希尔 5000 点位 ≈ 十亿美元）
+    nc = float(ms.ndx_cap) / 1000 if ms is not None and ms.ndx_cap > 0 else None
+    D = P["detail"]; vol = D["vol7"]                              # 纳指成分股一天成交，亿美元
+    def wy(x): return f"{x:.1f} 万亿" if x >= 1 else f"{x * 10000:,.0f} 亿"
+    mk = "对比：" + (f"美股总市值约 {us:.0f} 万亿美元，其中纳指 100 成分股约 {nc:.0f} 万亿；" if us and nc else "") + f"纳指成分股一天成交约 {vol:,.0f} 亿美元。"
+    S, c = P["sizes"], P["current"]
+    eq = S["equity"] + S["funds"]
+    pen = [f"体量：美国养老金合计约 {S['total']:.1f} 万亿美元（{S['asof']}），其中股票（含股票基金）约 {eq:.1f} 万亿" +
+           (f"，相当于美股总市值的 {eq / us:.0%}。" if us else "。") +
+           f"但每个季度真正要调的只是“跑偏”的那一小部分：本季末估算{'买' if c['est'] < 0 else '卖'}约 {abs(c['est']):.0f} 亿，纳指成分股约 {abs(c['est_ndx']):.0f} 亿，约是纳指成分股一天成交的 {abs(c['est_ndx']) / vol:.1%}。", mk]
+    lev = sum(x["aum"] for x in Q["lev"]["aum"]); g = Q["gamma"]
+    qu = [f"体量：杠杆 ETF 约 {lev:,.0f} 亿美元（每天更新）；CTA 趋势基金约 3,000~4,000 亿、波动率控制基金约 3,000~5,000 亿（行业估算）；"
+          f"做市商没有固定规模，看期权持仓：本站只算 QQQ 期权，现在纳指每涨跌 1%，做市商要{'同向' if g['total'] < 0 else '反向'}买卖约 {abs(g['total']):.0f} 亿。"
+          + (f"前三类加起来约 {round((lev + 6000) / 500) * 500:,.0f}~{round((lev + 9000) / 500) * 500:,.0f} 亿，约占美股总市值的 {(lev + 7500) / 10000 / us:.0%}，但大跌时同一天、同一方向卖，所以影响远大于体量。" if us else ""), mk]
+    an = [x for x in B["annual"] if x["full"]][-1]
+    bb = [f"体量：纳指成分股 {an['y']} 年回购 {an['val']:,.0f} 亿美元" + (f"，约占纳指成分股市值的 {an['val'] / (nc * 10000):.1%}" if nc else "") +
+          f"；平均每个交易日约 {an['val'] / 252:.0f} 亿，约是一天成交的 {an['val'] / 252 / vol:.1%}。量不大，但一年到头持续在买，开窗、静默的切换有固定时间。", mk]
+    fm = ["体量：受访基金经理合计管理约 4,500~5,500 亿美元" + (f"，不到美股总市值的 1%。" if us else "。") +
+          "它是一个样本，用来看全球主动基金经理整体的想法和仓位，而不是这些钱本身的买卖。", mk]
+    out = dict(asof=ASOF, us=us, ndx=nc, vol=vol, pension=pen, quant=qu, buyback=bb, fms=fm)
+    dump("size", out)
+    return out
+
 if __name__ == "__main__":
     P = pension(); print("养老金", *P["concl"], sep="\n  ")
     Q = quant(); print("量化", *Q["concl"], sep="\n  ")
     B = buyback(); print("回购", *B["concl"], sep="\n  ")
     F = fms(); print("主动", *F["concl"], sep="\n  ")
     home(P, Q, B, F); print("主页 ok")
+    sizes(P, Q, B, F); print("体量 ok")

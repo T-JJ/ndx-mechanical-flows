@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>养老金再平衡</title>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <script src="../echarts.min.js"></script>
 </head>
 <body>
@@ -16,6 +16,7 @@
   <div class="box">例：目标 60% 股票、40% 债券，共 100 元。一个季度后股票从 60 元涨到 70 元，债券还是 40 元，合计 110 元，股票占了 64%。
     要回到 60%，股票只能留 66 元，所以季末要卖掉 4 元股票。</div>
   <p>60/40 只是好算的简化说法，每家比例不一样，原理相同：<b>比例跑偏就调回去，不看行情好坏</b>。</p>
+  <div class="box size" data-size="pension"></div>
 
   <h2>当前结论</h2>
   <div class="concl" id="concl"></div>
@@ -83,7 +84,7 @@
   <details><summary>养老金资产构成（季度，万亿美元）</summary><div class="tbl" id="compt"></div></details>
   <p class="muted">来源：美联储 Z.1（FRED 序列 BOGZ1LM593064105Q 等）、Yahoo Finance（^GSPC、AGG、^NDX）、SEC 13F、高盛估算（Reuters、华尔街见闻报道）。</p>
 </div>
-<script src="common.js?v=4"></script>
+<script src="common.js?v=5"></script>
 <script>
 getJSON("pension").then((d) => {
   $("asof").textContent = asofLine(d.asof);
