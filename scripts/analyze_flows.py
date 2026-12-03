@@ -568,9 +568,41 @@ def quant():
                  f"<b>什么时候明显：</b>纳指单日跌到 {C*(1-mth):,.0f}（−{mth:.1%}）以下，或涨到 {C*(1+mth):,.0f}（+{mth:.1%}）以上时，调仓约 {0.02*vol7/1e8:.0f} 亿美元，"
                  f"超过当天成交的 2%，会比较明显。2019 年以来这种情况大约每 {every:.0f} 个交易日出现一次；节假日前后成交少，门槛会更低。"
                  f"<b>影响：</b>尾盘跟着同方向加速，收在当天最低或最高附近；第二天容易回吐一部分，历史平均约 {abs(rev):.1%}。")
-    rv63_now = float(rv63.iloc[-1])
-    back = min(1.5, TARGET / max(0.25, rv63_now))
-    concl.append(f"波动率控制：近一个月波动 {last.rv21:.0%}，模型仓位已降到 {last.expo:.0%}，再跌能卖的不多；近一个月波动回落到 25% 时，仓位约回到 {back:.0%}，变成买盘。")
+    # 波动率控制：单日仓位变化 ≥5 个百分点算明显（2000 年以来约 7% 的交易日）
+    base = lr.iloc[-62:].tolist()
+
+    def expo_after(seq):
+        x = pd.Series(base + seq)
+        return min(1.5, TARGET / max(x.iloc[-21:].std() * math.sqrt(252), x.iloc[-63:].std() * math.sqrt(252)))
+    e0 = float(expo.iloc[-1])
+    dn = None
+    for i in range(1, 301):
+        mv = -i * 0.0005
+        if e0 - expo_after([math.log(1 + mv)]) >= 0.05:
+            dn = mv; break
+    share_big = float((d.d_expo.abs()[d.index >= "2000-01-01"] >= 0.05).mean())
+    # 之后每天只涨跌 1% 左右时，仓位怎么回升
+    qd = pd.bdate_range(ASOF + pd.Timedelta(days=1), periods=80)
+    seq, path = [], []
+    for k in range(80):
+        seq.append(math.log(1.01) if k % 2 == 0 else math.log(0.99)); path.append(expo_after(seq))
+    j1 = next((k for k in range(80) if path[k] - e0 >= 0.10), None)
+    j2 = next((k for k in range(80) if path[k] >= 0.8), None)
+    bigdays = [i for i in lr.index[-21:] if abs(lr[i]) >= 0.04]
+    bd = "、".join(f"{i.month}/{i.day}" for i in bigdays)
+    if dn is not None:
+        dn_txt = f"往下：明天要单日跌约 {abs(dn):.1%}（到 {C*(1+dn):,.0f}）仓位才会再降 5 个百分点，" + ("能卖的已经不多。" if e0 < 0.6 else "卖压会很集中。")
+    else:
+        dn_txt = "往下：明天单日再跌 15% 仓位也降不到 5 个百分点，能卖的已经不多。"
+    up_txt = ""
+    if j1 is not None:
+        up_txt = (f"往上：如果之后每天只涨跌 1% 左右，约 {qd[j1]:%m/%d} 前后" + (f"（{bd} 的大波动移出一个月窗口）" if bd else "") +
+                  f"仓位会升到约 {path[j1]:.0%}")
+        up_txt += (f"；约 {qd[j2]:%m/%d} 前后回到约 {path[j2]:.0%}，变成持续的买盘。" if j2 is not None else "，变成持续的买盘。")
+    concl.append(f"波动率控制：这类基金按“目标波动 ÷ 最近波动”定仓位，市场越颠簸仓位越低（最近一个月和三个月的波动取较大的那个）。"
+                 f"现在近一个月波动 {last.rv21:.0%}，模型仓位 {e0:.0%}。"
+                 f"<b>什么时候明显：</b>单日仓位变化超过 5 个百分点（2000 年以来约 {share_big:.0%} 的交易日）。{dn_txt}{up_txt}"
+                 f"<b>影响：</b>市场平静了一段时间后突然大跌，它卖得最集中，会放大下跌；波动回落时则是缓慢、持续的买盘。")
     out = dict(asof=ASOF, lead=lead, concl=concl, chart=chart, scen=scen_tab, cuts=cut_tab, target=TARGET, calm=calm_tab[-15:],
                calm_stat=dict(n=len(calm_tab), f5=float(np.nanmean([x["f5"] for x in calm_tab])) if calm_tab else None),
                now=dict(close=last.close, rv21=last.rv21, expo=last.expo, cta=last.cta, ma200=last.ma200, ma50=last.ma50, n_long=n_long),
