@@ -156,7 +156,7 @@ def options_snapshot():
     rows = []
     for exp in tk.options:
         T = (pd.Timestamp(exp) - pd.Timestamp(asof)).days / 365.0
-        if T < 0 or T > 1.0:  # 一年内到期的才有明显 Gamma
+        if T <= 0 or T > 1.0:  # 当天及以前到期的已失效（快照在收盘后取）；一年内到期的才有明显 Gamma
             continue
         T = max(T, 1 / 365)
         ch = tk.option_chain(exp)
